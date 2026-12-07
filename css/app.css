@@ -1,0 +1,609 @@
+/* ============================================================
+   组件样式 app.css —— 状态栏 / 顶部栏 / 底部导航 / 按钮 /
+   卡片 / 头像 / 标签 / 列表 / 表单 / 开关 / 评论
+   作者：24001011029 赵雨欣
+============================================================ */
+
+/* ---------- 1. 状态栏（时间 + 信号 + 电量） ---------- */
+.zyx_status_bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--statusbar-h);
+  padding: 16px 22px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background-color: #000;
+}
+
+.zyx_status_right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.zyx_status_right svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* 电量：圆角胶囊内显示数字（与 iOS 风格一致） */
+.zyx_battery {
+  display: flex;
+  align-items: center;
+  min-width: 25px;
+  height: 14px;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 255, 255, .85);
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- 2. App 顶部栏 ---------- */
+.zyx_app_nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--nav-h);
+  padding: 0 12px;
+  color: #fff;
+}
+
+/* 浮在头图之上的顶部栏（相对定位 + 层级提升，头图用负边距上移） */
+.zyx_app_nav_float {
+  position: relative;
+  z-index: 5;
+  background: none;
+}
+
+.zyx_nav_back,
+.zyx_nav_more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+}
+
+.zyx_nav_back svg,
+.zyx_nav_more svg {
+  width: 20px;
+  height: 20px;
+}
+
+.zyx_nav_title {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.zyx_nav_sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--dy-text-dim);
+}
+
+/* 视频页顶栏：首页 / 朋友 / [+] / 消息(99+) / 我（抖音样式） */
+.zyx_top_tabs {
+  display: flex;
+  align-items: center;
+  height: var(--nav-h);
+  padding: 0 20px;
+  color: #fff;
+}
+
+.zyx_top_tab {
+  position: relative;
+  flex: 1;
+  font-size: 16px;
+  line-height: var(--nav-h);
+  text-align: center;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.zyx_top_tab.zyx_is_active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.zyx_top_tab.zyx_is_active svg {
+  width: 13px;
+  height: 13px;
+}
+
+.zyx_top_tab_plus {
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.zyx_top_tab_plus svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.zyx_top_badge {
+  position: absolute;
+  top: 6px;
+  right: 2px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 15px;
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+/* ---------- 3. 底部导航栏（App tabbar） ---------- */
+.zyx_tabbar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--tabbar-h);
+  padding-bottom: 6px;
+  background-color: #000;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+}
+
+.zyx_tabbar_item {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 17px;
+  color: rgba(255, 255, 255, .5);
+}
+
+/* 一比一还原：SVG 填充图标（抖音风格） */
+.zyx_tabbar_item > svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.zyx_tabbar_item.zyx_is_active {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 「首页」旁的频道切换小图标 */
+.zyx_tab_sort {
+  display: inline-flex;
+  margin-left: 2px;
+  vertical-align: -1px;
+}
+
+.zyx_tab_sort svg,
+.zyx_tab_sort img {
+  width: 13px;
+  height: 13px;
+}
+
+.zyx_tab_sort svg path {
+  fill: currentColor;
+}
+
+/* 「消息」右上角的未读徽标 */
+.zyx_tabbar_badge {
+  position: absolute;
+  top: -2px;
+  right: calc(50% - 26px);
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 14px;
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+/* 中间的「+」发布按钮：描边圆角方框 + 加号（抖音视频页顶栏样式） */
+.zyx_tabbar_plus {
+  flex: 0 0 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zyx_tabbar_plus a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 38px;
+  color: #fff;
+}
+
+.zyx_tabbar_plus svg {
+  width: 36px;
+  height: 36px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.zyx_tabbar_plus svg path {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ---------- 4. 按钮 ---------- */
+.zyx_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  transition: filter .2s, background-color .2s;
+}
+
+.zyx_btn_primary {
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+.zyx_btn_primary:hover {
+  filter: brightness(1.08);
+}
+
+.zyx_btn_gray {
+  color: var(--dy-text-sub);
+  background-color: rgba(255, 255, 255, .10);
+}
+
+.zyx_btn_gray:hover {
+  background-color: rgba(255, 255, 255, .16);
+}
+
+.zyx_btn_outline {
+  color: var(--dy-text-sub);
+  border: 1px solid var(--dy-border);
+  background-color: transparent;
+}
+
+.zyx_btn_outline:hover {
+  color: var(--dy-red);
+  border-color: var(--dy-red);
+}
+
+.zyx_btn_block {
+  display: flex;
+  width: 100%;
+}
+
+.zyx_btn_sm {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.zyx_btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- 5. 头像 ---------- */
+.zyx_avatar {
+  display: block;      /* inline 尺寸不生效，必须块级 */
+  flex: 0 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: var(--dy-panel-2);
+}
+
+.zyx_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_avatar_xs { width: 28px; height: 28px; }
+.zyx_avatar_sm { width: 36px; height: 36px; }
+.zyx_avatar_md { width: 48px; height: 48px; }
+.zyx_avatar_lg { width: 72px; height: 72px; }
+
+/* 头像 + 关注按钮的圆环边框 */
+.zyx_avatar_ring {
+  border: 2px solid var(--dy-red);
+}
+
+/* ---------- 6. 标签 / 话题 chips ---------- */
+.zyx_chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--dy-text-sub);
+  background-color: rgba(255, 255, 255, .08);
+  white-space: nowrap;
+}
+
+.zyx_chip.zyx_is_active {
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+.zyx_chip_row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 12px;
+}
+
+/* ---------- 7. 卡片 ---------- */
+.zyx_card {
+  margin: 0 12px 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background-color: var(--dy-panel);
+}
+
+.zyx_card_title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zyx_card_more {
+  font-size: 12px;
+  color: var(--dy-text-dim);
+}
+
+/* ---------- 8. 列表行（头像 + 文字 + 右侧操作） ---------- */
+.zyx_list {
+  display: flex;
+  flex-direction: column;
+}
+
+.zyx_list_item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.zyx_list_item + .zyx_list_item {
+  border-top: 1px solid var(--dy-border);
+}
+
+.zyx_list_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_list_name {
+  font-size: 14px;
+}
+
+.zyx_list_desc {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--dy-text-dim);
+}
+
+.zyx_list_extra {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--dy-text-dim);
+}
+
+.zyx_badge_num {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  text-align: center;
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+/* ---------- 9. 表单控件 ---------- */
+.zyx_field {
+  padding: 12px;
+}
+
+.zyx_field + .zyx_field {
+  border-top: 1px solid var(--dy-border);
+}
+
+.zyx_field_label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--dy-text-sub);
+}
+
+/* 无 id 的表单包裹式 label（label 包住控件，省去 for/id 关联） */
+.zyx_field_block {
+  display: block;
+}
+
+.zyx_input,
+.zyx_select,
+.zyx_textarea {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--dy-border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--dy-text);
+  background-color: rgba(255, 255, 255, .06);
+  outline: none;
+  transition: border-color .2s;
+}
+
+.zyx_textarea {
+  height: auto;
+  padding: 10px 12px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.zyx_input:focus,
+.zyx_select:focus,
+.zyx_textarea:focus {
+  border-color: var(--dy-red);
+}
+
+.zyx_input::placeholder,
+.zyx_textarea::placeholder {
+  color: var(--dy-text-dim);
+}
+
+.zyx_select {
+  cursor: pointer;
+}
+
+.zyx_select option {
+  color: #161823;
+  background-color: #fff;
+}
+
+.zyx_field_tip {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--dy-text-dim);
+}
+
+/* 单选组 */
+.zyx_radio_group,
+.zyx_check_group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.zyx_radio,
+.zyx_checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--dy-text-sub);
+  cursor: pointer;
+}
+
+.zyx_radio input,
+.zyx_checkbox input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--dy-red);
+  cursor: pointer;
+}
+
+/* 纯 CSS 开关 */
+.zyx_switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.zyx_switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.zyx_switch_track {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, .18);
+  transition: background-color .25s;
+}
+
+.zyx_switch_track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #fff;
+  transition: transform .25s;
+}
+
+.zyx_switch input:checked + .zyx_switch_track {
+  background-color: var(--dy-red);
+}
+
+.zyx_switch input:checked + .zyx_switch_track::after {
+  transform: translateX(18px);
+}
+
+/* ---------- 10. 区块标题 ---------- */
+.zyx_section_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 8px;
+}
+
+.zyx_section_title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zyx_section_more {
+  font-size: 12px;
+  color: var(--dy-text-dim);
+}
+
+/* ---------- 11. 空状态 / 分割线 ---------- */
+.zyx_divider {
+  height: 8px;
+  background-color: rgba(255, 255, 255, .05);
+}
+
+.zyx_empty {
+  padding: 40px 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--dy-text-dim);
+}

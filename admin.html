@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- 作者：赵雨欣，学号：24001011029，时间：2026-12-04 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="24001011029 赵雨欣">
+  <title>内容管理后台 · 抖音</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="dy-portal-body zyx-app">
+  <main class="dy-portal-shell">
+    <header class="dy-portal-header">
+      <a class="dy-portal-brand" href="index.html"><span class="dy-portal-brand-mark" aria-hidden="true">▶</span><span>抖音内容后台</span></a>
+      <nav class="dy-portal-actions"><span class="dy-portal-muted" data-admin-user>正在验证账号…</span><a class="dy-portal-link" href="works.html">查看前台</a><button class="dy-portal-link" type="button" data-logout>退出登录</button></nav>
+    </header>
+    <section class="dy-portal-hero">
+      <span class="dy-portal-eyebrow">ADMIN CONSOLE</span>
+      <h1>内容管理与数据看板</h1>
+      <p>管理作品、分类和用户。所有后台接口都要求有效的管理员会话。</p>
+    </section>
+    <div class="dy-admin-layout" style="margin-top:18px">
+      <aside class="dy-admin-side" aria-label="后台导航">
+        <button class="dy-admin-tab is-active" type="button" data-admin-tab="stats">数据看板</button>
+        <button class="dy-admin-tab" type="button" data-admin-tab="videos">作品管理</button>
+        <button class="dy-admin-tab" type="button" data-admin-tab="categories">分类管理</button>
+        <button class="dy-admin-tab" type="button" data-admin-tab="users">用户管理</button>
+      </aside>
+      <section class="dy-admin-main-card">
+        <section class="dy-admin-view" data-admin-view="stats">
+          <h2>运营概览</h2>
+          <p class="dy-portal-muted">图表数据来自后台统计接口，按当前数据库记录绘制。</p>
+          <div class="dy-admin-stats" data-stat-cards><p class="dy-portal-empty">正在读取统计数据…</p></div>
+          <div class="dy-admin-chart">
+            <article class="dy-admin-chart-card"><h3>分类作品数</h3><canvas data-category-chart aria-label="各分类作品数量柱状图"></canvas></article>
+            <article class="dy-admin-chart-card"><h3>近 7 天新增作品</h3><canvas data-trend-chart aria-label="近七天新增作品柱状图"></canvas></article>
+          </div>
+        </section>
+        <section class="dy-admin-view" data-admin-view="videos" hidden>
+          <h2>作品管理</h2>
+          <div class="dy-admin-toolbar"><input class="dy-portal-field dy-portal-search" data-admin-search="videos" type="search" placeholder="搜索标题、作者或内容"><select class="dy-portal-select" data-video-status><option value="all">全部状态</option><option value="published">已发布</option><option value="draft">草稿</option></select><button class="dy-portal-button dy-portal-button--primary" type="button" data-create="videos">新增作品</button></div>
+          <div class="dy-admin-table-wrap"><table class="dy-admin-table"><thead><tr><th>作品</th><th>分类</th><th>作者</th><th>状态</th><th>播放 / 点赞</th><th>操作</th></tr></thead><tbody data-table="videos"></tbody></table></div>
+          <div class="dy-portal-pagination"><button class="dy-portal-button" data-page-prev="videos">上一页</button><span class="dy-portal-muted" data-page-label="videos">第 1 页</span><button class="dy-portal-button" data-page-next="videos">下一页</button></div>
+        </section>
+        <section class="dy-admin-view" data-admin-view="categories" hidden>
+          <h2>分类管理</h2>
+          <div class="dy-admin-toolbar"><input class="dy-portal-field dy-portal-search" data-admin-search="categories" type="search" placeholder="搜索分类"><button class="dy-portal-button dy-portal-button--primary" type="button" data-create="categories">新增分类</button></div>
+          <div class="dy-admin-table-wrap"><table class="dy-admin-table"><thead><tr><th>分类</th><th>简介</th><th>排序</th><th>操作</th></tr></thead><tbody data-table="categories"></tbody></table></div>
+          <div class="dy-portal-pagination"><button class="dy-portal-button" data-page-prev="categories">上一页</button><span class="dy-portal-muted" data-page-label="categories">第 1 页</span><button class="dy-portal-button" data-page-next="categories">下一页</button></div>
+        </section>
+        <section class="dy-admin-view" data-admin-view="users" hidden>
+          <h2>用户管理</h2>
+          <div class="dy-admin-toolbar"><input class="dy-portal-field dy-portal-search" data-admin-search="users" type="search" placeholder="搜索昵称或邮箱"><button class="dy-portal-button dy-portal-button--primary" type="button" data-create="users">新增用户</button></div>
+          <div class="dy-admin-table-wrap"><table class="dy-admin-table"><thead><tr><th>用户</th><th>邮箱</th><th>角色</th><th>状态</th><th>注册时间</th><th>操作</th></tr></thead><tbody data-table="users"></tbody></table></div>
+          <div class="dy-portal-pagination"><button class="dy-portal-button" data-page-prev="users">上一页</button><span class="dy-portal-muted" data-page-label="users">第 1 页</span><button class="dy-portal-button" data-page-next="users">下一页</button></div>
+        </section>
+        <p class="dy-admin-status" data-admin-status aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><p>24001011029 赵雨欣 · 抖音内容管理后台</p></footer>
+  <dialog class="dy-portal-dialog" data-editor-dialog>
+    <form class="dy-portal-dialog-content" data-editor-form>
+      <h2 data-editor-title>编辑记录</h2>
+      <div data-editor-fields></div>
+      <p class="dy-admin-status" data-editor-status aria-live="polite"></p>
+      <div class="dy-portal-dialog-actions"><button class="dy-portal-button" type="button" data-dialog-close>取消</button><button class="dy-portal-button dy-portal-button--primary" type="submit">保存</button></div>
+    </form>
+  </dialog>
+  <script src="js/fullstack-api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- 作者：赵雨欣，学号：24001011029，时间：2026-12-04 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="24001011029 赵雨欣">
+  <title>注册 · 抖音</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="dy-portal-body zyx-app">
+  <main class="dy-portal-shell">
+    <nav class="dy-portal-actions"><a class="dy-portal-link" href="index.html">回到抖音首页</a><a class="dy-portal-link" href="works.html">作品发现</a></nav>
+    <section class="dy-portal-form-card">
+      <span class="dy-portal-eyebrow">JOIN THE COMMUNITY</span>
+      <h1>创建抖音账号</h1>
+      <p class="dy-portal-muted">注册后可使用个人账号，密码会在服务端进行加盐哈希存储。</p>
+      <form data-auth-form="register" novalidate>
+        <div class="dy-portal-form-row"><label for="register-name">昵称</label><input class="dy-portal-field" id="register-name" name="name" autocomplete="nickname" required minlength="2" maxlength="30" placeholder="2–30 个字符"></div>
+        <div class="dy-portal-form-row"><label for="register-email">邮箱</label><input class="dy-portal-field" id="register-email" name="email" type="email" autocomplete="email" required maxlength="190" placeholder="name@example.com"></div>
+        <div class="dy-portal-form-row"><label for="register-password">密码</label><input class="dy-portal-field" id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="至少 8 个字符"></div>
+        <div class="dy-portal-form-row"><label for="register-confirm">确认密码</label><input class="dy-portal-field" id="register-confirm" name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="再次输入密码"></div>
+        <p class="dy-portal-form-status" data-auth-status aria-live="polite"></p>
+        <button class="dy-portal-button dy-portal-button--primary" type="submit">创建账号</button>
+      </form>
+      <p class="dy-portal-muted" style="margin-top:18px">已有账号？<a href="login.html" style="color:#ff8299">返回登录</a></p>
+    </section>
+  </main>
+  <footer class="site-footer"><p>24001011029 赵雨欣 · 抖音账号注册</p></footer>
+  <script src="js/fullstack-api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

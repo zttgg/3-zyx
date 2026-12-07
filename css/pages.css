@@ -1,0 +1,4018 @@
+/* ============================================================
+   页面专属样式 pages.css —— 8 个 App 页面 + 响应式
+   ① 首页推荐  ② 发现搜索  ③ 视频详情  ④ 消息
+   ⑤ 个人主页  ⑥ 发布   ⑦ 直播广场  ⑧ 拍摄
+   作者：24001011029 赵雨欣
+============================================================ */
+
+/* 通用：纯 CSS 选项卡（radio :checked + :has()，无 id、无 JavaScript） */
+.zyx_tabswitch {
+  position: relative;
+}
+
+.zyx_tabswitch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.zyx_tabswitch_nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  height: 42px;
+  border-bottom: 1px solid var(--dy-border);
+}
+
+.zyx_tabswitch_nav label {
+  position: relative;
+  display: inline-flex;
+  font-size: 14px;
+  color: var(--dy-text-dim);
+  cursor: pointer;
+}
+
+.zyx_tabswitch_nav label::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: transparent;
+}
+
+.zyx_tabswitch_nav label:has(input:checked) {
+  color: #fff;
+  font-weight: 600;
+}
+
+.zyx_tabswitch_nav label:has(input:checked)::after {
+  background-color: var(--dy-red);
+}
+
+.zyx_panel {
+  display: none;
+}
+
+.zyx_tabswitch:has(.zyx_tabswitch_nav label:nth-child(1) input:checked) .zyx_panel_1,
+.zyx_tabswitch:has(.zyx_tabswitch_nav label:nth-child(2) input:checked) .zyx_panel_2,
+.zyx_tabswitch:has(.zyx_tabswitch_nav label:nth-child(3) input:checked) .zyx_panel_3 {
+  display: block;
+}
+
+
+/* ============================================================
+   ① 首页 · 推荐（全屏视频流）
+============================================================ */
+.zyx_feed {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.zyx_feed_media {
+  position: absolute;
+  inset: 0;
+}
+
+.zyx_feed_media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 底部渐变遮罩：保证作者信息可读（同 App 效果） */
+.zyx_feed_media::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 260px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .78));
+}
+
+/* 顶部：菜单（99+ 徽标）+ 频道 tabs（红点提示）+ 搜索 */
+.zyx_feed_top {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  left: 10px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+}
+
+.zyx_feed_menu {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.zyx_feed_menu svg {
+  width: 22px;
+  height: 22px;
+}
+
+.zyx_feed_menu .zyx_badge_num {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+}
+
+.zyx_feed_tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zyx_feed_tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_feed_tabs a {
+  position: relative;
+  flex: 0 0 auto;
+  font-size: 16px;
+  color: rgba(255, 255, 255, .78);
+}
+
+/* 频道上的红色小圆点（可更新提示） */
+.zyx_feed_tabs a.zyx_has_dot::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: -5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--dy-red);
+}
+
+.zyx_feed_tabs a.zyx_is_active {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* 选中频道底部的白色短横线 */
+.zyx_feed_tabs a.zyx_is_active::before {
+  content: "";
+  position: absolute;
+  right: 50%;
+  bottom: -6px;
+  left: 50%;
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: #fff;
+  transform: translateX(-50%);
+}
+
+.zyx_feed_search {
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.zyx_feed_search svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* 左侧「收起侧边栏」小箭头 */
+.zyx_feed_collapse {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 30px;
+  border-radius: 0 8px 8px 0;
+  color: rgba(255, 255, 255, .75);
+  background-color: rgba(0, 0, 0, .3);
+}
+
+.zyx_feed_collapse svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* 右侧互动栏：头像+关注 / 点赞 / 评论 / 收藏 / 分享 / 拍同款 */
+.zyx_feed_side {
+  position: absolute;
+  right: 8px;
+  bottom: 56px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: #fff;
+}
+
+.zyx_feed_author {
+  position: relative;
+  margin-bottom: 2px;
+}
+
+.zyx_feed_author .zyx_avatar {
+  border: 2px solid rgba(255, 255, 255, .95);
+}
+
+.zyx_feed_follow {
+  position: absolute;
+  right: 50%;
+  bottom: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  color: #fff;
+  background-color: var(--dy-red);
+  transform: translateX(50%);
+}
+
+.zyx_feed_follow svg {
+  width: 13px;
+  height: 13px;
+}
+
+.zyx_feed_act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .65);
+}
+
+.zyx_feed_act svg {
+  width: 33px;
+  height: 33px;
+}
+
+.zyx_feed_act_share svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* 拍同款：品红渐变圆钮 */
+.zyx_shoot_same {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin-top: 4px;
+  border-radius: 50%;
+  font-size: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #FF4E9B, #B44BFF);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+}
+
+/* 左下：推荐人数胶囊 + 作者行（图文标签）+ 文案（展开） */
+.zyx_feed_info {
+  position: absolute;
+  right: 84px;
+  bottom: 60px;
+  left: 12px;
+  z-index: 20;
+  color: #fff;
+}
+
+.zyx_feed_rec_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #fff;
+  background-color: rgba(255, 255, 255, .16);
+}
+
+.zyx_feed_rec_pill svg {
+  width: 13px;
+  height: 13px;
+}
+
+.zyx_feed_rec_pill .zyx_chev {
+  font-size: 13px;
+  color: rgba(255, 255, 255, .8);
+}
+
+.zyx_feed_nick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .65);
+}
+
+/* 「图文」小标签 */
+.zyx_feed_type {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 400;
+  background-color: rgba(255, 255, 255, .18);
+}
+
+.zyx_feed_type svg {
+  width: 11px;
+  height: 11px;
+}
+
+.zyx_feed_text {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .65);
+}
+
+/* 「展开」链接 */
+.zyx_feed_more {
+  color: rgba(255, 255, 255, .6);
+}
+
+.zyx_feed_topic {
+  color: #FFE14D;
+}
+
+.zyx_feed_music {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+}
+
+.zyx_feed_music svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+/* 底部细进度条（app-body 已排除底部导航，故贴底即可） */
+.zyx_feed_progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 25;
+  height: 2px;
+  background-color: rgba(255, 255, 255, .28);
+}
+
+.zyx_feed_progress i {
+  display: block;
+  width: 32%;
+  height: 100%;
+  background-color: #fff;
+}
+
+
+/* ============================================================
+   ② 发现 · 搜索
+============================================================ */
+.zyx_search_bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.zyx_search_box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, .10);
+}
+
+.zyx_search_box svg {
+  width: 16px;
+  height: 16px;
+  color: var(--dy-text-dim);
+}
+
+.zyx_search_box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  font-size: 13px;
+  color: var(--dy-text);
+  background: none;
+  outline: none;
+}
+
+.zyx_search_box input::placeholder {
+  color: var(--dy-text-dim);
+}
+
+/* 热榜列表 */
+.zyx_hot_item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.zyx_hot_rank {
+  flex: 0 0 22px;
+  font-size: 16px;
+  font-weight: 800;
+  font-style: italic;
+  color: var(--dy-text-dim);
+}
+
+.zyx_hot_item:nth-child(1) .zyx_hot_rank { color: #FF3B30; }
+.zyx_hot_item:nth-child(2) .zyx_hot_rank { color: #FF7A00; }
+.zyx_hot_item:nth-child(3) .zyx_hot_rank { color: #FFB020; }
+
+.zyx_hot_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_hot_title {
+  font-size: 14px;
+}
+
+.zyx_hot_sub {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--dy-text-dim);
+}
+
+.zyx_hot_tag {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+.zyx_hot_tag_new { background-color: #FF7A00; }
+.zyx_hot_tag_boom { background-color: #7C4DFF; }
+
+.zyx_hot_heat {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--dy-text-dim);
+}
+
+/* 分类宫格 */
+.zyx_cat_grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 8px;
+  padding: 12px;
+}
+
+.zyx_cat_item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--dy-text-sub);
+}
+
+.zyx_cat_icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #FE2C55, #FF7A00);
+}
+
+.zyx_cat_icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* 视频卡片（搜索结果） */
+.zyx_pick_grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.zyx_pick_card {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--dy-panel);
+}
+
+.zyx_pick_thumb {
+  position: relative;
+  aspect-ratio: 3 / 4;
+}
+
+.zyx_pick_thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_pick_meta {
+  padding: 8px;
+  font-size: 12px;
+}
+
+.zyx_pick_play {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+}
+
+.zyx_pick_play svg {
+  width: 12px;
+  height: 12px;
+}
+
+
+/* ============================================================
+   ③ 视频详情 · 评论面板
+============================================================ */
+.zyx_sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background-color: var(--dy-panel);
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+}
+
+.zyx_sheet_head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--dy-border);
+}
+
+.zyx_sheet_close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: var(--dy-text-dim);
+}
+
+.zyx_sheet_close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.zyx_comment {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+}
+
+.zyx_comment_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_comment_name {
+  font-size: 12px;
+  color: var(--dy-text-dim);
+}
+
+.zyx_comment_text {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.zyx_comment_foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--dy-text-dim);
+}
+
+.zyx_comment_like {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--dy-text-dim);
+}
+
+.zyx_comment_like svg {
+  width: 14px;
+  height: 14px;
+}
+
+.zyx_comment_like.zyx_is_on {
+  color: var(--dy-red);
+}
+
+/* 底部输入栏（固定在 tabbar 之上） */
+.zyx_comment_bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background-color: #000;
+  border-top: 1px solid var(--dy-border);
+}
+
+.zyx_comment_bar .zyx_search_box {
+  height: 34px;
+}
+
+.zyx_comment_bar svg {
+  width: 22px;
+  height: 22px;
+  color: var(--dy-text-sub);
+}
+
+
+/* ============================================================
+   ④ 消息
+============================================================ */
+.zyx_msg_entry {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 6px;
+  padding: 16px 12px;
+}
+
+.zyx_msg_entry_item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--dy-text-sub);
+}
+
+.zyx_msg_entry_icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.zyx_msg_entry_icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.zyx_msg_dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+.zyx_msg_item .zyx_avatar {
+  position: relative;
+}
+
+.zyx_online_dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--dy-black);
+  border-radius: 50%;
+  background-color: var(--dy-green);
+}
+
+
+/* ============================================================
+   ⑤ 个人主页（对照 App 截图：透明状态栏 + 头图浮层 + 白色面板）
+============================================================ */
+
+/* 本页：状态栏透明叠在头图上，内容区从顶端开始、白底 */
+.zyx_page_profile .zyx_status_bar {
+  background-color: transparent;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+}
+
+.zyx_page_profile .zyx_app_body {
+  top: 0;
+  background-color: #fff;
+}
+
+.zyx_prof_hero {
+  position: relative;
+  height: 252px;
+}
+
+.zyx_prof_hero > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 头图上的悬浮操作层 */
+.zyx_prof_top {
+  position: absolute;
+  top: 52px;
+  right: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+
+.zyx_ov_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .32);
+  backdrop-filter: blur(2px);
+}
+
+.zyx_ov_pill svg {
+  width: 15px;
+  height: 15px;
+}
+
+.zyx_ov_circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .32);
+}
+
+.zyx_ov_circle svg {
+  width: 17px;
+  height: 17px;
+}
+
+.zyx_ov_spacer {
+  flex: 1;
+}
+
+/* 头像（绿色加号）+ 昵称 + 抖音号 */
+.zyx_prof_id_row {
+  position: absolute;
+  right: 12px;
+  bottom: 18px;
+  left: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  color: #fff;
+}
+
+.zyx_prof_avatar {
+  position: relative;
+  flex: 0 0 auto;
+  width: 104px;
+  height: 104px;
+  border: 3px solid rgba(255, 255, 255, .9);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.zyx_prof_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_prof_plus {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  background-color: var(--dy-green);
+}
+
+.zyx_prof_plus svg {
+  width: 14px;
+  height: 14px;
+}
+
+.zyx_prof_names {
+  min-width: 0;
+  padding-bottom: 8px;
+}
+
+.zyx_prof_nick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+
+.zyx_prof_uid {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, .85);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+
+.zyx_prof_uid svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* 白色圆角面板 */
+.zyx_prof_sheet {
+  position: relative;
+  z-index: 2;
+  margin-top: -16px;
+  padding: 16px 12px 8px;
+  border-radius: 14px 14px 0 0;
+  background-color: #fff;
+  color: #161823;
+}
+
+.zyx_prof_stat_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zyx_prof_stats {
+  display: flex;
+  gap: 26px;
+}
+
+.zyx_prof_stats span {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: #7a7d85;
+}
+
+.zyx_prof_stats b {
+  margin-bottom: 2px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #161823;
+}
+
+.zyx_edit_home_btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #161823;
+  background-color: #F1F2F5;
+}
+
+.zyx_prof_emoji {
+  margin-top: 12px;
+  font-size: 22px;
+}
+
+.zyx_prof_tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.zyx_prof_tags span {
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: #fff;
+  background-color: rgba(22, 24, 35, .72);
+}
+
+/* 功能图标行（黑线条图标） */
+.zyx_prof_funcs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.zyx_prof_func {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #3d3f47;
+}
+
+.zyx_prof_func svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* 签到横幅 */
+.zyx_prof_banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(90deg, #FF8FB0, #FF5F7E);
+}
+
+.zyx_prof_banner .zyx_go {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #C81E3C;
+  background: linear-gradient(90deg, #FFE14D, #FFC53D);
+}
+
+/* 内容 tabs（横向滚动，作品选中态为黑色下划线） */
+.zyx_prof_tabs {
+  display: flex;
+  gap: 26px;
+  margin-top: 16px;
+  padding: 10px 2px;
+  border-bottom: 1px solid #F0F1F4;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zyx_prof_tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_prof_tabs a {
+  position: relative;
+  flex: 0 0 auto;
+  font-size: 15px;
+  color: #8a8d96;
+}
+
+.zyx_prof_tabs a.zyx_is_active {
+  position: relative;
+  font-weight: 700;
+  color: #161823;
+}
+
+.zyx_prof_tabs a.zyx_is_active::after {
+  content: "";
+  position: absolute;
+  right: 50%;
+  bottom: -11px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: #161823;
+  transform: translateX(-50%);
+}
+
+/* 私密作品行 */
+.zyx_private_row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #161823;
+  background-color: #F5F6F8;
+}
+
+.zyx_private_lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: #fff;
+  background-color: #161823;
+}
+
+.zyx_private_lock svg {
+  width: 13px;
+  height: 13px;
+}
+
+.zyx_private_row .zyx_num {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: #8a8d96;
+}
+
+/* 作品栅格（白底浅缝）+ 草稿箱角标 */
+.zyx_works_grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.zyx_work_card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background-color: #F0F1F4;
+}
+
+.zyx_work_card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_draft_tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .5);
+}
+
+.zyx_draft_tag svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* 本页底部导航为白色（App「我」页风格） */
+.zyx_page_profile .zyx_tabbar {
+  background-color: #fff;
+  border-top-color: rgba(0, 0, 0, .08);
+}
+
+.zyx_page_profile .zyx_tabbar_item {
+  color: #9b9ea6;
+}
+
+
+
+.zyx_page_profile .zyx_tabbar_item.zyx_is_active {
+  color: #161823;
+}
+
+.zyx_page_profile .zyx_tabbar_plus a {
+  width: 52px;
+  height: 36px;
+  color: #161823;
+}
+
+
+/* ============================================================
+   ⑥ 发布
+============================================================ */
+.zyx_pub_preview {
+  position: relative;
+  margin: 12px;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--dy-panel-2);
+}
+
+.zyx_pub_preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_pub_cover_tip {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .55);
+}
+
+.zyx_pub_card {
+  margin: 0 12px 12px;
+  border-radius: var(--radius);
+  background-color: var(--dy-panel);
+}
+
+.zyx_pub_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+}
+
+.zyx_pub_row + .zyx_pub_row {
+  border-top: 1px solid var(--dy-border);
+}
+
+.zyx_pub_row_title {
+  font-size: 14px;
+}
+
+.zyx_pub_row_desc {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--dy-text-dim);
+}
+
+.zyx_pub_topic_row {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+.zyx_pub_foot {
+  display: flex;
+  gap: 10px;
+  padding: 4px 12px 16px;
+}
+
+.zyx_pub_foot .zyx_btn {
+  flex: 1;
+}
+
+
+/* ============================================================
+   ⑦ 直播广场
+============================================================ */
+.zyx_live_cat {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 12px;
+}
+
+.zyx_live_cat_item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--dy-text-sub);
+}
+
+.zyx_live_cat_icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, #7C4DFF, #FE2C55);
+}
+
+.zyx_live_cat_icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.zyx_live_grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 0 12px 12px;
+}
+
+.zyx_live_card {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--dy-panel);
+}
+
+.zyx_live_thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+}
+
+.zyx_live_thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_live_tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+.zyx_live_tag i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #fff;
+  animation: live-blink 1.2s infinite;
+}
+
+@keyframes live-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .25; }
+}
+
+.zyx_live_view {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+}
+
+.zyx_live_view svg {
+  width: 12px;
+  height: 12px;
+}
+
+.zyx_live_info {
+  padding: 8px;
+}
+
+.zyx_live_title {
+  font-size: 13px;
+}
+
+.zyx_live_anchor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--dy-text-dim);
+}
+
+
+/* ============================================================
+   ⑧ 拍摄
+============================================================ */
+.zyx_cam_view {
+  position: absolute;
+  inset: 0;
+}
+
+.zyx_cam_view img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(.85);
+}
+
+.zyx_cam_top {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  left: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+}
+
+.zyx_cam_top svg {
+  width: 22px;
+  height: 22px;
+}
+
+.zyx_cam_side {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: #fff;
+  transform: translateY(-50%);
+}
+
+.zyx_cam_tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+}
+
+.zyx_cam_tool svg {
+  width: 24px;
+  height: 24px;
+}
+
+.zyx_cam_effect {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform: translateY(-50%);
+}
+
+.zyx_cam_effect span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .35);
+}
+
+.zyx_cam_effect span.zyx_is_on {
+  background-color: var(--dy-red);
+}
+
+.zyx_cam_bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  padding: 0 16px 16px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .6));
+}
+
+.zyx_cam_shoot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  margin-bottom: 14px;
+}
+
+.zyx_cam_ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+}
+
+.zyx_cam_ring i {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: var(--dy-red);
+}
+
+.zyx_cam_album {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: #fff;
+}
+
+.zyx_cam_album span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, .18);
+}
+
+
+/* ============================================================
+   响应式：窗口较窄时手机壳铺满全屏（模拟真机）
+============================================================ */
+@media (max-width: 520px) {
+  body {
+    padding: 0;
+    background-image: none;
+    background-color: #000;
+  }
+
+  .zyx_phone {
+    width: 100%;
+    height: 100vh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .zyx_phone::before {
+    display: none;
+  }
+
+  .zyx_site_footer {
+    display: none;
+  }
+}
+
+/* ============================================================
+   ⑨ 更多页（对照 App 截图：浅色主题）
+============================================================ */
+
+/* 本页：状态栏深色文字、浅蓝渐变背景 */
+.zyx_page_more .zyx_status_bar {
+  background-color: transparent;
+  color: #161823;
+}
+
+.zyx_page_more .zyx_battery {
+  border-color: rgba(0, 0, 0, .65);
+}
+
+.zyx_page_more .zyx_app_body {
+  top: 0;
+  color: #161823;
+  background: linear-gradient(180deg, #E8F1FF 0%, #F5F6FA 26%, #F5F6FA 100%);
+}
+
+.zyx_more_inner {
+  padding: 52px 12px 16px;
+}
+
+/* 个人信息卡 */
+.zyx_more_user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.zyx_more_user .zyx_avatar {
+  flex: none;
+}
+
+.zyx_more_user_info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zyx_more_user_info b {
+  font-size: 18px;
+  font-weight: 700;
+  color: #161823;
+}
+
+.zyx_more_user_info span {
+  font-size: 12px;
+  color: #8a8d96;
+}
+
+.zyx_more_head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.zyx_more_weather b {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #161823;
+}
+
+.zyx_more_weather span {
+  font-size: 11px;
+  color: #8a8d96;
+}
+
+.zyx_more_set {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #161823;
+}
+
+.zyx_more_set svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* 快捷入口：深色圆角图标 */
+.zyx_more_quick {
+  display: flex;
+  gap: 28px;
+  margin-top: 16px;
+}
+
+.zyx_mq_item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #3d3f47;
+}
+
+.zyx_mq_icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: #fff;
+  background-color: #2A2C38;
+}
+
+.zyx_mq_icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* 区块标题 */
+.zyx_more_sec {
+  margin-top: 18px;
+}
+
+.zyx_more_sec_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.zyx_more_sec_head h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #161823;
+}
+
+.zyx_more_all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #8a8d96;
+}
+
+/* 通知消息卡片 */
+.zyx_notice_card {
+  padding: 4px 12px;
+  border-radius: 12px;
+  background-color: #fff;
+  box-shadow: 0 1px 6px rgba(22, 24, 35, .05);
+}
+
+.zyx_notice_row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+}
+
+.zyx_notice_row + .zyx_notice_row {
+  border-top: 1px solid #F2F3F7;
+}
+
+.zyx_notice_ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.zyx_notice_ic_music {
+  background: linear-gradient(135deg, #FFC53D, #FF9F2E);
+}
+
+.zyx_notice_ic_pay {
+  background: linear-gradient(135deg, #FF9F2E, #FF6A3D);
+}
+
+.zyx_notice_ic svg {
+  width: 16px;
+  height: 16px;
+}
+
+.zyx_notice_txt {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: #161823;
+}
+
+.zyx_notice_time {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: #a5a8b0;
+}
+
+/* 小程序 / 功能宫格 */
+.zyx_mini_grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 8px;
+}
+
+.zyx_mini_item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #3d3f47;
+}
+
+.zyx_mini_ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  overflow: hidden;          /* 图片按圆角裁切 */
+  background-color: #F2F3F7;
+}
+
+/* 小程序图标改为图片位（占位图可同名替换） */
+.zyx_mini_ic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 常访问的人 */
+.zyx_visit_row {
+  display: flex;
+  gap: 18px;
+}
+
+.zyx_visit_item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 56px;
+  font-size: 11px;
+  color: #3d3f47;
+}
+
+/* 本页底部导航同为白色 */
+.zyx_page_more .zyx_tabbar {
+  background-color: #fff;
+  border-top-color: rgba(0, 0, 0, .08);
+}
+
+.zyx_page_more .zyx_tabbar_item {
+  color: #9b9ea6;
+}
+
+
+
+.zyx_page_more .zyx_tabbar_item.zyx_is_active {
+  color: #161823;
+}
+
+.zyx_page_more .zyx_tabbar_plus a {
+  width: 52px;
+  height: 36px;
+  color: #161823;
+}
+
+/* ============================================================
+   ⑩ 观看历史（对照 App 截图：浅色顶栏 + 分类 tabs + 三列封面栅格）
+============================================================ */
+
+/* 本页：白色状态栏、深色文字，无底部导航 */
+.zyx_page_watch .zyx_status_bar {
+  background-color: #fff;
+  color: #161823;
+}
+
+.zyx_page_watch .zyx_battery {
+  border-color: rgba(0, 0, 0, .65);
+}
+
+.zyx_page_watch .zyx_app_body {
+  top: 0;
+  bottom: 0;
+  color: #161823;
+  background-color: #fff;
+}
+
+.zyx_wh_inner {
+  padding: 44px 0 20px;
+}
+
+.zyx_wh_nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 6px;
+}
+
+.zyx_wh_title {
+  position: absolute;
+  left: 50%;
+  font-size: 17px;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.zyx_wh_actions {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.zyx_wh_icon_btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: #161823;
+}
+
+.zyx_wh_icon_btn svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* 分类 tabs（视频选中态为黑色短下划线） */
+.zyx_wh_tabs {
+  display: flex;
+  height: 44px;
+  border-bottom: 1px solid #F2F3F5;
+}
+
+.zyx_wh_tabs a {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #6b6e76;
+}
+
+.zyx_wh_tabs a.zyx_is_active {
+  font-weight: 700;
+  color: #161823;
+}
+
+.zyx_wh_tabs a.zyx_is_active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: #161823;
+  transform: translateX(-50%);
+}
+
+/* 未看完 / 已看完 过滤胶囊 */
+.zyx_wh_filters {
+  display: flex;
+  gap: 8px;
+  padding: 12px 8px 10px;
+}
+
+.zyx_wh_filter {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #5c5f66;
+  background-color: #F5F6F8;
+}
+
+.zyx_wh_filter.zyx_is_active {
+  font-weight: 600;
+  color: #161823;
+  background-color: #E8EAEE;
+}
+
+/* 三列封面栅格 */
+.zyx_wh_grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 0 6px;
+}
+
+.zyx_wh_card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: #F0F1F4;
+}
+
+.zyx_wh_card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 左下角点赞数 */
+.zyx_wh_likes {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+}
+
+.zyx_wh_likes svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* 首条视频的文字叠加（时间 + 标题） */
+.zyx_wh_card_shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .28), transparent 42%, transparent 52%, rgba(0, 0, 0, .46));
+}
+
+.zyx_wh_day {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+}
+
+.zyx_wh_card_text {
+  position: absolute;
+  right: 8px;
+  bottom: 22px;
+  left: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+}
+
+/* ============================================================
+   ⑪ 抖音客服中心（对照 App 截图：渐变背景 + 功能宫格 + 订单 + FAQ）
+============================================================ */
+.zyx_page_cs .zyx_status_bar {
+  background-color: transparent;
+  color: #161823;
+}
+
+.zyx_page_cs .zyx_battery {
+  border-color: rgba(0, 0, 0, .65);
+}
+
+.zyx_page_cs .zyx_app_body {
+  top: 0;
+  bottom: 0;
+  padding-bottom: 100px;
+  color: #161823;
+  background:
+    radial-gradient(120% 55% at 12% 0%, #C9C0E8 0%, rgba(201, 192, 232, 0) 58%),
+    radial-gradient(90% 45% at 92% 4%, #F6D9C4 0%, rgba(246, 217, 196, 0) 62%),
+    linear-gradient(180deg, #E9E3F1 0%, #F7F3EE 46%, #F4F1EC 100%);
+}
+
+/* 头部：大标题 + 副标题 + 吉祥物 */
+.zyx_cs_head {
+  position: relative;
+  padding: 52px 16px 8px;
+}
+
+.zyx_cs_back {
+  position: absolute;
+  top: 46px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: #161823;
+}
+
+.zyx_cs_back svg {
+  width: 21px;
+  height: 21px;
+}
+
+.zyx_cs_head h1 {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+
+.zyx_cs_head p {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #6f6a7a;
+}
+
+.zyx_cs_mascot {
+  position: absolute;
+  top: 58px;
+  right: 6px;
+  width: 108px;
+  height: 116px;
+}
+
+/* 白色功能卡 */
+.zyx_cs_func_card {
+  margin: 4px 12px 12px;
+  padding: 14px 4px 10px;
+  border-radius: 16px;
+  background-color: #fff;
+  box-shadow: 0 2px 12px rgba(22, 24, 35, .05);
+}
+
+.zyx_cs_funcs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px 0;
+}
+
+.zyx_cs_func {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #3d3f47;
+}
+
+.zyx_cs_func_ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.zyx_cs_func_ic svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* 通用白色卡片（订单 / 常见问题） */
+.zyx_cs_card {
+  margin: 0 12px 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background-color: #fff;
+  box-shadow: 0 2px 12px rgba(22, 24, 35, .05);
+}
+
+.zyx_cs_sec_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+
+.zyx_cs_sec_head h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.zyx_cs_sec_head a {
+  font-size: 12px;
+  color: #9b9ea6;
+}
+
+/* 订单：横向滚动卡片 */
+.zyx_cs_orders {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.zyx_cs_orders::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_cs_order {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 238px;
+  padding: 8px;
+  border-radius: 10px;
+  background-color: #F8F8FA;
+}
+
+.zyx_cs_order img {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.zyx_cs_order_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_cs_order_name {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #161823;
+}
+
+.zyx_cs_order_price {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #161823;
+}
+
+.zyx_cs_order_btn {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border: 1px solid #E5E7EB;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #161823;
+  background-color: #fff;
+}
+
+/* 常见问题：胶囊 + 编号列表 */
+.zyx_cs_chips {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zyx_cs_chips::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_cs_chip {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #5c5f66;
+  background-color: #F5F6F8;
+}
+
+.zyx_cs_chip.zyx_is_active {
+  font-weight: 600;
+  color: #161823;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(22, 24, 35, .08);
+}
+
+.zyx_cs_q {
+  display: flex;
+  gap: 10px;
+  padding: 11px 2px;
+  font-size: 14px;
+  color: #161823;
+}
+
+.zyx_cs_q + .zyx_cs_q {
+  border-top: 1px solid #F2F3F5;
+}
+
+.zyx_cs_q b {
+  font-weight: 700;
+}
+
+.zyx_cs_q:nth-child(1) b {
+  color: #FE2C55;
+}
+
+.zyx_cs_q:nth-child(2) b,
+.zyx_cs_q:nth-child(3) b {
+  color: #FF8A00;
+}
+
+/* 底部：发起新服务按钮 + 服务热线 */
+.zyx_cs_foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  padding: 12px 20px 12px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(244, 241, 236, 0) 0%, #F4F1EC 38%);
+}
+
+.zyx_cs_service_btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 30px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #161823;
+  background-color: #fff;
+  box-shadow: 0 8px 22px rgba(22, 24, 35, .14);
+}
+
+.zyx_cs_service_btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.zyx_cs_foot p {
+  margin-top: 7px;
+  font-size: 11px;
+  color: #8a8d96;
+}
+
+/* ============================================================
+   ⑫ 个人主页侧边抽屉（对照 App 截图：右侧白色菜单 + 顶部设置/扫一扫）
+============================================================ */
+/* 抽屉开关：隐藏的 checkbox，与遮罩/面板同级，纯 CSS 控制开合 */
+.zyx_drawer_toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zyx_drawer_mask {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(0, 0, 0, .42);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .28s ease, visibility .28s;
+}
+
+.zyx_drawer {
+  position: absolute;
+  inset: 0;
+  z-index: 61;
+  visibility: hidden;
+}
+
+.zyx_drawer_toggle:checked ~ .zyx_drawer_mask {
+  opacity: 1;
+  visibility: visible;
+}
+
+.zyx_drawer_toggle:checked ~ .zyx_drawer {
+  visibility: visible;
+}
+
+/* 抽屉顶部悬浮按钮（在遮罩之上） */
+.zyx_drawer_tools {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.zyx_drawer_tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #161823;
+  background-color: rgba(255, 255, 255, .88);
+  backdrop-filter: blur(6px);
+}
+
+.zyx_drawer_tool svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* 白色面板 */
+.zyx_drawer_panel {
+  position: absolute;
+  top: 96px;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: 292px;
+  padding: 14px 0 12px;
+  border-radius: 16px 0 0 16px;
+  background-color: #F5F6F8;
+  overflow-y: auto;
+  scrollbar-width: none;
+  transform: translateX(100%);
+  transition: transform .3s ease;
+}
+
+.zyx_drawer_panel::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_drawer_toggle:checked ~ .zyx_drawer .zyx_drawer_panel {
+  transform: translateX(0);
+}.zyx_drawer_group {
+  margin: 0 12px 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.zyx_drawer_row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  font-size: 14px;
+  color: #161823;
+}
+
+.zyx_drawer_row + .zyx_drawer_row {
+  border-top: 1px solid #F2F3F5;
+}
+
+.zyx_drawer_row > svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.zyx_drawer_label {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_drawer_extra {
+  font-size: 12px;
+  color: #9b9ea6;
+}
+
+.zyx_drawer_arrow {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  color: #C4C6CC;
+}
+
+.zyx_drawer_more {
+  margin-top: auto;
+  padding: 4px 12px 0;
+}
+
+.zyx_drawer_more a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 46px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #161823;
+  background-color: #fff;
+}
+
+.zyx_drawer_more svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ============================================================
+   ⑬ 选择订单（对照 App 截图：搜索 + 店铺订单卡片 + 底部按钮）
+============================================================ */
+.zyx_page_orders .zyx_status_bar {
+  background-color: #fff;
+  color: #161823;
+}
+
+.zyx_page_orders .zyx_battery {
+  border-color: rgba(0, 0, 0, .65);
+}
+
+.zyx_page_orders .zyx_app_body {
+  top: 0;
+  bottom: 0;
+  padding-top: 44px;
+  color: #161823;
+  background-color: #F7F7F9;
+}
+
+.zyx_os_nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 6px;
+  background-color: #fff;
+}
+
+.zyx_os_title {
+  position: absolute;
+  left: 50%;
+  font-size: 17px;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.zyx_os_back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: #161823;
+}
+
+.zyx_os_back svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* 商品搜索框 */
+.zyx_os_search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  margin: 10px 12px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: #A5A8B0;
+  background-color: #F2F3F5;
+}
+
+.zyx_os_search svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.zyx_os_search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font-size: 13px;
+  color: #161823;
+  background: none;
+}
+
+.zyx_os_search input::placeholder {
+  color: #A5A8B0;
+}
+
+.zyx_os_list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 10px 92px;
+}
+
+.zyx_os_card {
+  padding: 12px 12px 4px;
+  border-radius: 12px;
+  background-color: #fff;
+  box-shadow: 0 1px 6px rgba(22, 24, 35, .04);
+}
+
+.zyx_os_shop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.zyx_os_shop svg {
+  width: 16px;
+  height: 16px;
+}
+
+.zyx_os_status {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: #FE2C55;
+}
+
+.zyx_os_status.zyx_is_closed {
+  color: #6B7C93;
+}
+
+.zyx_os_item {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.zyx_os_item + .zyx_os_item {
+  border-top: 1px solid #F6F7F9;
+}
+
+.zyx_os_item img {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.zyx_os_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_os_name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #161823;
+}
+
+.zyx_os_desc {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #A5A8B0;
+}
+
+.zyx_os_right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.zyx_os_price {
+  font-size: 12px;
+  color: #161823;
+}
+
+.zyx_os_qty {
+  font-size: 11px;
+  color: #A5A8B0;
+}
+
+.zyx_os_refund {
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #3E7BD6;
+  background-color: #E8F1FE;
+}
+
+/* 底部：没有想要咨询的订单 */
+.zyx_os_foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  padding: 14px 16px 16px;
+  background: linear-gradient(180deg, rgba(247, 247, 249, 0) 0%, #F7F7F9 42%);
+}
+
+.zyx_os_foot a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #161823;
+  background-color: #fff;
+  box-shadow: 0 2px 10px rgba(22, 24, 35, .06);
+}
+
+/* ============================================================
+   ⑭ 抖音商城官方客服（对照 App 截图：粉紫头部 + 问题卡 + 聊天气泡）
+============================================================ */
+.zyx_page_mallchat .zyx_status_bar {
+  background: linear-gradient(180deg, #FCE3EC 0%, #FBEDF3 100%);
+  color: #161823;
+}
+
+.zyx_page_mallchat .zyx_battery {
+  border-color: rgba(0, 0, 0, .65);
+}
+
+.zyx_page_mallchat .zyx_app_body {
+  top: 0;
+  bottom: 0;
+  padding: 88px 0 116px;
+  color: #161823;
+  background: linear-gradient(180deg, #FCE3EC 0%, #FBEDF3 140px, #F5F6F8 300px, #F5F6F8 100%);
+}
+
+.zyx_mc_nav {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  left: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 0 6px;
+  color: #161823;
+  background-color: #FBEDF3;
+}
+
+.zyx_mc_nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #161823;
+}
+
+.zyx_mc_nav svg {
+  width: 21px;
+  height: 21px;
+}
+
+.zyx_mc_title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* 智能客服提示胶囊 */
+.zyx_mc_pill {
+  display: table;
+  margin: 6px auto 14px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #6B6E76;
+  background-color: rgba(255, 255, 255, .65);
+}
+
+/* 咨询问题卡 */
+.zyx_mc_faq {
+  margin: 0 12px;
+  padding: 16px 14px 2px;
+  border-radius: 12px;
+  background-color: #fff;
+  box-shadow: 0 2px 10px rgba(22, 24, 35, .04);
+}
+
+.zyx_mc_faq h2 {
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.zyx_mc_q {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 0;
+  font-size: 14px;
+  text-align: left;
+  color: #161823;
+  cursor: pointer;
+}
+
+.zyx_mc_q + .zyx_mc_q {
+  border-top: 1px dashed #EEEFF3;
+}
+
+.zyx_mc_q b {
+  font-weight: 700;
+  color: #FE2C55;
+}
+
+.zyx_mc_q svg {
+  flex: 0 0 auto;
+  margin-left: auto;
+  width: 15px;
+  height: 15px;
+  color: #C4C6CC;
+}
+
+/* 聊天消息区 */
+.zyx_mc_msgs {
+  padding: 10px 12px 0;
+}
+
+.zyx_mc_row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.zyx_mc_row_right {
+  justify-content: flex-end;
+}
+
+.zyx_mc_avatar {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #E8EAEF;
+}
+
+.zyx_mc_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_mc_bubble {
+  max-width: 232px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  background-color: #fff;
+}
+
+.zyx_mc_bubble_user {
+  background-color: #D3E8FF;
+}
+
+/* 流式输出光标 */
+.zyx_mc_bubble.zyx_is_streaming::after {
+  content: "▋";
+  margin-left: 2px;
+  color: #FE2C55;
+  animation: zyx_mc_cursor 1s steps(1) infinite;
+}
+
+@keyframes zyx_mc_cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* 客服气泡内的 Markdown */
+.zyx_mc_md p {
+  margin: 5px 0;
+}
+
+.zyx_mc_md p:first-child {
+  margin-top: 0;
+}
+
+.zyx_mc_md p:last-child {
+  margin-bottom: 0;
+}
+
+.zyx_mc_md ul,
+.zyx_mc_md ol {
+  margin: 5px 0;
+  padding-left: 18px;
+  list-style: revert;
+}
+
+.zyx_mc_md li {
+  margin: 2px 0;
+}
+
+.zyx_mc_md h1,
+.zyx_mc_md h2,
+.zyx_mc_md h3 {
+  margin: 6px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.zyx_mc_md code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  background-color: #F2F3F5;
+}
+
+.zyx_mc_md blockquote {
+  margin: 5px 0;
+  padding: 4px 8px;
+  border-left: 3px solid #E5E7EB;
+  font-size: 12px;
+  color: #6B6E76;
+}
+
+.zyx_mc_read {
+  align-self: center;
+  font-size: 11px;
+  color: #A5A8B0;
+}
+
+/* 订单卡片消息 */
+.zyx_mc_cardmsg {
+  width: 216px;
+  padding: 12px;
+  border-radius: 10px;
+  background-color: #fff;
+}
+
+.zyx_mc_cardmsg h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.zyx_mc_cardmsg_product {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.zyx_mc_cardmsg_product img {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.zyx_mc_cardmsg_info {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.zyx_mc_tag {
+  float: right;
+  margin-left: 6px;
+  font-size: 11px;
+  color: #FE2C55;
+}
+
+.zyx_mc_cardmsg_total {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #A5A8B0;
+}
+
+.zyx_mc_typing {
+  color: #6B6E76;
+  letter-spacing: 2px;
+}
+
+/* 底部：快捷胶囊 + 输入条 */
+.zyx_mc_foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  padding: 8px 10px 10px;
+  background: linear-gradient(180deg, rgba(245, 246, 248, 0) 0%, #F5F6F8 34%);
+}
+
+.zyx_mc_chips {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.zyx_mc_chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #161823;
+  background-color: #fff;
+  box-shadow: 0 1px 6px rgba(22, 24, 35, .06);
+}
+
+.zyx_mc_chip svg {
+  width: 14px;
+  height: 14px;
+  color: #FE2C55;
+}
+
+.zyx_mc_dot {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #FE2C55;
+}
+
+.zyx_mc_input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background-color: #fff;
+  box-shadow: 0 2px 12px rgba(22, 24, 35, .08);
+}
+
+.zyx_mc_input > svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  color: #5B6B82;
+}
+
+.zyx_mc_input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font-size: 14px;
+  color: #161823;
+  background: none;
+}
+
+.zyx_mc_input input::placeholder {
+  color: #A5A8B0;
+}
+
+.zyx_mc_send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+  background-color: #FE2C55;
+}
+
+.zyx_mc_send svg {
+  width: 15px;
+  height: 15px;
+}
+
+.zyx_mc_send:disabled {
+  opacity: .45;
+}
+
+/* 模拟模式 / 后端未连接提示 */
+.zyx_mc_banner {
+  margin: 0 12px 10px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 176, 32, .5);
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #8A6A1F;
+  background-color: rgba(255, 176, 32, .12);
+}
+
+.zyx_mc_banner[hidden] {
+  display: none;
+}
+
+/* ============================================================
+   ⑮ 编辑资料（对照 App 截图：头图 + 头像 + 资料列表）
+============================================================ */
+.zyx_page_editprofile .zyx_status_bar {
+  background-color: transparent;
+  color: #161823;
+}
+
+.zyx_page_editprofile .zyx_battery {
+  border-color: rgba(0, 0, 0, .65);
+}
+
+.zyx_page_editprofile .zyx_app_body {
+  top: 0;
+  bottom: 0;
+  color: #161823;
+  background-color: #fff;
+}
+
+.zyx_ep_hero {
+  position: relative;
+  height: 190px;
+}
+
+.zyx_ep_hero > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_ep_back {
+  position: absolute;
+  top: 50px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .28);
+}
+
+.zyx_ep_back svg {
+  width: 20px;
+  height: 20px;
+}
+
+.zyx_ep_cover {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .35);
+}
+
+.zyx_ep_cover svg {
+  width: 14px;
+  height: 14px;
+}
+
+.zyx_ep_sheet {
+  position: relative;
+  margin-top: -20px;
+  padding: 62px 0 20px;
+  border-radius: 16px 16px 0 0;
+  background-color: #fff;
+}
+
+/* 头像：压在头图与面板之间，带换头像蒙层 */
+.zyx_ep_avatar {
+  position: absolute;
+  top: -52px;
+  left: 50%;
+  width: 104px;
+  height: 104px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #DADCE3;
+  transform: translateX(-50%);
+}
+
+.zyx_ep_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_ep_avatar_mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .30);
+}
+
+.zyx_ep_avatar_mask svg {
+  width: 18px;
+  height: 18px;
+}
+
+.zyx_ep_done {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 11px;
+  color: #8A8D96;
+}
+
+.zyx_ep_done span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.zyx_ep_done svg {
+  width: 12px;
+  height: 12px;
+  color: #161823;
+}
+
+.zyx_ep_done b {
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #161823;
+}
+
+/* 资料行 */
+.zyx_ep_rows {
+  padding-top: 6px;
+}
+
+.zyx_ep_row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+.zyx_ep_label {
+  flex: 0 0 76px;
+  color: #8A8D96;
+}
+
+.zyx_ep_value {
+  flex: 1;
+  min-width: 0;
+  color: #161823;
+}
+
+.zyx_ep_row > svg {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  color: #C4C6CC;
+}
+
+/* 简介上方的黑色气泡提示 */
+.zyx_ep_tip {
+  position: absolute;
+  top: -34px;
+  left: 100px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #fff;
+  background-color: #2B2B33;
+}
+
+.zyx_ep_tip::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 24px;
+  border-top: 6px solid #2B2B33;
+  border-right: 6px solid transparent;
+  border-left: 6px solid transparent;
+}
+
+/* ============================================================
+   ⑯ 作者助手（对照 App 截图：浅蓝背景 + 对话卡片 + 底部工具栏）
+============================================================ */
+.zyx_page_aa .zyx_status_bar {
+  color: #161823;
+  background: linear-gradient(180deg, #D9E7FF, #DCE9FF);
+}
+
+.zyx_page_aa .zyx_battery {
+  border-color: rgba(0, 0, 0, .65);
+}
+
+.zyx_page_aa .zyx_app_body {
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--statusbar-h);
+  color: #161823;
+  background: linear-gradient(180deg, #D8E6FF 0%, #E8F0FF 42%, #F2F7FF 100%);
+}
+
+/* 顶部栏 */
+.zyx_aa_nav {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 12px;
+}
+
+.zyx_aa_back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  color: #161823;
+}
+
+.zyx_aa_back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.zyx_aa_tabs {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, .5);
+}
+
+.zyx_aa_tab {
+  padding: 5px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: #4E5969;
+}
+
+.zyx_aa_tab.zyx_is_active {
+  font-weight: 600;
+  color: #161823;
+  background-color: #fff;
+  box-shadow: 0 2px 6px rgba(22, 24, 35, .10);
+}
+
+.zyx_aa_actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.zyx_aa_actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: #161823;
+}
+
+.zyx_aa_actions svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* 能力说明横幅 */
+.zyx_aa_banner {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 12px 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: #fff;
+  box-shadow: 0 4px 14px rgba(58, 110, 215, .08);
+}
+
+.zyx_aa_banner_ic {
+  flex: 0 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: #2F6BFF;
+}
+
+.zyx_aa_banner_ic svg {
+  width: 22px;
+  height: 22px;
+}
+
+.zyx_aa_banner_txt b {
+  display: block;
+  font-size: 13px;
+  color: #161823;
+}
+
+.zyx_aa_banner_txt small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #8A8F99;
+}
+
+/* 对话区 */
+.zyx_aa_msgs {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 12px 12px;
+  scrollbar-width: none;
+}
+
+.zyx_aa_msgs::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_aa_row_user {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.zyx_aa_bubble {
+  max-width: 78%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #fff;
+  background: linear-gradient(135deg, #4C8DFF, #3B76F6);
+}
+
+.zyx_aa_row_agent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.zyx_aa_avatar {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: #fff;
+}
+
+.zyx_aa_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_aa_col {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_aa_name {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #8A8F99;
+}
+
+.zyx_aa_card {
+  padding: 12px 14px;
+  border-radius: 4px 14px 14px 14px;
+  font-size: 14px;
+  line-height: 1.75;
+  background-color: #fff;
+  box-shadow: 0 2px 10px rgba(58, 110, 215, .06);
+}
+
+.zyx_aa_card h3 {
+  margin: 16px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.zyx_aa_card ul {
+  margin-top: 6px;
+}
+
+.zyx_aa_card li {
+  position: relative;
+  padding-left: 12px;
+}
+
+.zyx_aa_card li + li {
+  margin-top: 6px;
+}
+
+.zyx_aa_card li::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #161823;
+}
+
+.zyx_aa_card_note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: #8A8F99;
+}
+
+/* 底部快捷工具 */
+.zyx_aa_tools {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  padding: 4px 12px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zyx_aa_tools::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_aa_tools button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #161823;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(58, 110, 215, .08);
+}
+
+.zyx_aa_tools svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* 输入区 */
+.zyx_aa_composer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background-color: #fff;
+  box-shadow: 0 4px 16px rgba(58, 110, 215, .10);
+}
+
+.zyx_aa_plus {
+  flex: 0 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid #161823;
+  border-radius: 50%;
+  color: #161823;
+}
+
+.zyx_aa_plus svg {
+  width: 16px;
+  height: 16px;
+}
+
+.zyx_aa_composer input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  outline: none;
+  font-size: 14px;
+  color: #161823;
+  background: transparent;
+}
+
+.zyx_aa_composer input::placeholder {
+  color: #A5A8B0;
+}
+
+.zyx_aa_note {
+  flex: 0 0 auto;
+  margin: 8px 0 10px;
+  font-size: 10px;
+  text-align: center;
+  color: #A5A8B0;
+}
+
+/* 回到底部悬浮按钮 */
+.zyx_aa_down {
+  position: absolute;
+  bottom: 118px;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  background-color: rgba(22, 24, 35, .88);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+  transform: translateX(-50%);
+}
+
+.zyx_aa_down svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ============================================================
+   ⑰ 创作者中心（对照 App 截图：账号信息 + 创作阶段 + 数据分析 + 创作灵感）
+============================================================ */
+.zyx_page_cc .zyx_status_bar {
+  color: #161823;
+  background-color: #F5F6F8;
+}
+
+.zyx_page_cc .zyx_battery {
+  border-color: rgba(0, 0, 0, .65);
+}
+
+.zyx_page_cc .zyx_app_body {
+  top: 0;
+  bottom: 0;
+  padding-top: var(--statusbar-h);
+  color: #161823;
+  background-color: #F5F6F8;
+}
+
+/* 顶部栏：返回 / 标签切换 / 设置 */
+.zyx_cc_nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 12px;
+}
+
+.zyx_cc_back,
+.zyx_cc_set {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  color: #161823;
+}
+
+.zyx_cc_back svg,
+.zyx_cc_set svg {
+  width: 22px;
+  height: 22px;
+}
+
+.zyx_cc_tabs {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: #ECEDEF;
+}
+
+.zyx_cc_tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #5A5F6A;
+}
+
+.zyx_cc_tab img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.zyx_cc_tab.zyx_is_active {
+  font-weight: 600;
+  color: #161823;
+  background-color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .10);
+}
+
+/* 账号信息 */
+.zyx_cc_user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 14px;
+}
+
+.zyx_cc_avatar {
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid #FFD66B;
+  border-radius: 50%;
+  background-color: #fff;
+}
+
+.zyx_cc_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_cc_sun {
+  margin-left: 8px;
+  font-size: 20px;
+  line-height: 1;
+  color: #FFB020;
+}
+
+.zyx_cc_id {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+/* 创作阶段 */
+.zyx_cc_stage {
+  margin: 0 12px 10px;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #E9F4FE, #EAF7FF);
+}
+
+.zyx_cc_stage_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zyx_cc_stage_head b {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.zyx_cc_stage_head svg {
+  width: 16px;
+  height: 16px;
+  color: #8A8F99;
+}
+
+.zyx_cc_stage_card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.zyx_cc_stage_ic {
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #2FC7E8, #25A9F0);
+}
+
+.zyx_cc_stage_ic svg {
+  width: 20px;
+  height: 20px;
+}
+
+.zyx_cc_stage_txt b {
+  display: block;
+  font-size: 14px;
+}
+
+.zyx_cc_stage_meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #8A8F99;
+}
+
+.zyx_cc_stage_meta em {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-style: normal;
+  color: #5B8DEF;
+  background-color: #EAF1FF;
+}
+
+/* 数据分析 */
+.zyx_cc_data {
+  margin: 0 12px 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background-color: #fff;
+}
+
+.zyx_cc_data_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zyx_cc_data_head b {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.zyx_cc_data_head i {
+  margin-left: 2px;
+  font-size: 12px;
+  font-style: normal;
+  color: #A5A8B0;
+}
+
+.zyx_cc_data_head a {
+  font-size: 12px;
+  color: #8A8F99;
+}
+
+.zyx_cc_data_head a span {
+  font-size: 14px;
+}
+
+.zyx_cc_data_grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+  text-align: center;
+}
+
+.zyx_cc_data_grid > div + div {
+  border-left: 1px solid #F0F1F3;
+}
+
+.zyx_cc_data_grid span {
+  display: block;
+  font-size: 12px;
+  color: #8A8F99;
+}
+
+.zyx_cc_data_grid b {
+  display: block;
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* 快捷入口 */
+.zyx_cc_quick {
+  display: flex;
+  margin: 14px 8px 4px;
+}
+
+.zyx_cc_quick a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #161823;
+}
+
+.zyx_cc_qi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #fff;
+}
+
+.zyx_cc_qi svg {
+  width: 22px;
+  height: 22px;
+}
+
+.zyx_cc_qi_all {
+  background: linear-gradient(135deg, #B08BFF, #8A63F5);
+}
+
+.zyx_cc_qi_idea {
+  background: linear-gradient(135deg, #79B6FF, #4B8DFF);
+}
+
+.zyx_cc_qi_check {
+  background: linear-gradient(135deg, #FF8FA8, #FF5C7A);
+}
+
+.zyx_cc_qi_data {
+  background: linear-gradient(135deg, #6FA8FF, #2F6BFF);
+}
+
+.zyx_cc_qi_chat {
+  background: linear-gradient(135deg, #57C6F0, #3D9BF5);
+}
+
+/* 创作灵感 */
+.zyx_cc_inspire {
+  margin: 16px 12px 64px;
+}
+
+.zyx_cc_inspire_title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.zyx_cc_inspire_title small {
+  font-size: 11px;
+  font-weight: 400;
+  color: #8A8F99;
+}
+
+.zyx_cc_inspire_tabs {
+  display: flex;
+  gap: 18px;
+  margin-top: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zyx_cc_inspire_tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_cc_inspire_tabs span {
+  flex: 0 0 auto;
+  font-size: 14px;
+  color: #8A8F99;
+}
+
+.zyx_cc_inspire_tabs span.zyx_is_active {
+  font-weight: 700;
+  color: #161823;
+}
+
+.zyx_cc_list {
+  margin-top: 6px;
+}
+
+.zyx_cc_item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ECEDEF;
+}
+
+.zyx_cc_item:last-child {
+  border-bottom: 0;
+}
+
+.zyx_cc_thumb {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 84px;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: #ECEDEF;
+}
+
+.zyx_cc_item_info {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_cc_item_info b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zyx_cc_item_tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.zyx_cc_item_tags em {
+  font-style: normal;
+  color: #FF6A3D;
+}
+
+.zyx_cc_item_tags em:last-child {
+  color: #FF2C55;
+}
+
+.zyx_cc_item_topic {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #8A8F99;
+}
+
+.zyx_cc_item_ops {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.zyx_cc_star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #8A8F99;
+  background-color: #F2F3F5;
+}
+
+.zyx_cc_star svg {
+  width: 14px;
+  height: 14px;
+}
+
+.zyx_cc_publish {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #FE2C55;
+  background-color: #FFE9EF;
+}
+
+/* 悬浮：作者助手入口 */
+.zyx_cc_float {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2F6BFF;
+  background-color: #fff;
+  box-shadow: 0 0 0 7px rgba(47, 107, 255, .13), 0 6px 16px rgba(47, 107, 255, .28);
+  transform: translateX(-50%);
+}
+
+.zyx_cc_float img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* 高度较小的桌面窗口：缩短手机高度，保持比例 */
+@media (min-width: 521px) and (max-height: 900px) {
+  :root {
+    --phone-h: 740px;
+  }
+}

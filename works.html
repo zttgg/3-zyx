@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- 作者：赵雨欣，学号：24001011029，时间：2026-12-04 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="24001011029 赵雨欣">
+  <title>作品发现 · 抖音</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="dy-portal-body zyx-app">
+  <main class="dy-portal-shell">
+    <header class="dy-portal-header">
+      <a class="dy-portal-brand" href="index.html"><span class="dy-portal-brand-mark" aria-hidden="true">▶</span><span>抖音 · 作品发现</span></a>
+      <nav class="dy-portal-actions" aria-label="主导航">
+        <a class="dy-portal-link" href="index.html">回到首页</a>
+        <a class="dy-portal-link" href="login.html">登录 / 注册</a>
+        <a class="dy-portal-link" href="admin.html">内容后台</a>
+      </nav>
+    </header>
+    <section class="dy-portal-hero">
+      <span class="dy-portal-eyebrow">DISCOVER · CREATE · SHARE</span>
+      <h1>发现值得停留的作品</h1>
+      <p>浏览校园、美食、旅行与创意内容。作品列表、分类、搜索和详情均由后端数据接口提供。</p>
+    </section>
+    <section class="dy-portal-toolbar" aria-label="作品搜索和筛选">
+      <label class="dy-portal-search"><span class="dy-portal-muted">搜索作品</span><input class="dy-portal-field" data-search-input type="search" placeholder="标题、作者或内容"></label>
+      <label><span class="dy-portal-muted">分类</span><select class="dy-portal-select" data-category-filter><option value="">全部分类</option></select></label>
+      <button class="dy-portal-button dy-portal-button--primary" type="button" data-search-button>搜索</button>
+    </section>
+    <p class="dy-portal-muted" data-list-status aria-live="polite"></p>
+    <section class="dy-portal-grid" data-video-grid aria-live="polite"></section>
+    <nav class="dy-portal-pagination" aria-label="作品分页">
+      <button class="dy-portal-button" type="button" data-page-prev>上一页</button>
+      <span class="dy-portal-muted" data-page-label>第 1 页</span>
+      <button class="dy-portal-button" type="button" data-page-next>下一页</button>
+    </nav>
+  </main>
+  <footer class="site-footer"><p>24001011029 赵雨欣 · 抖音作品发现</p></footer>
+  <script src="js/fullstack-api.js"></script>
+  <script src="js/works.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+/**
+ * routes/content.js —— 前台作品列表、搜索、详情与分类
+ * 作者：24001011029 赵雨欣；时间：2026-12-04
+ */
+const express = require('express');
+const store = require('../content-store');
+const router = express.Router();
+const ok = (data) => ({ code: 0, msg: 'ok', data });
+const fail = (code, msg) => ({ code, msg, data: null });
+function paging(query) {
+  const page = Math.floor(Number(query.page) || 1);
+  const pageSize = Math.floor(Number(query.pageSize || query.size) || 12);
+  return { page: Math.max(1, page), pageSize: Math.min(24, Math.max(1, pageSize)) };
+}
+
+router.get('/categories', async (req, res) => {
+  try { res.json(ok((await store.listCategories({ pageSize: 100 })).list)); }
+  catch (e) { res.status(500).json(fail(5000, '读取分类失败：' + e.message)); }
+});
+
+router.get('/videos/search', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (!q) return res.status(400).json(fail(4001, 'q 搜索词不能为空'));
+  try { res.json(ok(await store.listVideos({ ...paging(req.query), q, categoryId: req.query.categoryId, status: 'published' }))); }
+  catch (e) { res.status(500).json(fail(5000, '搜索作品失败：' + e.message)); }
+});
+
+router.get('/videos', async (req, res) => {
+  try { res.json(ok(await store.listVideos({ ...paging(req.query), q: req.query.q, categoryId: req.query.categoryId, status: 'published' }))); }
+  catch (e) { res.status(500).json(fail(5000, '读取作品列表失败：' + e.message)); }
+});
+
+router.get('/videos/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json(fail(4001, '作品 ID 无效'));
+  try {
+    const video = await store.getVideo(id, true);
+    if (!video) return res.status(404).json(fail(4004, '作品不存在'));
+    res.json(ok(video));
+  } catch (e) { res.status(500).json(fail(5000, '读取作品详情失败：' + e.message)); }
+});
+
+module.exports = router;

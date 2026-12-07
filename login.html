@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- 作者：赵雨欣，学号：24001011029，时间：2026-12-04 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="24001011029 赵雨欣">
+  <title>登录 · 抖音</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="dy-portal-body zyx-app">
+  <main class="dy-portal-shell">
+    <nav class="dy-portal-actions"><a class="dy-portal-link" href="index.html">回到抖音首页</a><a class="dy-portal-link" href="works.html">作品发现</a></nav>
+    <section class="dy-portal-form-card">
+      <span class="dy-portal-eyebrow">WELCOME BACK</span>
+      <h1>登录抖音账号</h1>
+      <p class="dy-portal-muted">登录后可进入个人中心；管理员账号可打开内容后台。</p>
+      <form data-auth-form="login" novalidate>
+        <div class="dy-portal-form-row"><label for="login-email">邮箱</label><input class="dy-portal-field" id="login-email" name="email" type="email" autocomplete="username" required maxlength="190" placeholder="name@example.com"></div>
+        <div class="dy-portal-form-row"><label for="login-password">密码</label><input class="dy-portal-field" id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="至少 8 个字符"></div>
+        <p class="dy-portal-form-status" data-auth-status aria-live="polite"></p>
+        <button class="dy-portal-button dy-portal-button--primary" type="submit">登录</button>
+      </form>
+      <p class="dy-portal-muted" style="margin-top:18px">还没有账号？<a href="register.html" style="color:#ff8299">立即注册</a></p>
+      <p class="dy-portal-note" style="margin-top:15px">本地演示管理员：<b>admin@douyin.local</b>。首次启动密码来自 backend/.env 的 ADMIN_PASSWORD。</p>
+    </section>
+  </main>
+  <footer class="site-footer"><p>24001011029 赵雨欣 · 抖音账号登录</p></footer>
+  <script src="js/fullstack-api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
