@@ -12,7 +12,7 @@ for f in sorted(glob.glob('*.html')):
     print('%-16s id:%s for:%s' % (f, ids or '无', fors or '无'))
 
 css = ''
-for f in ('css/common.css', 'css/app.css', 'css/pages.css'):
+for f in ('css/zyx_common.css', 'css/zyx_app.css', 'css/zyx_pages.css'):
     css += io.open(f, encoding='utf-8').read()
 
 print('\n== 2. CSS 中的 #id 选择器 ==')

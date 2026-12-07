@@ -157,7 +157,7 @@ for i, row in enumerate(cmp_data):
 
 # ========== 四、核心代码 ==========
 add_heading('四、核心代码')
-add_body('1. CSS 样式（app.css 底部导航部分）：')
+add_body('1. CSS 样式（zyx_app.css 底部导航部分）：')
 
 code_css = """.tabbar {
   position: absolute; bottom: 0; left: 0; right: 0;
@@ -202,16 +202,16 @@ code_html = """<!-- 抖音下导航  学号：24001011029  姓名：赵雨欣 --
     <svg viewBox="0 0 24 24"><path d="M12 3.2 3.5 11..."/></svg>
     <span>首页</span>
   </a>
-  <a class="tabbar-item" href="discover.html">
+  <a class="tabbar-item" href="zyx_discover.html">
     <svg viewBox="0 0 24 24"><path d="M16 11a3.5..."/></svg>
     <span>朋友</span>
   </a>
   <span class="tabbar-plus">
-    <a href="publish.html">
+    <a href="zyx_publish.html">
       <svg viewBox="0 0 24 24"><path d="M19 13h-6v6..."/></svg>
     </a>
   </span>
-  <a class="tabbar-item" href="message.html">
+  <a class="tabbar-item" href="zyx_message.html">
     <svg viewBox="0 0 24 24"><path d="M12 2.6c5.3..."/></svg>
     <span>消息<span class="tabbar-badge">99+</span></span>
   </a>

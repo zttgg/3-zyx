@@ -12,9 +12,10 @@
 
 ```
 24001011029-赵雨欣/
-├── *.html              # 前端页面（原生 HTML，根目录平铺）
-├── css/                # common.css 变量与外壳、app.css 组件、pages.css 页面、ai.css AI 页、portal.css 门户/后台
-├── js/                 # api.js / fullstack-api.js 请求封装、markdown.js、works/detail/admin、ai-*.js、mall-service.js
+├── zyx_*.html            # 非必选页面统一 zyx_ 前缀
+├── index.html / login.html / register.html / profile.html / works.html / detail.html  # 必选页面保留原名
+├── css/                # zyx_common.css 变量与外壳、zyx_app.css 组件、zyx_pages.css 页面、zyx_ai.css AI 页、zyx_portal.css 门户/后台
+├── js/                 # zyx_api.js / zyx_fullstack-api.js 请求封装、zyx_markdown.js、zyx_works.js / zyx_detail.js / zyx_admin.js、ai-*.js、zyx_mall-service.js
 ├── images/             # 图片与图标（全部本地）
 ├── backend/            # Node.js + Express 中间层（禁止被前端直接访问）
 │   ├── server.js       # 入口：静态托管、日志、健康检查、路由挂载
@@ -36,7 +37,7 @@
 
 ## 3. 技术约束
 
-- 前端只允许原生 HTML / CSS / JavaScript，**禁止**引入 Vue、React、Tailwind、jQuery 等框架，**禁止**任何 CDN 外链；Markdown 渲染自行实现（`js/markdown.js`）。
+- 前端只允许原生 HTML / CSS / JavaScript，**禁止**引入 Vue、React、Tailwind、jQuery 等框架，**禁止**任何 CDN 外链；Markdown 渲染自行实现（`js/zyx_markdown.js`）。
 - 后端只使用 Node.js 24+ 与 Express，配置由 `dotenv` 读取；数据库支持 MySQL 8.0（`mysql2`）、SQLite（Node 内置 `node:sqlite`，路径 A 默认）与 Supabase（路径 B）。
 - 后端端口固定 `8325`，前端页面由 `express.static` 托管，接口统一以 `/api/` 为前缀。
 - 接口返回统一为 `{ code, msg, data }`，`code = 0` 成功。

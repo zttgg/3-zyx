@@ -93,7 +93,7 @@ app.use((err, req, res, next) => {
   await contentStore.init(db.mode);
   app.listen(PORT, () => {
     console.log('──────────────────────────────────────────────');
-    console.log(`  抖音 LLM 应用已启动：http://localhost:${PORT}/ai-chat.html`);
+    console.log(`  抖音 LLM 应用已启动：http://localhost:${PORT}/zyx_ai-chat.html`);
     console.log(`  数据存储：${db.mode === 'supabase' ? 'Supabase' : db.mode === 'mysql' ? 'MySQL' : db.mode === 'sqlite' ? 'SQLite' : '内存（降级）'}`);
     console.log(`  模型服务：${llm.getModel('ark')}${llm.isMock() ? '（本地模拟模式）' : ''}`);
     console.log('──────────────────────────────────────────────');

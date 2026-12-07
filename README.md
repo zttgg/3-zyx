@@ -60,12 +60,12 @@ npm start
 
 浏览器访问：
 
-- AI 创作助手：<http://localhost:8325/ai-chat.html>
-- 评论分析：<http://localhost:8325/ai-analyze.html>
-- 中华美食街客服：<http://localhost:8325/ai-service.html>
-- 抖音商城官方客服：<http://localhost:8325/mall-service.html>
-- Supabase 数据演示：<http://localhost:8325/supabase-demo.html>
-- 后台管理：<http://localhost:8325/admin.html>（默认管理员 `admin@douyin.local` / `Douyin2026!`，可用 `.env` 的 `ADMIN_EMAIL`、`ADMIN_PASSWORD` 覆盖）
+- AI 创作助手：<http://localhost:8325/zyx_ai-chat.html>
+- 评论分析：<http://localhost:8325/zyx_ai-analyze.html>
+- 中华美食街客服：<http://localhost:8325/zyx_ai-service.html>
+- 抖音商城官方客服：<http://localhost:8325/zyx_mall-service.html>
+- Supabase 数据演示：<http://localhost:8325/zyx_supabase-demo.html>
+- 后台管理：<http://localhost:8325/zyx_admin.html>（默认管理员 `admin@douyin.local` / `Douyin2026!`，可用 `.env` 的 `ADMIN_EMAIL`、`ADMIN_PASSWORD` 覆盖）
 - 首页：<http://localhost:8325/index.html>
 
 ## 配置项（backend/.env）
@@ -123,10 +123,11 @@ npm start
 
 ```
 24001011029-赵雨欣/
-├── index.html / discover.html / live.html / message.html / profile.html ...
-├── ai-chat.html          # AI 创作助手
-├── ai-analyze.html       # 评论情感分析
-├── css/  js/  images/
+├── zyx_*.html             # 非必选页面统一 zyx_ 前缀
+├── index.html / login.html / register.html / profile.html / works.html / detail.html
+├── zyx_ai-chat.html          # AI 创作助手
+├── zyx_ai-analyze.html       # 评论情感分析
+├── css/  js/  images/     # 样式、脚本同样统一 zyx_ 前缀
 ├── backend/              # 中间层
 ├── AGENTS.md
 ├── zyx_prompt.md

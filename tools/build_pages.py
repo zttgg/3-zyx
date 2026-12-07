@@ -3,13 +3,13 @@
 生成抖音 App 界面复刻项目的 8 个页面（纯 HTML + CSS，无 JavaScript）
 
   ① index.html    首页 · 推荐（全屏视频流）
-  ② discover.html 发现 · 搜索（搜索框 + 热榜 + 分类宫格）
-  ③ video.html    视频详情 · 评论面板
-  ④ message.html  消息（宫格入口 + 选项卡 + 会话列表）
+  ② zyx_discover.html 发现 · 搜索（搜索框 + 热榜 + 分类宫格）
+  ③ zyx_video.html    视频详情 · 评论面板
+  ④ zyx_message.html  消息（宫格入口 + 选项卡 + 会话列表）
   ⑤ profile.html  个人主页（资料卡 + 选项卡 + 作品栅格）
-  ⑥ publish.html  发布（表单控件全家桶）
-  ⑦ live.html     直播广场（圆形分类 + 卡片网格）
-  ⑧ camera.html   拍摄（取景框 + 工具栏 + 道具条）
+  ⑥ zyx_publish.html  发布（表单控件全家桶）
+  ⑦ zyx_live.html     直播广场（圆形分类 + 卡片网格）
+  ⑧ zyx_camera.html   拍摄（取景框 + 工具栏 + 道具条）
 
 运行：python tools/build_pages.py
 作者：24001011029 赵雨欣
@@ -151,8 +151,8 @@ IC_WIFI = svg('<path d="M4 9a12 12 0 0 1 16 0M7.5 12.5a7.5 7.5 0 0 1 9 0M11 16a3
 
 TABBAR = {
     'home': ('index.html', IC_HOME, '首页'),
-    'friend': ('discover.html', IC_FRIEND, '发现'),
-    'msg': ('message.html', IC_MSG, '消息'),
+    'friend': ('zyx_discover.html', IC_FRIEND, '发现'),
+    'msg': ('zyx_message.html', IC_MSG, '消息'),
     'me': ('profile.html', IC_ME, '我'),
 }
 
@@ -180,7 +180,7 @@ def tabbar(active='home'):
                 % (cls, href, icon, name, extra))
 
     items = [item('home'), item('friend'),
-             '<span class="zyx_tabbar_plus"><a href="publish.html" '
+             '<span class="zyx_tabbar_plus"><a href="zyx_publish.html" '
              'aria-label="发布">%s</a></span>' % IC_PLUS,
              item('msg'), item('me')]
     return '<nav class="zyx_tabbar" aria-label="底部导航">%s</nav>' % '\n    '.join(items)
@@ -194,9 +194,9 @@ TPL = '''<!DOCTYPE html>
 <title>%(title)s - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
 <meta name="author" content="24001011029 赵雨欣">
 <meta name="description" content="%(title)s · 高级网页设计I 四级项目《网页元素设计》· 抖音 App 界面复刻 · 24001011029 赵雨欣">
-<link rel="stylesheet" href="css/common.css">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_pages.css">
 </head>
 <body class="page-%(cls)s zyx_app">
 
@@ -243,19 +243,19 @@ def build_index():
            作者：24001011029 赵雨欣
       ═══════════════════════════════════════ -->
       <div class="zyx_feed_top">
-        <a class="zyx_feed_menu" href="more.html" aria-label="菜单">
+        <a class="zyx_feed_menu" href="zyx_more.html" aria-label="菜单">
           %(menu)s
           <span class="zyx_badge_num">99+</span>
         </a>
         <nav class="zyx_feed_tabs zyx_hide_scrollbar" aria-label="频道切换">
-          <a href="live.html">直播</a>
-          <a href="live.html">大连</a>
-          <a href="live.html">团购</a>
-          <a class="zyx_has_dot" href="live.html">关注</a>
-          <a class="zyx_has_dot" href="live.html">商城</a>
+          <a href="zyx_live.html">直播</a>
+          <a href="zyx_live.html">大连</a>
+          <a href="zyx_live.html">团购</a>
+          <a class="zyx_has_dot" href="zyx_live.html">关注</a>
+          <a class="zyx_has_dot" href="zyx_live.html">商城</a>
           <a class="zyx_is_active" href="index.html">推荐</a>
         </nav>
-        <a class="zyx_feed_search" href="discover.html" aria-label="搜索">%(search)s</a>
+        <a class="zyx_feed_search" href="zyx_discover.html" aria-label="搜索">%(search)s</a>
       </div>
       <!-- ══════════ 网页元素1 核心代码 结束 ══════════ -->
 
@@ -271,11 +271,11 @@ def build_index():
           <span class="zyx_avatar zyx_avatar_md"><img src="images/avatar03.png" alt="作者头像"></span>
           <span class="zyx_feed_follow">%(plus)s</span>
         </span>
-        <a class="zyx_feed_act" href="video.html">%(heartO)s<b>36.4万</b></a>
-        <a class="zyx_feed_act" href="video.html">%(commentF)s<b>1.0万</b></a>
-        <a class="zyx_feed_act" href="video.html">%(star)s<b>6781</b></a>
-        <a class="zyx_feed_act zyx_feed_act_share" href="video.html">%(shareF)s<b>5.6万</b></a>
-        <a class="zyx_shoot_same" href="camera.html">拍同款</a>
+        <a class="zyx_feed_act" href="zyx_video.html">%(heartO)s<b>36.4万</b></a>
+        <a class="zyx_feed_act" href="zyx_video.html">%(commentF)s<b>1.0万</b></a>
+        <a class="zyx_feed_act" href="zyx_video.html">%(star)s<b>6781</b></a>
+        <a class="zyx_feed_act zyx_feed_act_share" href="zyx_video.html">%(shareF)s<b>5.6万</b></a>
+        <a class="zyx_shoot_same" href="zyx_camera.html">拍同款</a>
       </div>
       <!-- ══════════ 网页元素2 核心代码 结束 ══════════ -->
 
@@ -285,7 +285,7 @@ def build_index():
            作者：24001011029 赵雨欣
       ═══════════════════════════════════════ -->
       <div class="zyx_feed_info">
-        <a class="zyx_feed_rec_pill" href="video.html">%(thumb)s 共2.4万人推荐<span class="zyx_chev">&rsaquo;</span></a>
+        <a class="zyx_feed_rec_pill" href="zyx_video.html">%(thumb)s 共2.4万人推荐<span class="zyx_chev">&rsaquo;</span></a>
         <p class="zyx_feed_nick">@拽爸吴喊喊（酵父）<span class="zyx_feed_type">%(photo)s图文</span></p>
         <p class="zyx_feed_text zyx_ellipsis">从来不指望她能配合拍出一张完美的...<span class="zyx_feed_more">展开</span></p>
       </div>
@@ -333,7 +333,7 @@ def build_discover():
             (IC_FOOD, '美食', '#FF7A00'), (IC_MUSIC2, '音乐', '#25D4EE'),
             (IC_CAR, '汽车', '#2DB872'), (IC_PET, '萌宠', '#F472B6'),
             (IC_TRAVEL, '旅行', '#38BDF8'), (IC_STUDY, '知识', '#FFB020')]
-    cat_items = '\n      '.join('''<a class="zyx_cat_item" href="live.html">
+    cat_items = '\n      '.join('''<a class="zyx_cat_item" href="zyx_live.html">
         <span class="zyx_cat_icon" style="background:linear-gradient(135deg,%(c)s,#FF7A00)">%(ic)s</span>
         <span>%(name)s</span>
       </a>''' % {'ic': ic, 'name': name, 'c': c} for ic, name, c in cats)
@@ -344,7 +344,7 @@ def build_discover():
         ('cover05.png', '舞蹈翻跳教学', '23.1万'),
         ('cover09.png', '校园日常记录', '5.6万'),
     ]]
-    pick_items = '\n      '.join('''<a class="zyx_pick_card" href="video.html">
+    pick_items = '\n      '.join('''<a class="zyx_pick_card" href="zyx_video.html">
         <span class="zyx_pick_thumb">
           <img src="images/%(c)s" alt="%(t)s">
           <span class="zyx_pick_play">%(play)s%(p)s</span>
@@ -384,7 +384,7 @@ def build_discover():
     ═══════════════════════════════════════ -->
     <div class="zyx_section_head">
       <h2 class="zyx_section_title">抖音热榜</h2>
-      <a class="zyx_section_more" href="discover.html">完整榜单 &rsaquo;</a>
+      <a class="zyx_section_more" href="zyx_discover.html">完整榜单 &rsaquo;</a>
     </div>
     <ul class="zyx_list">
       %(hots)s
@@ -408,7 +408,7 @@ def build_discover():
 
     <div class="zyx_section_head">
       <h2 class="zyx_section_title">为你精选</h2>
-      <a class="zyx_section_more" href="discover.html">换一批 &rsaquo;</a>
+      <a class="zyx_section_more" href="zyx_discover.html">换一批 &rsaquo;</a>
     </div>
     <div class="zyx_pick_grid">
       %(picks)s
@@ -417,7 +417,7 @@ def build_discover():
   </div>''' % {'search': IC_SEARCH, 'hots': hot_items,
                'cats': cat_items, 'picks': pick_items}
 
-    page('discover.html', '发现 · 搜索', body, 'discover',
+    page('zyx_discover.html', '发现 · 搜索', body, 'discover',
          '搜索框 + 标签云 + 抖音热榜列表（前三名序号高亮）+ 分类宫格 + 精选卡片网格',
          'friend')
 
@@ -466,9 +466,9 @@ def build_video():
                 border-radius:12px;overflow:hidden">
       <img src="images/cover01.png" alt="视频画面" style="width:100%%;height:100%%;object-fit:cover">
       <div class="zyx_feed_side" style="bottom:16px">
-        <a class="zyx_feed_act zyx_is_on" href="video.html">%(heart)s<b>3.2万</b></a>
-        <a class="zyx_feed_act" href="video.html">%(comment)s<b>4826</b></a>
-        <a class="zyx_feed_act" href="video.html">%(star)s<b>1.1万</b></a>
+        <a class="zyx_feed_act zyx_is_on" href="zyx_video.html">%(heart)s<b>3.2万</b></a>
+        <a class="zyx_feed_act" href="zyx_video.html">%(comment)s<b>4826</b></a>
+        <a class="zyx_feed_act" href="zyx_video.html">%(star)s<b>1.1万</b></a>
       </div>
       <div class="zyx_feed_info" style="bottom:14px;right:74px;left:14px">
         <p class="zyx_feed_nick">@赵雨欣</p>
@@ -512,7 +512,7 @@ def build_video():
                'heart': IC_HEART, 'comment': IC_COMMENT, 'star': IC_STAR,
                'share': IC_SHARE, 'comments': comment_items}
 
-    page('video.html', '视频详情 · 评论', body, 'video',
+    page('zyx_video.html', '视频详情 · 评论', body, 'video',
          '视频区 + 右侧互动栏 + 评论面板（评论列表、点赞、回复、底部输入栏）',
          'home')
 
@@ -527,7 +527,7 @@ def build_message():
         (IC_AT, '@我的', '3', 'linear-gradient(135deg,#25D4EE,#2DB872)'),
         (IC_COMMENT, '评论', '8', 'linear-gradient(135deg,#FFB020,#FE2C55)'),
     ]
-    entry_items = '\n      '.join('''<a class="zyx_msg_entry_item" href="message.html">
+    entry_items = '\n      '.join('''<a class="zyx_msg_entry_item" href="zyx_message.html">
         <span class="zyx_msg_entry_icon" style="background:%(bg)s">%(ic)s%(dot)s</span>
         <span>%(n)s</span>
       </a>''' % {'ic': ic, 'n': n, 'bg': bg,
@@ -568,7 +568,7 @@ def build_message():
     body = '''<div class="zyx_app_body">
     <div class="zyx_app_nav">
       <span class="zyx_nav_title">消息</span>
-      <a class="zyx_nav_more" href="discover.html" aria-label="搜索">%(search)s</a>
+      <a class="zyx_nav_more" href="zyx_discover.html" aria-label="搜索">%(search)s</a>
     </div>
 
     <!-- 网页元素：宫格入口（图标 + 文字 + 角标） -->
@@ -607,7 +607,7 @@ def build_message():
   </div>''' % {'search': IC_SEARCH, 'entries': entry_items,
                'interact': interact, 'chat': chat, 'notice': notice}
 
-    page('message.html', '消息', body, 'message',
+    page('zyx_message.html', '消息', body, 'message',
          '宫格入口（带角标）+ 纯 CSS 选项卡（互动 / 私信 / 通知）+ 会话列表（在线点、未读数）',
          'msg')
 
@@ -616,11 +616,11 @@ def build_message():
 # ⑤ 个人主页（对照 App 截图：透明状态栏 + 头图浮层 + 白色面板）
 # ================================================================
 def build_profile():
-    funcs = [(IC_CART, '我的订单', 'publish.html'),
-             (IC_TIME, '观看历史', 'discover.html'),
+    funcs = [(IC_CART, '我的订单', 'zyx_publish.html'),
+             (IC_TIME, '观看历史', 'zyx_discover.html'),
              (IC_WALLET, '我的钱包', 'profile.html'),
-             (IC_BELL, '我的预约', 'live.html'),
-             (IC_GRID, '全部功能', 'discover.html')]
+             (IC_BELL, '我的预约', 'zyx_live.html'),
+             (IC_GRID, '全部功能', 'zyx_discover.html')]
     func_items = '\n      '.join('''<a class="zyx_prof_func" href="%(h)s">
         %(ic)s<span>%(n)s</span>
       </a>''' % {'ic': ic, 'n': n, 'h': h} for ic, n, h in funcs)
@@ -634,12 +634,12 @@ def build_profile():
       <img src="images/cover03.png" alt="主页头图">
 
       <div class="zyx_prof_top">
-        <a class="zyx_ov_pill" href="message.html">%(padd)s好友</a>
-        <a class="zyx_ov_circle" href="discover.html" aria-label="天气">%(umb)s</a>
+        <a class="zyx_ov_pill" href="zyx_message.html">%(padd)s好友</a>
+        <a class="zyx_ov_circle" href="zyx_discover.html" aria-label="天气">%(umb)s</a>
         <span class="zyx_ov_spacer"></span>
-        <a class="zyx_ov_pill" href="message.html">%(people)s新访客 17</a>
-        <a class="zyx_ov_circle" href="discover.html" aria-label="搜索">%(search)s</a>
-        <a class="zyx_ov_circle" href="discover.html" aria-label="菜单">%(menu)s</a>
+        <a class="zyx_ov_pill" href="zyx_message.html">%(people)s新访客 17</a>
+        <a class="zyx_ov_circle" href="zyx_discover.html" aria-label="搜索">%(search)s</a>
+        <a class="zyx_ov_circle" href="zyx_discover.html" aria-label="菜单">%(menu)s</a>
       </div>
 
       <div class="zyx_prof_id_row">
@@ -663,7 +663,7 @@ def build_profile():
           <span><b>505</b>关注</span>
           <span><b>130</b>粉丝</span>
         </div>
-        <a class="zyx_edit_home_btn" href="publish.html">编辑主页</a>
+        <a class="zyx_edit_home_btn" href="zyx_publish.html">编辑主页</a>
       </div>
 
       <p class="zyx_prof_emoji">🤟</p>
@@ -679,7 +679,7 @@ def build_profile():
       </div>
 
       <!-- 网页元素：活动横幅 -->
-      <a class="zyx_prof_banner" href="live.html">签到集音符 音符兑好礼<span class="zyx_go">去签到 &rsaquo;</span></a>
+      <a class="zyx_prof_banner" href="zyx_live.html">签到集音符 音符兑好礼<span class="zyx_go">去签到 &rsaquo;</span></a>
 
       <!-- 网页元素：内容选项卡（横向滚动，作品选中） -->
       <nav class="zyx_prof_tabs" aria-label="内容切换">
@@ -698,7 +698,7 @@ def build_profile():
       </div>
 
       <div class="zyx_works_grid">
-        <a class="zyx_work_card" href="video.html">
+        <a class="zyx_work_card" href="zyx_video.html">
           <img src="images/cover09.png" alt="作品封面">
           <span class="zyx_draft_tag">%(box)s草稿箱 ·17</span>
         </a>
@@ -728,7 +728,7 @@ def build_publish():
     <div class="zyx_app_nav">
       <a class="zyx_nav_back" href="index.html" aria-label="返回">%(back)s</a>
       <span class="zyx_nav_title">发布视频</span>
-      <a class="zyx_nav_more" href="publish.html">草稿箱</a>
+      <a class="zyx_nav_more" href="zyx_publish.html">草稿箱</a>
     </div>
 
     <!-- 网页元素：封面预览（上传区） -->
@@ -837,7 +837,7 @@ def build_publish():
     </div>
   </div>''' % {'back': IC_BACK, 'loc': IC_LOCATION, 'topics': topic_items}
 
-    page('publish.html', '发布', body, 'publish',
+    page('zyx_publish.html', '发布', body, 'publish',
          '表单元素合集：输入框、文本域、话题标签、下拉框、单选组、复选框、纯 CSS 开关、按钮组',
          'plus')
 
@@ -848,13 +848,13 @@ def build_publish():
 def build_live():
     cats = [(IC_LIVE, '全部'), (IC_GAME, '游戏'), (IC_FOOD, '美食'), (IC_MUSIC2, '音乐'),
             (IC_CAR, '汽车'), (IC_PET, '萌宠'), (IC_TRAVEL, '旅行'), (IC_STUDY, '知识')]
-    cat_items = '\n      '.join('''<a class="zyx_live_cat_item" href="live.html">
+    cat_items = '\n      '.join('''<a class="zyx_live_cat_item" href="zyx_live.html">
         <span class="zyx_live_cat_icon">%(ic)s</span>
         <span>%(n)s</span>
       </a>''' % {'ic': ic, 'n': n} for ic, n in cats)
 
     def cards(items):
-        return '\n      '.join('''<a class="zyx_live_card" href="video.html">
+        return '\n      '.join('''<a class="zyx_live_card" href="zyx_video.html">
         <span class="zyx_live_thumb">
           <img src="images/%(c)s" alt="%(t)s">
           <span class="zyx_live_tag"><i></i>直播中</span>
@@ -885,7 +885,7 @@ def build_live():
     body = '''<div class="zyx_app_body">
     <div class="zyx_app_nav">
       <span class="zyx_nav_title">直播广场</span>
-      <a class="zyx_nav_more" href="discover.html" aria-label="搜索">%(search)s</a>
+      <a class="zyx_nav_more" href="zyx_discover.html" aria-label="搜索">%(search)s</a>
     </div>
 
     <!-- 网页元素：圆形图标横向滚动分类 -->
@@ -924,7 +924,7 @@ def build_live():
   </div>''' % {'search': IC_SEARCH, 'cats': cat_items,
                'rec': cards(rec), 'follow': cards(follow), 'plaza': cards(plaza)}
 
-    page('live.html', '直播广场', body, 'live',
+    page('zyx_live.html', '直播广场', body, 'live',
          '圆形分类图标横向滚动 + 纯 CSS 选项卡（推荐 / 关注 / 广场）+ 直播卡片网格（直播中呼吸角标、在线人数）',
          'home')
 
@@ -982,7 +982,7 @@ def build_camera():
             <span>%(photo)s</span>
             <span>相册</span>
           </span>
-          <a class="zyx_cam_ring" href="publish.html" aria-label="开始拍摄"><i></i></a>
+          <a class="zyx_cam_ring" href="zyx_publish.html" aria-label="开始拍摄"><i></i></a>
           <span class="zyx_cam_album">
             <span>%(tpl)s</span>
             <span>模板</span>
@@ -996,7 +996,7 @@ def build_camera():
                'tools': tool_items, 'props': prop_items,
                'photo': IC_PHOTO, 'tpl': IC_TPL}
 
-    page('camera.html', '拍摄', body, 'camera',
+    page('zyx_camera.html', '拍摄', body, 'camera',
          '取景预览 + 顶部工具栏 + 右侧竖排工具 + 特效切换 + 道具横向标签 + 圆形快门按钮',
          'plus')
 
@@ -1008,7 +1008,7 @@ def build_more():
     minis = [('mini-01.png', '小美AI生活'), ('mini-02.png', '抖音严选会员'),
              ('mini-03.png', '猫耳电台'), ('mini-04.png', '亲亲唐品品'),
              ('mini-05.png', '躲猫猫大战'), ('mini-06.png', '魅力达人')]
-    mini_items = '\n      '.join('''<a class="zyx_mini_item" href="discover.html">
+    mini_items = '\n      '.join('''<a class="zyx_mini_item" href="zyx_discover.html">
         <span class="zyx_mini_ic"><img src="images/%(f)s" alt="%(n)s图标"></span>
         <span class="zyx_ellipsis">%(n)s</span>
       </a>''' % {'f': f, 'n': n} for f, n in minis)
@@ -1022,7 +1022,7 @@ def build_more():
 
     funcs = [('🕐', '观看历史'), ('📺', '直播中心'), ('💬', '帮助反馈'),
              ('📝', '我的草稿'), ('✨', '创作者中心'), ('📡', '直播广场')]
-    func_items = '\n      '.join('''<a class="zyx_mini_item" href="discover.html">
+    func_items = '\n      '.join('''<a class="zyx_mini_item" href="zyx_discover.html">
         <span class="zyx_mini_ic">%(e)s</span>
         <span class="zyx_ellipsis">%(n)s</span>
       </a>''' % {'e': e, 'n': n} for e, n in funcs)
@@ -1045,12 +1045,12 @@ def build_more():
           <b>19°</b>
           <span>晴 大连</span>
         </div>
-        <a class="zyx_more_set" href="publish.html">%(set)s设置</a>
+        <a class="zyx_more_set" href="zyx_publish.html">%(set)s设置</a>
       </div>
 
       <!-- 网页元素：快捷入口（深色圆角图标） -->
       <div class="zyx_more_quick">
-        <a class="zyx_mq_item" href="discover.html"><span class="zyx_mq_icon">%(scan)s</span>扫一扫</a>
+        <a class="zyx_mq_item" href="zyx_discover.html"><span class="zyx_mq_icon">%(scan)s</span>扫一扫</a>
         <a class="zyx_mq_item" href="profile.html"><span class="zyx_mq_icon">%(wallet)s</span>我的钱包</a>
         <a class="zyx_mq_item" href="profile.html"><span class="zyx_mq_icon">%(card)s</span>卡包</a>
       </div>
@@ -1059,15 +1059,15 @@ def build_more():
       <section class="zyx_more_sec">
         <div class="zyx_more_sec_head">
           <h2>通知消息</h2>
-          <a class="zyx_more_all" href="message.html">全部通知 <span class="zyx_badge_num">99+</span></a>
+          <a class="zyx_more_all" href="zyx_message.html">全部通知 <span class="zyx_badge_num">99+</span></a>
         </div>
         <div class="zyx_notice_card">
-          <a class="zyx_notice_row" href="message.html">
+          <a class="zyx_notice_row" href="zyx_message.html">
             <span class="zyx_notice_ic zyx_notice_ic_music">%(musicNote)s</span>
             <span class="zyx_notice_txt zyx_ellipsis"><b>特色服务</b>：音符等待您提醒</span>
             <span class="zyx_notice_time">09:36</span>
           </a>
-          <a class="zyx_notice_row" href="message.html">
+          <a class="zyx_notice_row" href="zyx_message.html">
             <span class="zyx_notice_ic zyx_notice_ic_pay">¥</span>
             <span class="zyx_notice_txt zyx_ellipsis"><b>支付助手</b>：支付成功 ¥55.99</span>
             <span class="zyx_notice_time">22:49</span>
@@ -1079,7 +1079,7 @@ def build_more():
       <section class="zyx_more_sec">
         <div class="zyx_more_sec_head">
           <h2>常用小程序</h2>
-          <a class="zyx_more_all" href="discover.html">全部 &rsaquo;</a>
+          <a class="zyx_more_all" href="zyx_discover.html">全部 &rsaquo;</a>
         </div>
         <div class="zyx_mini_grid">
       %(minis)s
@@ -1111,7 +1111,7 @@ def build_more():
                'card': IC_CARDPK, 'musicNote': IC_MUSIC,
                'minis': mini_items, 'visits': visit_items, 'funcs': func_items}
 
-    page('more.html', '更多', body, 'more',
+    page('zyx_more.html', '更多', body, 'more',
          '浅色主题：天气与设置、扫一扫/钱包/卡包快捷入口、通知消息卡片、常用小程序宫格、'
          '常访问的人、常用功能宫格',
          'me')
@@ -1127,7 +1127,7 @@ def main():
     build_publish()
     build_live()
     build_camera()
-    print('\n共生成 9 个页面，样式文件：css/common.css + css/app.css + css/pages.css')
+    print('\n共生成 9 个页面，样式文件：css/zyx_common.css + css/zyx_app.css + css/zyx_pages.css')
 
 
 if __name__ == '__main__':
