@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目导航门户 · 抖音 App 界面复刻 + LLM 应用 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="高级网页设计 I 三级项目导航门户：抖音 App 界面复刻 + LLM 应用，24001011029 赵雨欣">
+<style>
+  :root {
+    --zyx_bg: #07070c;
+    --zyx_panel: rgba(19, 19, 30, .72);
+    --zyx_panel_border: rgba(255, 255, 255, .1);
+    --zyx_text: #f4f5fb;
+    --zyx_text_dim: #9aa0b4;
+    --zyx_pink: #fe2c55;
+    --zyx_cyan: #25f4ee;
+    --zyx_radius: 18px;
+    --zyx_shadow: 0 18px 60px rgba(0, 0, 0, .45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 600px at 12% -10%, rgba(254, 44, 85, .18), transparent 60%),
+      radial-gradient(800px 520px at 92% 8%, rgba(37, 244, 238, .14), transparent 62%),
+      var(--zyx_bg);
+    color: var(--zyx_text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* 背景动画画布 */
+  .zyx_portal_canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .zyx_portal_glow {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(420px 420px at 18% 22%, rgba(254, 44, 85, .12), transparent 70%),
+      radial-gradient(380px 380px at 82% 68%, rgba(37, 244, 238, .10), transparent 72%);
+    filter: blur(2px);
+  }
+
+  .zyx_portal_shell {
+    position: relative;
+    z-index: 1;
+    width: min(1180px, 100% - 40px);
+    margin: 0 auto;
+    padding: 42px 0 56px;
+  }
+
+  /* 顶部信息 */
+  .zyx_portal_hero {
+    position: relative;
+    padding: 38px 36px 32px;
+    border: 1px solid var(--zyx_panel_border);
+    border-radius: 26px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02));
+    box-shadow: var(--zyx_shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow: hidden;
+  }
+  .zyx_portal_hero::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: -90px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: conic-gradient(from 120deg, var(--zyx_pink), var(--zyx_cyan), transparent 70%);
+    opacity: .22;
+    filter: blur(8px);
+  }
+  .zyx_portal_tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: rgba(255, 255, 255, .06);
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: var(--zyx_text_dim);
+  }
+  .zyx_portal_tag i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--zyx_cyan), var(--zyx_pink));
+    box-shadow: 0 0 12px rgba(254, 44, 85, .8);
+  }
+  .zyx_portal_title {
+    margin: 18px 0 8px;
+    font-size: clamp(30px, 5vw, 52px);
+    line-height: 1.12;
+    letter-spacing: -.02em;
+    font-weight: 800;
+    background: linear-gradient(100deg, #ffffff 12%, #ffd7e1 46%, #b9fffd 86%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .zyx_portal_subtitle {
+    margin: 0;
+    font-size: clamp(15px, 2vw, 18px);
+    color: var(--zyx_text_dim);
+    max-width: 760px;
+  }
+  .zyx_portal_meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 26px;
+    margin-top: 24px;
+    font-size: 15px;
+  }
+  .zyx_portal_meta b { color: #fff; font-weight: 700; }
+  .zyx_portal_meta span { color: var(--zyx_text_dim); }
+  .zyx_portal_chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .zyx_portal_chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    border: 1px solid rgba(254, 44, 85, .38);
+    background: rgba(254, 44, 85, .12);
+    color: #ffb3c4;
+  }
+  .zyx_portal_chip.is_cyan {
+    border-color: rgba(37, 244, 238, .35);
+    background: rgba(37, 244, 238, .1);
+    color: #a8fffb;
+  }
+  .zyx_portal_chip.is_plain {
+    border-color: rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .05);
+    color: var(--zyx_text_dim);
+  }
+
+  /* 统计卡 */
+  .zyx_portal_stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 26px 0 8px;
+  }
+  .zyx_portal_stat {
+    padding: 18px 20px;
+    border-radius: var(--zyx_radius);
+    border: 1px solid var(--zyx_panel_border);
+    background: var(--zyx_panel);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .zyx_portal_stat b {
+    display: block;
+    font-size: 28px;
+    line-height: 1.1;
+    background: linear-gradient(120deg, var(--zyx_cyan), var(--zyx_pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .zyx_portal_stat span { font-size: 13px; color: var(--zyx_text_dim); }
+
+  /* 分区 */
+  .zyx_portal_section { margin-top: 44px; }
+  .zyx_portal_section_head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .zyx_portal_section_head h2 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: .02em;
+  }
+  .zyx_portal_section_head em {
+    font-style: normal;
+    font-size: 13px;
+    color: var(--zyx_text_dim);
+  }
+  .zyx_portal_section_head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, .16), transparent);
+  }
+
+  .zyx_portal_grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .zyx_portal_card {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding: 18px;
+    border-radius: var(--zyx_radius);
+    border: 1px solid var(--zyx_panel_border);
+    background: var(--zyx_panel);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    overflow: hidden;
+  }
+  .zyx_portal_card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, rgba(254, 44, 85, .16), rgba(37, 244, 238, .1));
+    opacity: 0;
+    transition: opacity .22s ease;
+  }
+  .zyx_portal_card:hover,
+  .zyx_portal_card:focus-visible {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, .28);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .42);
+    outline: none;
+  }
+  .zyx_portal_card:hover::before,
+  .zyx_portal_card:focus-visible::before { opacity: 1; }
+  .zyx_portal_icon {
+    position: relative;
+    flex: 0 0 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(254, 44, 85, .22), rgba(37, 244, 238, .16));
+    border: 1px solid rgba(255, 255, 255, .14);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: .02em;
+  }
+  .zyx_portal_card_body { position: relative; min-width: 0; }
+  .zyx_portal_card_body h3 {
+    margin: 0 0 3px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .zyx_portal_card_body p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--zyx_text_dim);
+  }
+  .zyx_portal_card_body code {
+    display: inline-block;
+    margin-top: 7px;
+    font-size: 11px;
+    color: #8f96ad;
+    font-family: Consolas, monospace;
+  }
+
+  .zyx_portal_footer {
+    margin-top: 48px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--zyx_text_dim);
+  }
+  .zyx_portal_footer a { color: #ffb3c4; border-bottom: 1px dashed rgba(254, 44, 85, .5); }
+
+  @media (max-width: 960px) {
+    .zyx_portal_stats { grid-template-columns: repeat(2, 1fr); }
+    .zyx_portal_grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .zyx_portal_shell { width: min(1180px, 100% - 24px); padding-top: 24px; }
+    .zyx_portal_hero { padding: 26px 20px; }
+    .zyx_portal_grid { grid-template-columns: 1fr; }
+    .zyx_portal_stats { gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zyx_portal_card { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas class="zyx_portal_canvas" id="zyx_portal_canvas" aria-hidden="true"></canvas>
+<div class="zyx_portal_glow" aria-hidden="true"></div>
+
+<main class="zyx_portal_shell">
+  <header class="zyx_portal_hero">
+    <span class="zyx_portal_tag"><i></i>高级网页设计 I · 三级项目导航门户</span>
+    <h1 class="zyx_portal_title">抖音 App 界面复刻 + LLM 应用</h1>
+    <p class="zyx_portal_subtitle">
+      原生 HTML / CSS / JavaScript 复刻抖音移动端界面，并由 Node.js + Express 中间层接入大模型，
+      提供 AI 创作助手、评论情感分析与多场景智能客服。
+    </p>
+    <div class="zyx_portal_meta">
+      <span>姓名：<b>赵雨欣</b></span>
+      <span>学号：<b>24001011029</b></span>
+      <span>班级：<b>计算机24010班</b></span>
+      <span>项目名称：<b>抖音 App 界面复刻 + LLM 应用</b></span>
+    </div>
+    <div class="zyx_portal_chips">
+      <span class="zyx_portal_chip">项目类别：自选</span>
+      <span class="zyx_portal_chip is_cyan">实现方式：模仿抖音 App</span>
+      <span class="zyx_portal_chip is_plain">后端端口 8029 · 数据层 SQLite / MySQL</span>
+    </div>
+
+    <div class="zyx_portal_stats">
+      <div class="zyx_portal_stat"><b>25</b><span>完整 HTML 页面</span></div>
+      <div class="zyx_portal_stat"><b>8</b><span>数据表（zyx_ 前缀）</span></div>
+      <div class="zyx_portal_stat"><b>32</b><span>AI 指令记录</span></div>
+      <div class="zyx_portal_stat"><b>5</b><span>AI / 客服场景</span></div>
+    </div>
+  </header>
+
+  <section class="zyx_portal_section">
+    <div class="zyx_portal_section_head"><h2>核心页面</h2><em>登录、作品与个人中心</em></div>
+    <div class="zyx_portal_grid">
+      <a class="zyx_portal_card" href="index.html">
+        <span class="zyx_portal_icon">首页</span>
+        <span class="zyx_portal_card_body"><h3>抖音首页 · 推荐</h3><p>推荐流、右侧互动栏与底部导航。</p><code>index.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="login.html">
+        <span class="zyx_portal_icon">登录</span>
+        <span class="zyx_portal_card_body"><h3>账号登录</h3><p>JWT 登录，返回统一 code/msg/data。</p><code>login.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="register.html">
+        <span class="zyx_portal_icon">注册</span>
+        <span class="zyx_portal_card_body"><h3>账号注册</h3><p>密码 scrypt 哈希后写入用户表。</p><code>register.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="profile.html">
+        <span class="zyx_portal_icon">我的</span>
+        <span class="zyx_portal_card_body"><h3>个人主页</h3><p>作品栅格、侧边抽屉与更多入口。</p><code>profile.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="works.html">
+        <span class="zyx_portal_icon">作品</span>
+        <span class="zyx_portal_card_body"><h3>作品发现</h3><p>作品列表、搜索、分页与详情跳转。</p><code>works.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="detail.html?id=1">
+        <span class="zyx_portal_icon">详情</span>
+        <span class="zyx_portal_card_body"><h3>作品详情</h3><p>按 id 读取作品详情与相关推荐。</p><code>detail.html</code></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="zyx_portal_section">
+    <div class="zyx_portal_section_head"><h2>抖音功能页</h2><em>发现、视频、发布与个人设置</em></div>
+    <div class="zyx_portal_grid">
+      <a class="zyx_portal_card" href="zyx_discover.html">
+        <span class="zyx_portal_icon">发现</span>
+        <span class="zyx_portal_card_body"><h3>发现 · 搜索</h3><p>搜索作品与关键词联想。</p><code>zyx_discover.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_video.html">
+        <span class="zyx_portal_icon">视频</span>
+        <span class="zyx_portal_card_body"><h3>视频播放页</h3><p>播放信息、互动栏与评论区。</p><code>zyx_video.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_publish.html">
+        <span class="zyx_portal_icon">发布</span>
+        <span class="zyx_portal_card_body"><h3>发布作品</h3><p>标题、话题、封面与发布设置。</p><code>zyx_publish.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_camera.html">
+        <span class="zyx_portal_icon">拍摄</span>
+        <span class="zyx_portal_card_body"><h3>拍摄 · 拍同款</h3><p>拍摄界面与道具入口。</p><code>zyx_camera.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_message.html">
+        <span class="zyx_portal_icon">消息</span>
+        <span class="zyx_portal_card_body"><h3>消息中心</h3><p>会话列表、互动通知与未读徽标。</p><code>zyx_message.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_live.html">
+        <span class="zyx_portal_icon">直播</span>
+        <span class="zyx_portal_card_body"><h3>直播页</h3><p>直播间信息、在线人数与互动区。</p><code>zyx_live.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_more.html">
+        <span class="zyx_portal_icon">更多</span>
+        <span class="zyx_portal_card_body"><h3>更多功能</h3><p>侧边抽屉内的全部功能入口。</p><code>zyx_more.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_watch-history.html">
+        <span class="zyx_portal_icon">历史</span>
+        <span class="zyx_portal_card_body"><h3>观看历史</h3><p>未看完 / 已看完筛选与三列栅格。</p><code>zyx_watch-history.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_edit-profile.html">
+        <span class="zyx_portal_icon">资料</span>
+        <span class="zyx_portal_card_body"><h3>编辑资料</h3><p>头像、简介、性别与完成度。</p><code>zyx_edit-profile.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_author-assistant.html">
+        <span class="zyx_portal_icon">助手</span>
+        <span class="zyx_portal_card_body"><h3>作者助手</h3><p>账号诊断、灵感与发布预检。</p><code>zyx_author-assistant.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_creator-center.html">
+        <span class="zyx_portal_icon">中心</span>
+        <span class="zyx_portal_card_body"><h3>创作者中心</h3><p>创作阶段、数据分析与话题列表。</p><code>zyx_creator-center.html</code></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="zyx_portal_section">
+    <div class="zyx_portal_section_head"><h2>AI 与客服</h2><em>大模型对话、结构化分析与订单服务</em></div>
+    <div class="zyx_portal_grid">
+      <a class="zyx_portal_card" href="zyx_ai-chat.html">
+        <span class="zyx_portal_icon">AI</span>
+        <span class="zyx_portal_card_body"><h3>AI 创作助手</h3><p>多轮对话、流式输出与会话管理。</p><code>zyx_ai-chat.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_ai-analyze.html">
+        <span class="zyx_portal_icon">分析</span>
+        <span class="zyx_portal_card_body"><h3>评论情感分析</h3><p>结构化 JSON、重试与人工复核标记。</p><code>zyx_ai-analyze.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_ai-service.html">
+        <span class="zyx_portal_icon">客服</span>
+        <span class="zyx_portal_card_body"><h3>中华美食街客服</h3><p>人设客服、平台切换与拒答演示。</p><code>zyx_ai-service.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_mall-service.html">
+        <span class="zyx_portal_icon">商城</span>
+        <span class="zyx_portal_card_body"><h3>抖音商城客服</h3><p>订单上下文与 SSE 流式多轮对话。</p><code>zyx_mall-service.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_customer-service.html">
+        <span class="zyx_portal_icon">服务</span>
+        <span class="zyx_portal_card_body"><h3>客服中心</h3><p>常见问题、订单卡片与发起新服务。</p><code>zyx_customer-service.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_order-select.html">
+        <span class="zyx_portal_icon">订单</span>
+        <span class="zyx_portal_card_body"><h3>选择订单</h3><p>待收货 / 交易关闭订单与关键词搜索。</p><code>zyx_order-select.html</code></span>
+      </a>
+      <a class="zyx_portal_card" href="zyx_supabase-demo.html">
+        <span class="zyx_portal_icon">DB</span>
+        <span class="zyx_portal_card_body"><h3>Supabase 数据演示</h3><p>云端数据读取与前端直连演示。</p><code>zyx_supabase-demo.html</code></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="zyx_portal_section">
+    <div class="zyx_portal_section_head"><h2>后台管理</h2><em>数据看板与三实体 CRUD</em></div>
+    <div class="zyx_portal_grid">
+      <a class="zyx_portal_card" href="zyx_admin.html">
+        <span class="zyx_portal_icon">后台</span>
+        <span class="zyx_portal_card_body"><h3>内容管理后台</h3><p>统计图表、作品 / 分类 / 用户管理。</p><code>zyx_admin.html</code></span>
+      </a>
+    </div>
+  </section>
+
+  <footer class="zyx_portal_footer">
+    <span>24001011029 赵雨欣 · 计算机24010班 · 高级网页设计 I 三级项目</span>
+    <span><a href="index.html">返回抖音首页</a> · <a href="zyx_more.html">更多功能</a></span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var zyxCanvas = document.getElementById('zyx_portal_canvas');
+  if (!zyxCanvas || !zyxCanvas.getContext) return;
+
+  var zyxCtx = zyxCanvas.getContext('2d');
+  var zyxDpr = Math.min(window.devicePixelRatio || 1, 2);
+  var zyxW = 0;
+  var zyxH = 0;
+  var zyxDots = [];
+  var zyxReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function zyxResize() {
+    zyxW = window.innerWidth;
+    zyxH = window.innerHeight;
+    zyxCanvas.width = Math.round(zyxW * zyxDpr);
+    zyxCanvas.height = Math.round(zyxH * zyxDpr);
+    zyxCanvas.style.width = zyxW + 'px';
+    zyxCanvas.style.height = zyxH + 'px';
+    zyxCtx.setTransform(zyxDpr, 0, 0, zyxDpr, 0, 0);
+    zyxBuildDots();
+  }
+
+  function zyxBuildDots() {
+    var zyxCount = Math.max(28, Math.min(90, Math.round((zyxW * zyxH) / 22000)));
+    zyxDots = [];
+    for (var i = 0; i < zyxCount; i++) {
+      zyxDots.push({
+        x: Math.random() * zyxW,
+        y: Math.random() * zyxH,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42,
+        r: 1 + Math.random() * 1.6,
+        hue: Math.random() > 0.5 ? '254,44,85' : '37,244,238'
+      });
+    }
+  }
+
+  function zyxDraw() {
+    zyxCtx.clearRect(0, 0, zyxW, zyxH);
+
+    for (var i = 0; i < zyxDots.length; i++) {
+      var zyxDot = zyxDots[i];
+      zyxDot.x += zyxDot.vx;
+      zyxDot.y += zyxDot.vy;
+      if (zyxDot.x < -20) zyxDot.x = zyxW + 20;
+      if (zyxDot.x > zyxW + 20) zyxDot.x = -20;
+      if (zyxDot.y < -20) zyxDot.y = zyxH + 20;
+      if (zyxDot.y > zyxH + 20) zyxDot.y = -20;
+
+      zyxCtx.beginPath();
+      zyxCtx.arc(zyxDot.x, zyxDot.y, zyxDot.r, 0, Math.PI * 2);
+      zyxCtx.fillStyle = 'rgba(' + zyxDot.hue + ',.75)';
+      zyxCtx.fill();
+
+      for (var j = i + 1; j < zyxDots.length; j++) {
+        var zyxOther = zyxDots[j];
+        var zyxDx = zyxDot.x - zyxOther.x;
+        var zyxDy = zyxDot.y - zyxOther.y;
+        var zyxDist = Math.sqrt(zyxDx * zyxDx + zyxDy * zyxDy);
+        if (zyxDist < 132) {
+          zyxCtx.beginPath();
+          zyxCtx.moveTo(zyxDot.x, zyxDot.y);
+          zyxCtx.lineTo(zyxOther.x, zyxOther.y);
+          zyxCtx.strokeStyle = 'rgba(160,170,210,' + (0.14 * (1 - zyxDist / 132)).toFixed(3) + ')';
+          zyxCtx.lineWidth = 0.8;
+          zyxCtx.stroke();
+        }
+      }
+    }
+
+    if (!zyxReduce) window.requestAnimationFrame(zyxDraw);
+  }
+
+  window.addEventListener('resize', zyxResize);
+  zyxResize();
+  zyxDraw();
+})();
+</script>
+</body>
+</html>

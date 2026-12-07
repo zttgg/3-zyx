@@ -29,6 +29,7 @@
 | 2026-12-07 16:10 | 使用 Node 24 内置 SQLite 落地路径 A 真实数据库，保持 Supabase/MySQL/SQLite/内存四级降级，并补全报告、交付物命名与 Git 提交。 | DeepSeek-V4.1-Flash |
 | 2026-12-07 17:20 | 按 AGENTS 模板完整重构：前端页面与 css/js/images 迁入 frontend/ 并由 express.static 托管；后端端口固定 8029；数据库表统一 zyx_ 前缀且每表至少 8 条测试数据；提示词记录文件改名 zhaoyuxin_prompt.md；所有 HTML/CSS/JS/后端源文件补充姓名、学号、时间、大模型头部注释。 | DeepSeek-V4.1-Flash |
 | 2026-12-07 18:10 | 补建历史文档中的数据库与接口：新增 zyx_news、zyx_gallery 两张表（各 8 条测试数据），实现 /api/zyx_news、/api/zyx_news/:id、/api/zyx_gallery、/api/chat、/api/zyx_ai_chat，并同步接口文档、数据库文档、README 与报告。 | DeepSeek-V4.1-Flash |
+| 2026-12-07 18:35 | 按建议创建 zyx_portal.html 导航门户：canvas 粒子背景动画、姓名学号、项目名称与类别（自选、模仿）、全部 25 个页面超链接，并在 index.html 页脚追加导航门户入口。 | DeepSeek-V4.1-Flash |
 
 ## 提示词优化说明
 
