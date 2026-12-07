@@ -1,4 +1,4 @@
-# AI 开发指令记录（zyx_prompt.md）
+# AI 开发指令记录（zhaoyuxin_prompt.md）
 
 - 项目：抖音 App 界面复刻 + LLM 应用（高级网页设计 I 三级项目）
 - 作者：24001011029 赵雨欣
@@ -23,6 +23,7 @@
 | 2026-12-07 15:05 | 提示词记录统一改为写入 zyx_prompt.md；补全未完成功能与文档，保证项目可运行、交付物命名规范。 | DeepSeek-V4.1-Flash |
 | 2026-12-07 15:40 | 实现所有没完成的功能；项目为全栈，后端路径 A（Node.js + MySQL/SQLite）或 B（Supabase）均可。要求补全后端数据层、接口、页面交互与文档。 | DeepSeek-V4.1-Flash |
 | 2026-12-07 16:10 | 使用 Node 24 内置 SQLite 落地路径 A 真实数据库，保持 Supabase/MySQL/SQLite/内存四级降级，并补全报告、交付物命名与 Git 提交。 | DeepSeek-V4.1-Flash |
+| 2026-12-07 17:20 | 按 AGENTS 模板完整重构：前端页面与 css/js/images 迁入 frontend/ 并由 express.static 托管；后端端口固定 8029；数据库表统一 zyx_ 前缀且每表至少 8 条测试数据；提示词记录文件改名 zhaoyuxin_prompt.md；所有 HTML/CSS/JS/后端源文件补充姓名、学号、时间、大模型头部注释。 | DeepSeek-V4.1-Flash |
 
 ## 提示词优化说明
 

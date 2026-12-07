@@ -1,7 +1,7 @@
 -- ============================================================
+-- 姓名：赵雨欣 | 学号：24001011029 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 -- 抖音 AI 应用（LLM 应用设计实验）数据库脚本
--- 学号：24001011029  姓名：赵雨欣
--- 说明：本脚本可直接重建数据库、表结构与测试数据
+-- 说明：本脚本可直接重建数据库、表结构与测试数据（6 张表，每表不少于 8 条）
 -- 执行：mysql -u root -p < backend/sql/init.sql
 -- ============================================================
 
@@ -14,16 +14,19 @@ USE `douyin_llm`;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS `messages`;
-DROP TABLE IF EXISTS `sessions`;
-DROP TABLE IF EXISTS `comment_analyses`;
+DROP TABLE IF EXISTS `zyx_messages`;
+DROP TABLE IF EXISTS `zyx_sessions`;
+DROP TABLE IF EXISTS `zyx_comment_analyses`;
+DROP TABLE IF EXISTS `zyx_videos`;
+DROP TABLE IF EXISTS `zyx_categories`;
+DROP TABLE IF EXISTS `zyx_app_users`;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ------------------------------------------------------------
 -- 1. 会话表：一次连续对话
 -- ------------------------------------------------------------
-CREATE TABLE `sessions` (
+CREATE TABLE `zyx_sessions` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '会话ID',
   `title` VARCHAR(100) NOT NULL DEFAULT '新的对话' COMMENT '会话标题（取首条消息前16字）',
   `summary` TEXT NULL COMMENT '早期消息压缩后的摘要',
@@ -35,7 +38,7 @@ CREATE TABLE `sessions` (
 -- ------------------------------------------------------------
 -- 2. 消息表：会话内每一轮消息
 -- ------------------------------------------------------------
-CREATE TABLE `messages` (
+CREATE TABLE `zyx_messages` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `session_id` BIGINT UNSIGNED NOT NULL COMMENT '所属会话',
   `role` ENUM('system','user','assistant') NOT NULL COMMENT '消息角色',
@@ -45,13 +48,13 @@ CREATE TABLE `messages` (
   PRIMARY KEY (`id`),
   KEY `idx_session` (`session_id`, `id`),
   CONSTRAINT `fk_messages_session` FOREIGN KEY (`session_id`)
-    REFERENCES `sessions` (`id`) ON DELETE CASCADE
+    REFERENCES `zyx_sessions` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='消息表';
 
 -- ------------------------------------------------------------
 -- 3. 评论分析表：Harness Engineering 结构化输出留档
 -- ------------------------------------------------------------
-CREATE TABLE `comment_analyses` (
+CREATE TABLE `zyx_comment_analyses` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `raw_text` VARCHAR(1000) NOT NULL COMMENT '原始评论',
   `sentiment` ENUM('positive','neutral','negative') NOT NULL COMMENT '情感极性',
@@ -67,26 +70,126 @@ CREATE TABLE `comment_analyses` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评论结构化分析表';
 
 -- ------------------------------------------------------------
--- 4. 测试数据（会话 3 条、消息 10 条、分析记录 8 条）
+-- 4. 分类表
 -- ------------------------------------------------------------
-INSERT INTO `sessions` (`id`, `title`, `summary`, `created_at`, `updated_at`) VALUES
+CREATE TABLE `zyx_categories` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(60) NOT NULL UNIQUE,
+  `description` VARCHAR(255) NOT NULL DEFAULT '',
+  `color` VARCHAR(16) NOT NULL DEFAULT '#FE2C55',
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='作品分类表';
+
+-- ------------------------------------------------------------
+-- 5. 用户表（密码为 scrypt 哈希，明文统一为 Douyin2026!）
+-- ------------------------------------------------------------
+CREATE TABLE `zyx_app_users` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(60) NOT NULL,
+  `email` VARCHAR(190) NOT NULL UNIQUE,
+  `password_hash` VARCHAR(180) NOT NULL,
+  `role` ENUM('admin','user') NOT NULL DEFAULT 'user',
+  `status` ENUM('active','disabled') NOT NULL DEFAULT 'active',
+  `avatar` VARCHAR(255) NOT NULL DEFAULT 'images/avatar01.png',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='前台用户表';
+
+-- ------------------------------------------------------------
+-- 6. 作品表
+-- ------------------------------------------------------------
+CREATE TABLE `zyx_videos` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(160) NOT NULL,
+  `description` TEXT NOT NULL,
+  `cover` VARCHAR(255) NOT NULL,
+  `author_name` VARCHAR(80) NOT NULL,
+  `category_id` BIGINT UNSIGNED NOT NULL,
+  `views` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `likes` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `status` ENUM('published','draft') NOT NULL DEFAULT 'published',
+  `tags` JSON NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `idx_video_category` (`category_id`),
+  KEY `idx_video_status` (`status`),
+  CONSTRAINT `fk_videos_category` FOREIGN KEY (`category_id`)
+    REFERENCES `zyx_categories` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='短视频作品表';
+
+-- ------------------------------------------------------------
+-- 7. 测试数据：分类 8 条
+-- ------------------------------------------------------------
+INSERT INTO `zyx_categories` (`id`, `name`, `description`, `color`, `sort_order`) VALUES
+(1, '校园生活', '校园日常与学习记录', '#FE2C55', 1),
+(2, '大连美食', '大连本地探店与美食分享', '#FF8A34', 2),
+(3, '旅行风景', '城市漫游、徒步与自然风光', '#25BFD0', 3),
+(4, '音乐舞蹈', '音乐、舞蹈与创意演绎', '#9B6BFF', 4),
+(5, '知识分享', '实用技巧与经验分享', '#2DB872', 5),
+(6, '影视剪辑', '剪辑技巧与影视二创', '#F45B9B', 6),
+(7, '运动健身', '健身动作、跑步与户外运动', '#3D7BFF', 7),
+(8, '好物推荐', '数码、美妆与生活好物测评', '#E5A100', 8);
+
+-- ------------------------------------------------------------
+-- 8. 测试数据：用户 8 条
+-- ------------------------------------------------------------
+INSERT INTO `zyx_app_users` (`id`, `name`, `email`, `password_hash`, `role`, `status`, `avatar`) VALUES
+(1, '抖音项目管理员', 'admin@douyin.local', 'scrypt$Z54oIXhEOzaxAgXa9kEmew$Z8W5W6tDtGzp7xy9I2VsMc4r8KbPgDwWjeOSJd6D7paYXuP4-sSpPDZw9o_k_DdMobud96wuqe8wP53uNRkf2Q', 'admin', 'active', 'images/avatar01.png'),
+(2, '小鹿同学', 'xiaolu@douyin.local', 'scrypt$4Z-UJK_o0YneMIwVP6tIxA$UJ1sCiLJwqI8BQyG3tn32N4XtaVf1LADlMQRevmOU99DpER_wEUNqV-gx7RAme--NE4BfF8O-waTSUzBQ5kQAA', 'user', 'active', 'images/avatar02.png'),
+(3, '海风日记', 'haifeng@douyin.local', 'scrypt$yXOIbR7eZ7G2S1E962lrbg$BqSll7aDe3AZfmwm5y-C8tTt3iLK7Ul0A4fZiUVM8m16a3ZATKNzo37k418tabEqX-FzePTGp3yPFl46sRo8uw', 'user', 'active', 'images/avatar03.png'),
+(4, '阿欣的镜头', 'axin@douyin.local', 'scrypt$lIBLQ0m71fCsKDhYndyHkw$IeHJZpCtha3usVm2-hXqOseoF6MV6R2Amo0yssAAoHwmD_ZCqnmJXMDFQ6T8OPt8OPRt-XxlPHS6FDt4xmc14g', 'user', 'active', 'images/avatar01.png'),
+(5, '山海慢行', 'shanhai@douyin.local', 'scrypt$aZ7jV_J2dLUkLPeyU7NeNA$uQfUAOmq_57NgG3_1vtOk_waKguU4F41V8XnlfeEZqBQJu-mRw8jvNNx-dQTDROWUFrK48BdleGKEpWllTayCw', 'user', 'active', 'images/avatar02.png'),
+(6, '猫猫观察员', 'maomao@douyin.local', 'scrypt$W-mQXfxO2Q4K-l4QRa0Ecg$g-_Xprq_2iN9gSdde7nYLDUq1ULezY9sjnuPjhyWm7evKdLtct313NFp7bLPnfTY39Fzkp_cYQDZkQHtslYyiw', 'user', 'active', 'images/avatar03.png'),
+(7, '糖糖探店', 'tangtang@douyin.local', 'scrypt$QkAUMo58ScdHaQ0-posT7A$rmroTI82i7kfEOOFqu0q9wD1iQhXleqK0lu1xMt5MLopdK6xQe35N4kH9akRgwtSKgsWq8sjbCmFizKQGwuoBg', 'user', 'disabled', 'images/avatar01.png'),
+(8, '学长笔记', 'xuezhang@douyin.local', 'scrypt$nJjQnyxlckpGAK0uenTOpQ$hwWCfEpwNjLqGQ8rN_SftApsEUNe-G3GUWvwojSgpRDX6QyLEhdPBg1GqLVPVtxFnwqf3vSTIvD42ViXC8LYxA', 'user', 'active', 'images/avatar02.png');
+
+-- ------------------------------------------------------------
+-- 9. 测试数据：作品 8 条
+-- ------------------------------------------------------------
+INSERT INTO `zyx_videos` (`id`, `title`, `description`, `cover`, `author_name`, `category_id`, `views`, `likes`, `status`, `tags`) VALUES
+(1, '大连海边日落，像给城市加了一层滤镜', '傍晚沿着海边慢慢走，等到天空变成橘粉色。分享一个适合周末散步的日落机位。', 'images/douyin-cover-sunset.png', '赵雨欣', 3, 986200, 36400, 'published', '["大连","日落","旅行"]'),
+(2, '深夜食堂探店：校门口这碗麻辣烫太满足', '从选菜、称重到出锅都拍给你看，人均不到三十元，适合下课后来一碗。', 'images/douyin-cover-malatang.png', '拽爸吴喊喊', 2, 752400, 28100, 'published', '["美食","探店","校园"]'),
+(3, '周末山野徒步路线，新手也能轻松出片', '路线、补水点和拍照位置一次说清楚。建议穿防滑鞋，出发前查看天气。', 'images/douyin-cover-hiking.png', '山海慢行', 3, 631800, 19900, 'published', '["徒步","旅行","攻略"]'),
+(4, '一分钟学会拍出干净的校园 vlog', '先找一束自然光，再用近景和远景交替剪辑，普通校园也能拍得很有故事感。', 'images/douyin-cover-campus-vlog.png', '阿欣的镜头', 1, 528500, 17200, 'published', '["校园","摄影","vlog"]'),
+(5, '这段舞蹈翻跳，副歌卡点也太舒服了', '练习记录：把副歌节奏拆成四拍，先慢速熟悉动作，再跟音乐完整跳一遍。', 'images/douyin-cover-dance.png', '小鹿同学', 4, 470100, 15800, 'published', '["舞蹈","音乐","翻跳"]'),
+(6, '猫咪第一次见到自动逗猫玩具的反应', '本来想让它运动一下，没想到它先观察了五分钟，最后把玩具当成了新朋友。', 'images/douyin-cover-cat.png', '猫猫观察员', 1, 412700, 14600, 'published', '["萌宠","日常"]'),
+(7, '大连周末散步地图：海边到咖啡馆', '一条慢节奏城市路线，适合拍照、散步和找一家喜欢的咖啡馆坐一会儿。', 'images/douyin-cover-dalian-cafe.png', '海风日记', 3, 388900, 12100, 'published', '["大连","城市漫步"]'),
+(8, '期末周复习怎么安排？试试这张时间表', '把任务拆小，先完成最重要的一项，每学习一段时间就起来活动一下。', 'images/douyin-cover-study.png', '认真但不焦虑', 5, 305300, 9800, 'published', '["学习","效率","校园"]');
+
+-- ------------------------------------------------------------
+-- 10. 测试数据：会话 8 条 + 消息 16 条 + 分析记录 8 条
+-- ------------------------------------------------------------
+INSERT INTO `zyx_sessions` (`id`, `title`, `summary`, `created_at`, `updated_at`) VALUES
 (1, '大连秋天海边日落标题', NULL, '2026-12-01 09:12:00', '2026-12-01 09:15:00'),
 (2, '探店口播脚本', '用户目标：30 秒探店口播；受众：同城大学生；风格：口语化、带节奏。', '2026-12-01 14:20:00', '2026-12-01 14:28:00'),
-(3, '评论区舆情归纳', NULL, '2026-12-02 10:05:00', '2026-12-02 10:09:00');
+(3, '评论区舆情归纳', NULL, '2026-12-02 10:05:00', '2026-12-02 10:09:00'),
+(4, '校园 vlog 开头怎么拍', NULL, '2026-12-03 08:40:00', '2026-12-03 08:45:00'),
+(5, '直播带货话术优化', '用户目标：提升直播间停留时长与转化率。', '2026-12-03 19:10:00', '2026-12-03 19:20:00'),
+(6, '健身账号选题规划', NULL, '2026-12-04 07:30:00', '2026-12-04 07:36:00'),
+(7, '猫咪视频配文', NULL, '2026-12-05 21:02:00', '2026-12-05 21:06:00'),
+(8, '期末复习时间表', NULL, '2026-12-06 16:15:00', '2026-12-06 16:22:00');
 
-INSERT INTO `messages` (`session_id`, `role`, `content`, `tokens`, `created_at`) VALUES
+INSERT INTO `zyx_messages` (`session_id`, `role`, `content`, `tokens`, `created_at`) VALUES
 (1, 'user', '帮我给一条「大连秋天海边日落」的短视频起 3 条爆款标题。', 30, '2026-12-01 09:12:00'),
 (1, 'assistant', '## 3 条备选标题\n1. 大连秋天的海，落日是免费滤镜（推荐：场景具体，「免费滤镜」有反差）\n2. 本地人才知道的日落机位，人少出片（推荐：制造信息差）\n3. 秋天的海风有点凉，落日很烫（推荐：情绪化表达，适合慢镜头）', 96, '2026-12-01 09:12:40'),
 (1, 'user', '第 2 条再短一点，最好 12 个字以内。', 18, '2026-12-01 09:14:00'),
-(1, 'assistant', '## 缩短版\n1. 本地人私藏日落机位（推荐：9 字，信息差最强）\n2. 大连日落，人少才出片（推荐：10 字，带指令感）', 60, '2026-12-01 09:14:30'),
 (2, 'user', '写一条 30 秒的探店短视频口播脚本，店是学校门口新开的麻辣烫。', 33, '2026-12-01 14:20:00'),
-(2, 'assistant', '【钩子】0-3 秒：镜头怼向冒热气的锅，「校门口这家麻辣烫，我连吃三天」\n【正文】4-20 秒：先给菜品特写，再拍自选称重过程，口播说价格\n【结尾】21-30 秒：「位置在评论区，饭点记得提前十分钟来」', 88, '2026-12-01 14:21:10'),
-(2, 'user', '结尾改得更像学生说话的语气。', 15, '2026-12-01 14:27:00'),
-(2, 'assistant', '【结尾】21-30 秒：「地址我扔评论区了，饭点人多，咱能早去就早去啊」', 40, '2026-12-01 14:27:30'),
+(2, 'assistant', '【钩子】0-3 秒：镜头怼向冒热气的锅，「校门口这家麻辣烫，我连吃三天」\n【正文】4-20 秒：先给菜品特写，再拍自选称重过程，口播说价格\n【结尾】21-30 秒：「地址我扔评论区了，饭点咱能早去就早去」', 88, '2026-12-01 14:21:10'),
 (3, 'user', '我的视频评论区有人说「包装压烂了，客服还不回复」，帮我归纳问题并给改进建议。', 40, '2026-12-02 10:05:00'),
-(3, 'assistant', '## 差评维度\n1. 包装：外包装受压变形\n2. 客服：已读不回，响应慢\n## 改进建议\n- 增加气泡柱或加厚纸箱\n- 设置 2 小时首响机制', 72, '2026-12-02 10:06:10');
+(3, 'assistant', '## 差评维度\n1. 包装：外包装受压变形\n2. 客服：已读不回，响应慢\n## 改进建议\n- 增加气泡柱或加厚纸箱\n- 设置 2 小时首响机制', 72, '2026-12-02 10:06:10'),
+(4, 'user', '校园 vlog 开头 3 秒怎么抓人？', 15, '2026-12-03 08:40:00'),
+(4, 'assistant', '先用最有反差的画面：清晨空教室 + 一句「今天要在 8 点前拍完一支 vlog」，再补环境声。', 48, '2026-12-03 08:41:20'),
+(5, 'user', '直播间留人话术能不能给个三段式？', 18, '2026-12-03 19:10:00'),
+(5, 'assistant', '【停留】「刚进来的先别走，下一波福利 60 秒后上」\n【信任】展示质检与实拍\n【行动】「想要同款的打 1，我按顺序报库存」', 66, '2026-12-03 19:12:30'),
+(6, 'user', '新手健身账号一周发几条比较合适？', 17, '2026-12-04 07:30:00'),
+(6, 'assistant', '建议每周 3-4 条：1 条动作教学、1 条误区纠正、1 条跟练、1 条日常记录，先保证稳定更新。', 58, '2026-12-04 07:32:00'),
+(7, 'user', '猫咪第一次见自动逗猫玩具，配一句文案。', 20, '2026-12-05 21:02:00'),
+(7, 'assistant', '「它观察了五分钟，最后把玩具当成了新朋友。」配合近景和尾巴特写更自然。', 42, '2026-12-05 21:03:10'),
+(8, 'user', '期末周复习时间表怎么排更不容易崩？', 18, '2026-12-06 16:15:00');
 
-INSERT INTO `comment_analyses`
+INSERT INTO `zyx_comment_analyses`
 (`raw_text`, `sentiment`, `confidence`, `aspects`, `entities`, `summary`, `need_review`, `model`, `latency_ms`, `created_at`) VALUES
 ('物流太慢了，等了六天才到，不过衣服质量是真的好，版型也显瘦。', 'neutral', 0.720, '["物流","质量","版型"]', '[]', '物流慢但衣服质量与版型满意', 0, 'deepseek-ai/DeepSeek-V4-Flash', 1840, '2026-12-01 09:30:00'),
 ('笑死，这就是你们说的次日达？包装都压烂了，客服还一直已读不回。', 'negative', 0.880, '["物流","包装","客服"]', '[]', '物流与包装差，客服不回复', 0, 'deepseek-ai/DeepSeek-V4-Flash', 2110, '2026-12-01 09:31:00'),
