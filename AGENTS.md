@@ -10,7 +10,7 @@
   - 原生 HTML、CSS、JavaScript，禁止使用任何第三方库、框架、CDN 链接
   - 目录结构：`frontend/` 下建 `css/`、`js/`、`fonts/`、`images/` 子目录；
     `fonts/` 存放 iconfont 图标文件（如果有）
-- 后端：`backend/` 目录，Node.js + Express，RESTful + MVC 风格，
+- 后端：`backend/` 目录，Node.js + Express，RESTful+MVC 风格，
   所有接口以 `/api/` 为前缀，端口固定为 8029
 - 使用 `express.static` 托管 `frontend/` 静态资源目录。
 - 后端通过 `cors` 中间件开放全部跨域访问，本配置仅用于课程作业。
@@ -21,7 +21,7 @@
   ```
 
 - 后端依赖安装：`npm i 包名`
-- 数据库：MySQL（连接凭据按 `backend/.env` 配置，不在本文件中明文记录）
+- 数据库：MySQL（凭据见 `backend/.env`）
 - 数据库凭据写入 `backend/.env`（变量名：`DB_USER`、`DB_PASSWORD`、`DB_HOST`、`DB_NAME`），
   不得出现在代码或 `AGENTS.md` 中；`.env` 同时加入 `.gitignore`
 - 根据后端的要求自行建立和修改数据库表，每张表建立后，
