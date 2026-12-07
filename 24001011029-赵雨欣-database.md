@@ -370,3 +370,62 @@ INSERT INTO `zyx_comment_analyses`
 | zyx_categories | 8 | 作品分类 |
 | zyx_app_users | 8 | 管理员 1 + 普通用户 7 |
 | zyx_videos | 8 | 短视频作品 |
+
+## 9. 2026-12-07 补建：科技新闻与图文列表
+
+在 8.2 全量脚本基础上追加以下两张表（已在 `backend/sql/init.sql` 中同步）。
+
+### 9.1 zyx_news（科技新闻）
+
+```sql
+CREATE TABLE IF NOT EXISTS `zyx_news` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(160) NOT NULL,
+  `summary` VARCHAR(255) NOT NULL DEFAULT '',
+  `content` TEXT NOT NULL,
+  `source` VARCHAR(80) NOT NULL DEFAULT '',
+  `published_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='科技新闻表';
+
+INSERT INTO `zyx_news` (`title`, `summary`, `content`, `source`, `published_at`) VALUES
+('国产大模型推理成本再降，端侧部署成新焦点', '多家厂商公布新一代推理方案，单位 Token 成本继续下降。', '多家国产大模型厂商公布了面向端侧设备的推理优化方案，通过量化、蒸馏与算子融合压低推理成本。', '科技日报', '2026-11-24 09:30:00'),
+('开源社区发布新一代前端构建工具', '冷启动速度提升，原生支持按路由拆包。', '新版本在不引入额外运行时依赖的前提下，把中型项目的构建时间缩短了约三成。', 'InfoQ', '2026-11-23 15:10:00'),
+('高校实验室推出低功耗边缘计算芯片', '面向视觉识别场景，功耗控制在毫瓦级。', '芯片在保持毫瓦级功耗的同时支持常见卷积网络推理，团队计划开放开发板与示例代码。', '中国科学报', '2026-11-22 11:05:00'),
+('浏览器原生 AI 接口进入实验阶段', '开发者可在前端直接调用本地模型能力。', '开发者可在用户授权后调用本地模型完成摘要、翻译等任务，生产环境需做好能力探测与降级。', 'MDN 观察', '2026-11-21 18:20:00'),
+('数据库厂商发布向量检索新版本', '支持混合查询与更细的资源隔离。', '新增向量与关键词混合查询能力，千万级向量规模下 Top-K 查询延迟保持稳定。', '数据库周刊', '2026-11-20 10:00:00'),
+('多模态语音识别在课堂场景落地', '结合板书画面提升专业术语识别率。', '通过结合板书画面与课程词表，专业术语识别率明显提升，支持实时字幕与逐字稿导出。', '教育技术观察', '2026-11-19 16:40:00'),
+('国内云计算厂商上线 Serverless GPU', '按秒计费，适合短时推理任务。', '支持按秒计费与自动缩容，适合图像生成、语音转写等短时推理任务。', '云原生社区', '2026-11-18 14:15:00'),
+('网络安全周提醒：接口密钥不得写入前端', '密钥泄露仍是常见安全风险。', '接口密钥、数据库口令应统一放在服务端环境变量中，并配合最小权限与访问日志管理。', '网络安全办', '2026-11-17 09:00:00');
+```
+
+### 9.2 zyx_gallery（图文列表）
+
+```sql
+CREATE TABLE IF NOT EXISTS `zyx_gallery` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(120) NOT NULL,
+  `image` VARCHAR(255) NOT NULL,
+  `category` VARCHAR(60) NOT NULL DEFAULT '',
+  `description` VARCHAR(255) NOT NULL DEFAULT '',
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='图文列表';
+
+INSERT INTO `zyx_gallery` (`title`, `image`, `category`, `description`, `sort_order`) VALUES
+('海边日落的橘粉色天空', 'images/douyin-cover-sunset.png', '旅行', '傍晚沿海边散步拍下的日落机位。', 1),
+('校门口麻辣烫探店记录', 'images/douyin-cover-malatang.png', '美食', '人均不到三十元的下课食堂。', 2),
+('周末山野徒步路线', 'images/douyin-cover-hiking.png', '旅行', '新手也能轻松出片的轻徒步路线。', 3),
+('校园 vlog 拍摄练习', 'images/douyin-cover-campus-vlog.png', '校园', '自然光与近远景交替的拍摄练习。', 4),
+('副歌卡点舞蹈翻跳', 'images/douyin-cover-dance.png', '舞蹈', '把副歌拆成四拍慢速练习。', 5),
+('猫咪与自动逗猫玩具', 'images/douyin-cover-cat.png', '校园', '观察五分钟后的第一次互动。', 6),
+('海边到咖啡馆的散步地图', 'images/douyin-cover-dalian-cafe.png', '旅行', '慢节奏城市路线与咖啡馆记录。', 7),
+('期末周复习时间表', 'images/douyin-cover-study.png', '校园', '把任务拆小、按区块推进的复习方法。', 8);
+```
+
+### 9.3 当前数据规模
+
+| 表名 | 行数 |
+|---|---|
+| zyx_news | 8 |
+| zyx_gallery | 8 |

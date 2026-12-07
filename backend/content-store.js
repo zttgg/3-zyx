@@ -13,7 +13,7 @@ const { hashPassword } = require('./security');
 let mode = 'memory';
 let pool = null;
 const isSql = () => mode === 'mysql' || mode === 'sqlite';
-const memory = { videos: [], categories: [], users: [], seq: { video: 0, category: 0, user: 0 } };
+const memory = { videos: [], categories: [], users: [], news: [], gallery: [], seq: { video: 0, category: 0, user: 0, news: 0, gallery: 0 } };
 
 const demoCategories = [
   { name: '校园生活', description: '校园日常与学习记录', color: '#FE2C55', sort_order: 1 },
@@ -45,6 +45,28 @@ const demoUsers = [
   { name: '猫猫观察员', email: 'maomao@douyin.local', role: 'user', status: 'active', avatar: 'images/avatar03.png' },
   { name: '糖糖探店', email: 'tangtang@douyin.local', role: 'user', status: 'disabled', avatar: 'images/avatar01.png' },
   { name: '学长笔记', email: 'xuezhang@douyin.local', role: 'user', status: 'active', avatar: 'images/avatar02.png' }
+];
+
+const demoNews = [
+  { title: '国产大模型推理成本再降，端侧部署成新焦点', summary: '多家厂商公布新一代推理方案，单位 Token 成本继续下降。', content: '在本周的行业沟通会上，多家国产大模型厂商公布了面向端侧设备的推理优化方案，通过量化、蒸馏与算子融合，把常见问答场景的推理成本进一步压低。业内认为，端侧部署将率先在输入法、相册检索与离线客服等场景落地。', source: '科技日报', published_at: '2026-11-24 09:30:00' },
+  { title: '开源社区发布新一代前端构建工具', summary: '冷启动速度提升，原生支持按路由拆包。', content: '开源社区本周发布新一代前端构建工具，主打更快的冷启动与更细粒度的按路由拆包。项目维护者表示，新版本在不引入额外运行时依赖的前提下，把中型项目的构建时间缩短了约三成。', source: 'InfoQ', published_at: '2026-11-23 15:10:00' },
+  { title: '高校实验室推出低功耗边缘计算芯片', summary: '面向视觉识别场景，功耗控制在毫瓦级。', content: '某高校实验室公开了一款面向视觉识别场景的低功耗边缘计算芯片，在保持毫瓦级功耗的同时支持常见卷积网络推理。研究团队计划开放开发板与示例代码，用于教学与课程设计。', source: '中国科学报', published_at: '2026-11-22 11:05:00' },
+  { title: '浏览器原生 AI 接口进入实验阶段', summary: '开发者可在前端直接调用本地模型能力。', content: '浏览器厂商在最新实验版本中开放了原生 AI 接口，开发者可以在用户授权后调用本地模型完成摘要、翻译等任务。规范仍处于草案阶段，厂商提醒生产环境需做好能力探测与降级处理。', source: 'MDN 观察', published_at: '2026-11-21 18:20:00' },
+  { title: '数据库厂商发布向量检索新版本', summary: '支持混合查询与更细的资源隔离。', content: '数据库厂商发布向量检索新版本，新增向量与关键词混合查询能力，并改进了多租户下的资源隔离。官方基准显示，在千万级向量规模下，Top-K 查询延迟保持稳定。', source: '数据库周刊', published_at: '2026-11-20 10:00:00' },
+  { title: '多模态语音识别在课堂场景落地', summary: '结合板书画面提升专业术语识别率。', content: '教育技术团队公布了一项课堂场景的多模态语音识别实践，通过结合板书画面与课程词表，专业术语识别率明显提升。系统支持实时字幕与课后逐字稿导出。', source: '教育技术观察', published_at: '2026-11-19 16:40:00' },
+  { title: '国内云计算厂商上线 Serverless GPU', summary: '按秒计费，适合短时推理任务。', content: '国内云计算厂商上线 Serverless GPU 服务，支持按秒计费与自动缩容，适合图像生成、语音转写等短时推理任务。平台同时提供冷启动优化与队列管理能力。', source: '云原生社区', published_at: '2026-11-18 14:15:00' },
+  { title: '网络安全周提醒：接口密钥不得写入前端', summary: '密钥泄露仍是常见安全风险。', content: '网络安全周发布提醒，接口密钥、数据库口令等敏感信息不得写入前端代码或提交到公开仓库，应统一放在服务端环境变量中，并配合最小权限与访问日志进行管理。', source: '网络安全办', published_at: '2026-11-17 09:00:00' }
+];
+
+const demoGallery = [
+  { title: '海边日落的橘粉色天空', image: 'images/douyin-cover-sunset.png', category: '旅行', description: '傍晚沿海边散步拍下的日落机位。', sort_order: 1 },
+  { title: '校门口麻辣烫探店记录', image: 'images/douyin-cover-malatang.png', category: '美食', description: '人均不到三十元的下课食堂。', sort_order: 2 },
+  { title: '周末山野徒步路线', image: 'images/douyin-cover-hiking.png', category: '旅行', description: '新手也能轻松出片的轻徒步路线。', sort_order: 3 },
+  { title: '校园 vlog 拍摄练习', image: 'images/douyin-cover-campus-vlog.png', category: '校园', description: '自然光与近远景交替的拍摄练习。', sort_order: 4 },
+  { title: '副歌卡点舞蹈翻跳', image: 'images/douyin-cover-dance.png', category: '舞蹈', description: '把副歌拆成四拍慢速练习。', sort_order: 5 },
+  { title: '猫咪与自动逗猫玩具', image: 'images/douyin-cover-cat.png', category: '校园', description: '观察五分钟后的第一次互动。', sort_order: 6 },
+  { title: '海边到咖啡馆的散步地图', image: 'images/douyin-cover-dalian-cafe.png', category: '旅行', description: '慢节奏城市路线与咖啡馆记录。', sort_order: 7 },
+  { title: '期末周复习时间表', image: 'images/douyin-cover-study.png', category: '校园', description: '把任务拆小、按区块推进的复习方法。', sort_order: 8 }
 ];
 
 const legacyCoverMap = {
@@ -130,6 +152,26 @@ async function createMysqlTables() {
     KEY idx_video_category (category_id), KEY idx_video_status (status),
     CONSTRAINT fk_videos_category FOREIGN KEY (category_id) REFERENCES zyx_categories(id) ON DELETE RESTRICT
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+
+  await pool.query(`CREATE TABLE IF NOT EXISTS zyx_news (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(160) NOT NULL,
+    summary VARCHAR(255) NOT NULL DEFAULT '',
+    content TEXT NOT NULL,
+    source VARCHAR(80) NOT NULL DEFAULT '',
+    published_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+
+  await pool.query(`CREATE TABLE IF NOT EXISTS zyx_gallery (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(120) NOT NULL,
+    image VARCHAR(255) NOT NULL,
+    category VARCHAR(60) NOT NULL DEFAULT '',
+    description VARCHAR(255) NOT NULL DEFAULT '',
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 }
 
 async function seedMysql() {
@@ -144,6 +186,18 @@ async function seedMysql() {
     for (const video of demoVideos) {
       const categoryName = demoCategories[video.category_id - 1].name;
       await pool.query('INSERT INTO zyx_videos (title, description, cover, author_name, category_id, views, likes, status, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [video.title, video.description, video.cover, video.author_name, categoryByName.get(categoryName), video.views, video.likes, video.status, JSON.stringify(video.tags)]);
+    }
+  }
+  const [[newsCount]] = await pool.query('SELECT COUNT(*) AS total FROM zyx_news');
+  if (!Number(newsCount.total)) {
+    for (const item of demoNews) {
+      await pool.query('INSERT INTO zyx_news (title, summary, content, source, published_at) VALUES (?, ?, ?, ?, ?)', [item.title, item.summary, item.content, item.source, item.published_at]);
+    }
+  }
+  const [[galleryCount]] = await pool.query('SELECT COUNT(*) AS total FROM zyx_gallery');
+  if (!Number(galleryCount.total)) {
+    for (const item of demoGallery) {
+      await pool.query('INSERT INTO zyx_gallery (title, image, category, description, sort_order) VALUES (?, ?, ?, ?, ?)', [item.title, item.image, item.category, item.description, item.sort_order]);
     }
   }
   await seedDemoUsers();
@@ -166,6 +220,10 @@ async function seedSupabase() {
       await supabase.insert('zyx_videos', { ...video, category_id: category.id });
     }
   }
+  const news = await supabase.select('zyx_news', { limit: 1 });
+  if (!news.length) for (const item of demoNews) await supabase.insert('zyx_news', item);
+  const gallery = await supabase.select('zyx_gallery', { limit: 1 });
+  if (!gallery.length) for (const item of demoGallery) await supabase.insert('zyx_gallery', item);
   await seedDemoUsers();
   await ensureAdmin();
 }
@@ -176,6 +234,12 @@ async function seedMemory() {
   }
   if (!memory.videos.length) {
     for (const video of demoVideos) memory.videos.push({ id: ++memory.seq.video, ...video, created_at: nowSql(), updated_at: nowSql() });
+  }
+  if (!memory.news.length) {
+    for (const item of demoNews) memory.news.push({ id: ++memory.seq.news, ...item, created_at: nowSql() });
+  }
+  if (!memory.gallery.length) {
+    for (const item of demoGallery) memory.gallery.push({ id: ++memory.seq.gallery, ...item, created_at: nowSql() });
   }
   await seedDemoUsers();
   await ensureAdmin();
@@ -396,9 +460,61 @@ async function dashboardStats() {
   return { totals: { videos: videos.length, published: published.length, drafts: draft.length, categories: categories.length, users }, byCategory, last7Days };
 }
 
+/* ---------------- 科技新闻（zyx_news） ---------------- */
+async function listNews({ page = 1, pageSize = 8 } = {}) {
+  const safePage = Math.max(1, Math.floor(Number(page) || 1));
+  const size = Math.min(50, Math.max(1, Math.floor(Number(pageSize) || 8)));
+  if (isSql()) {
+    const [[count]] = await pool.query('SELECT COUNT(*) AS total FROM zyx_news');
+    const [rows] = await pool.query(
+      'SELECT * FROM zyx_news ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?',
+      [size, (safePage - 1) * size]
+    );
+    return { list: rows, total: Number(count.total), page: safePage, pageSize: size };
+  }
+  if (mode === 'supabase') {
+    const rows = await supabase.select('zyx_news', { order: 'published_at.desc', limit: size });
+    return { list: rows, total: rows.length, page: safePage, pageSize: size };
+  }
+  const sorted = memory.news.slice().sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
+  return { list: sorted.slice((safePage - 1) * size, safePage * size), total: sorted.length, page: safePage, pageSize: size };
+}
+
+async function getNews(id) {
+  if (isSql()) {
+    const [rows] = await pool.query('SELECT * FROM zyx_news WHERE id = ?', [id]);
+    return rows[0] || null;
+  }
+  if (mode === 'supabase') return (await supabase.select('zyx_news', { filters: { id: `eq.${id}` }, limit: 1 }))[0] || null;
+  return memory.news.find((row) => Number(row.id) === Number(id)) || null;
+}
+
+/* ---------------- 图文列表（zyx_gallery） ---------------- */
+async function listGallery({ category = '' } = {}) {
+  const keyword = String(category).trim();
+  if (isSql()) {
+    const [rows] = keyword
+      ? await pool.query('SELECT * FROM zyx_gallery WHERE category = ? ORDER BY sort_order ASC, id ASC', [keyword])
+      : await pool.query('SELECT * FROM zyx_gallery ORDER BY sort_order ASC, id ASC');
+    return rows;
+  }
+  if (mode === 'supabase') {
+    const rows = await supabase.select('zyx_gallery', {
+      order: 'sort_order.asc,id.asc',
+      limit: 200,
+      filters: keyword ? { category: `eq.${keyword}` } : undefined
+    });
+    return rows;
+  }
+  return memory.gallery
+    .filter((row) => !keyword || row.category === keyword)
+    .sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+}
+
 module.exports = {
   init, listCategories, getCategory, createCategory, updateCategory, deleteCategory,
   listVideos, getVideo, createVideo, updateVideo, deleteVideo,
   findUserByEmail, getUser, createUser, updateUser, deleteUser, listUsers,
+  listNews, getNews, listGallery,
   dashboardStats, get mode() { return mode; }
 };

@@ -21,6 +21,7 @@ const sessionRoutes = require('./routes/sessions');
 const authRoutes = require('./routes/auth');
 const contentRoutes = require('./routes/content');
 const adminRoutes = require('./routes/admin');
+const chatRoutes = require('./routes/chat');
 
 const app = express();
 const PORT = Number(process.env.PORT || 8029);
@@ -74,6 +75,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/sessions', sessionRoutes);
+/* 兼容历史文档：POST /api/chat、POST /api/zyx_ai_chat */
+app.use('/api', chatRoutes);
 /* 前台内容接口：/api/categories、/api/videos、/api/videos/search、/api/videos/:id */
 app.use('/api', contentRoutes);
 

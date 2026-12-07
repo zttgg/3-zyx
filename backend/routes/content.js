@@ -44,4 +44,32 @@ router.get('/videos/:id', async (req, res) => {
   } catch (e) { res.status(500).json(fail(5000, '读取作品详情失败：' + e.message)); }
 });
 
+/* 科技新闻：/api/zyx_news、/api/zyx_news/:id */
+router.get('/zyx_news', async (req, res) => {
+  try {
+    const result = await store.listNews({ page: req.query.page, pageSize: req.query.pageSize || req.query.size });
+    console.log(`[api/zyx_news] 返回 ${result.list.length}/${result.total} 条`);
+    res.json(ok(result));
+  } catch (e) { res.status(500).json(fail(5000, '读取科技新闻失败：' + e.message)); }
+});
+
+router.get('/zyx_news/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json(fail(4001, '新闻 ID 无效'));
+  try {
+    const item = await store.getNews(id);
+    if (!item) return res.status(404).json(fail(4004, '新闻不存在'));
+    res.json(ok(item));
+  } catch (e) { res.status(500).json(fail(5000, '读取新闻详情失败：' + e.message)); }
+});
+
+/* 图文列表：/api/zyx_gallery?category=旅行 */
+router.get('/zyx_gallery', async (req, res) => {
+  try {
+    const list = await store.listGallery({ category: req.query.category });
+    console.log(`[api/zyx_gallery] 返回 ${list.length} 条`);
+    res.json(ok(list));
+  } catch (e) { res.status(500).json(fail(5000, '读取图文列表失败：' + e.message)); }
+});
+
 module.exports = router;

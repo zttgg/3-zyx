@@ -1,7 +1,7 @@
 -- ============================================================
 -- 姓名：赵雨欣 | 学号：24001011029 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 -- 抖音 AI 应用（LLM 应用设计实验）数据库脚本
--- 说明：本脚本可直接重建数据库、表结构与测试数据（6 张表，每表不少于 8 条）
+-- 说明：本脚本可直接重建数据库、表结构与测试数据（8 张表，每表不少于 8 条）
 -- 执行：mysql -u root -p < backend/sql/init.sql
 -- ============================================================
 
@@ -17,6 +17,8 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `zyx_messages`;
 DROP TABLE IF EXISTS `zyx_sessions`;
 DROP TABLE IF EXISTS `zyx_comment_analyses`;
+DROP TABLE IF EXISTS `zyx_news`;
+DROP TABLE IF EXISTS `zyx_gallery`;
 DROP TABLE IF EXISTS `zyx_videos`;
 DROP TABLE IF EXISTS `zyx_categories`;
 DROP TABLE IF EXISTS `zyx_app_users`;
@@ -120,7 +122,33 @@ CREATE TABLE `zyx_videos` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='短视频作品表';
 
 -- ------------------------------------------------------------
--- 7. 测试数据：分类 8 条
+-- 7. 科技新闻表
+-- ------------------------------------------------------------
+CREATE TABLE `zyx_news` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(160) NOT NULL,
+  `summary` VARCHAR(255) NOT NULL DEFAULT '',
+  `content` TEXT NOT NULL,
+  `source` VARCHAR(80) NOT NULL DEFAULT '',
+  `published_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='科技新闻表';
+
+-- ------------------------------------------------------------
+-- 8. 图文列表
+-- ------------------------------------------------------------
+CREATE TABLE `zyx_gallery` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(120) NOT NULL,
+  `image` VARCHAR(255) NOT NULL,
+  `category` VARCHAR(60) NOT NULL DEFAULT '',
+  `description` VARCHAR(255) NOT NULL DEFAULT '',
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='图文列表';
+
+-- ------------------------------------------------------------
+-- 9. 测试数据：分类 8 条
 -- ------------------------------------------------------------
 INSERT INTO `zyx_categories` (`id`, `name`, `description`, `color`, `sort_order`) VALUES
 (1, '校园生活', '校园日常与学习记录', '#FE2C55', 1),
@@ -133,7 +161,7 @@ INSERT INTO `zyx_categories` (`id`, `name`, `description`, `color`, `sort_order`
 (8, '好物推荐', '数码、美妆与生活好物测评', '#E5A100', 8);
 
 -- ------------------------------------------------------------
--- 8. 测试数据：用户 8 条
+-- 10. 测试数据：用户 8 条
 -- ------------------------------------------------------------
 INSERT INTO `zyx_app_users` (`id`, `name`, `email`, `password_hash`, `role`, `status`, `avatar`) VALUES
 (1, '抖音项目管理员', 'admin@douyin.local', 'scrypt$Z54oIXhEOzaxAgXa9kEmew$Z8W5W6tDtGzp7xy9I2VsMc4r8KbPgDwWjeOSJd6D7paYXuP4-sSpPDZw9o_k_DdMobud96wuqe8wP53uNRkf2Q', 'admin', 'active', 'images/avatar01.png'),
@@ -146,7 +174,7 @@ INSERT INTO `zyx_app_users` (`id`, `name`, `email`, `password_hash`, `role`, `st
 (8, '学长笔记', 'xuezhang@douyin.local', 'scrypt$nJjQnyxlckpGAK0uenTOpQ$hwWCfEpwNjLqGQ8rN_SftApsEUNe-G3GUWvwojSgpRDX6QyLEhdPBg1GqLVPVtxFnwqf3vSTIvD42ViXC8LYxA', 'user', 'active', 'images/avatar02.png');
 
 -- ------------------------------------------------------------
--- 9. 测试数据：作品 8 条
+-- 11. 测试数据：作品 8 条
 -- ------------------------------------------------------------
 INSERT INTO `zyx_videos` (`id`, `title`, `description`, `cover`, `author_name`, `category_id`, `views`, `likes`, `status`, `tags`) VALUES
 (1, '大连海边日落，像给城市加了一层滤镜', '傍晚沿着海边慢慢走，等到天空变成橘粉色。分享一个适合周末散步的日落机位。', 'images/douyin-cover-sunset.png', '赵雨欣', 3, 986200, 36400, 'published', '["大连","日落","旅行"]'),
@@ -159,7 +187,7 @@ INSERT INTO `zyx_videos` (`id`, `title`, `description`, `cover`, `author_name`, 
 (8, '期末周复习怎么安排？试试这张时间表', '把任务拆小，先完成最重要的一项，每学习一段时间就起来活动一下。', 'images/douyin-cover-study.png', '认真但不焦虑', 5, 305300, 9800, 'published', '["学习","效率","校园"]');
 
 -- ------------------------------------------------------------
--- 10. 测试数据：会话 8 条 + 消息 16 条 + 分析记录 8 条
+-- 12. 测试数据：会话 8 条 + 消息 16 条 + 分析记录 8 条
 -- ------------------------------------------------------------
 INSERT INTO `zyx_sessions` (`id`, `title`, `summary`, `created_at`, `updated_at`) VALUES
 (1, '大连秋天海边日落标题', NULL, '2026-12-01 09:12:00', '2026-12-01 09:15:00'),
@@ -199,3 +227,29 @@ INSERT INTO `zyx_comment_analyses`
 ('呵呵，真好，买完第二天就降价三十，客服说不能补差价。', 'negative', 0.520, '["价格","客服"]', '[]', '怀疑反讽：降价不补差价', 1, 'deepseek-ai/DeepSeek-V4-Flash', 2240, '2026-12-01 15:12:00'),
 ('画面太治愈了，海边日落这段我来回看了五遍。', 'positive', 0.930, '["画质","内容"]', '[]', '画面治愈，重复观看', 0, 'deepseek-ai/DeepSeek-V4-Flash', 1680, '2026-12-02 10:20:00'),
 ('求同款链接！！已经蹲了两天直播了，今天终于抢到。', 'positive', 0.860, '["直播","商品"]', '[{"name":"直播间","type":"place"}]', '蹲直播两天成功抢到商品', 0, 'deepseek-ai/DeepSeek-V4-Flash', 1710, '2026-12-02 10:22:00');
+
+-- ------------------------------------------------------------
+-- 13. 测试数据：科技新闻 8 条
+-- ------------------------------------------------------------
+INSERT INTO `zyx_news` (`id`, `title`, `summary`, `content`, `source`, `published_at`) VALUES
+(1, '国产大模型推理成本再降，端侧部署成新焦点', '多家厂商公布新一代推理方案，单位 Token 成本继续下降。', '在本周的行业沟通会上，多家国产大模型厂商公布了面向端侧设备的推理优化方案，通过量化、蒸馏与算子融合，把常见问答场景的推理成本进一步压低。业内认为，端侧部署将率先在输入法、相册检索与离线客服等场景落地。', '科技日报', '2026-11-24 09:30:00'),
+(2, '开源社区发布新一代前端构建工具', '冷启动速度提升，原生支持按路由拆包。', '开源社区本周发布新一代前端构建工具，主打更快的冷启动与更细粒度的按路由拆包。项目维护者表示，新版本在不引入额外运行时依赖的前提下，把中型项目的构建时间缩短了约三成。', 'InfoQ', '2026-11-23 15:10:00'),
+(3, '高校实验室推出低功耗边缘计算芯片', '面向视觉识别场景，功耗控制在毫瓦级。', '某高校实验室公开了一款面向视觉识别场景的低功耗边缘计算芯片，在保持毫瓦级功耗的同时支持常见卷积网络推理。研究团队计划开放开发板与示例代码，用于教学与课程设计。', '中国科学报', '2026-11-22 11:05:00'),
+(4, '浏览器原生 AI 接口进入实验阶段', '开发者可在前端直接调用本地模型能力。', '浏览器厂商在最新实验版本中开放了原生 AI 接口，开发者可以在用户授权后调用本地模型完成摘要、翻译等任务。规范仍处于草案阶段，厂商提醒生产环境需做好能力探测与降级处理。', 'MDN 观察', '2026-11-21 18:20:00'),
+(5, '数据库厂商发布向量检索新版本', '支持混合查询与更细的资源隔离。', '数据库厂商发布向量检索新版本，新增向量与关键词混合查询能力，并改进了多租户下的资源隔离。官方基准显示，在千万级向量规模下，Top-K 查询延迟保持稳定。', '数据库周刊', '2026-11-20 10:00:00'),
+(6, '多模态语音识别在课堂场景落地', '结合板书画面提升专业术语识别率。', '教育技术团队公布了一项课堂场景的多模态语音识别实践，通过结合板书画面与课程词表，专业术语识别率明显提升。系统支持实时字幕与课后逐字稿导出。', '教育技术观察', '2026-11-19 16:40:00'),
+(7, '国内云计算厂商上线 Serverless GPU', '按秒计费，适合短时推理任务。', '国内云计算厂商上线 Serverless GPU 服务，支持按秒计费与自动缩容，适合图像生成、语音转写等短时推理任务。平台同时提供冷启动优化与队列管理能力。', '云原生社区', '2026-11-18 14:15:00'),
+(8, '网络安全周提醒：接口密钥不得写入前端', '密钥泄露仍是常见安全风险。', '网络安全周发布提醒，接口密钥、数据库口令等敏感信息不得写入前端代码或提交到公开仓库，应统一放在服务端环境变量中，并配合最小权限与访问日志进行管理。', '网络安全办', '2026-11-17 09:00:00');
+
+-- ------------------------------------------------------------
+-- 14. 测试数据：图文列表 8 条
+-- ------------------------------------------------------------
+INSERT INTO `zyx_gallery` (`id`, `title`, `image`, `category`, `description`, `sort_order`) VALUES
+(1, '海边日落的橘粉色天空', 'images/douyin-cover-sunset.png', '旅行', '傍晚沿海边散步拍下的日落机位。', 1),
+(2, '校门口麻辣烫探店记录', 'images/douyin-cover-malatang.png', '美食', '人均不到三十元的下课食堂。', 2),
+(3, '周末山野徒步路线', 'images/douyin-cover-hiking.png', '旅行', '新手也能轻松出片的轻徒步路线。', 3),
+(4, '校园 vlog 拍摄练习', 'images/douyin-cover-campus-vlog.png', '校园', '自然光与近远景交替的拍摄练习。', 4),
+(5, '副歌卡点舞蹈翻跳', 'images/douyin-cover-dance.png', '舞蹈', '把副歌拆成四拍慢速练习。', 5),
+(6, '猫咪与自动逗猫玩具', 'images/douyin-cover-cat.png', '校园', '观察五分钟后的第一次互动。', 6),
+(7, '海边到咖啡馆的散步地图', 'images/douyin-cover-dalian-cafe.png', '旅行', '慢节奏城市路线与咖啡馆记录。', 7),
+(8, '期末周复习时间表', 'images/douyin-cover-study.png', '校园', '把任务拆小、按区块推进的复习方法。', 8);

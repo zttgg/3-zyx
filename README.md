@@ -107,6 +107,11 @@ npm start
 | GET/POST | `/api/sessions` | 会话列表 / 新建 |
 | PATCH/DELETE | `/api/sessions/:id` | 重命名 / 删除 |
 | GET | `/api/sessions/:id/messages` | 历史消息 |
+| GET | `/api/zyx_news` | 科技新闻分页列表 |
+| GET | `/api/zyx_news/:id` | 新闻详情 |
+| GET | `/api/zyx_gallery?category=旅行` | 图文列表（可按分类筛选） |
+| POST | `/api/chat` | 通用聊天（兼容历史文档） |
+| POST | `/api/zyx_ai_chat` | 通用聊天历史别名 |
 
 详细请求与响应见 [backend/zyx_interface.md](backend/zyx_interface.md)。
 

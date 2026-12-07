@@ -371,3 +371,61 @@
 - 服务端口由 `8325` 调整为 `8029`，静态资源根目录改为 `frontend/`。
 - 数据表统一为 `zyx_sessions`、`zyx_messages`、`zyx_comment_analyses`、`zyx_categories`、`zyx_app_users`、`zyx_videos`。
 - 演示账号：`admin@douyin.local`（管理员）及 7 个普通账号，统一密码 `Douyin2026!`。
+
+## 18. 科技新闻 / 图文列表 / 通用聊天（2026-12-07 补建）
+
+| 方法 | 路径 | 说明 | 请求参数 |
+|---|---|---|---|
+| GET | `/api/zyx_news` | 科技新闻分页列表 | `?page=1&pageSize=8` |
+| GET | `/api/zyx_news/:id` | 新闻详情 | 路径参数 `id` |
+| GET | `/api/zyx_gallery` | 图文列表，可按分类筛选 | `?category=旅行` |
+| POST | `/api/chat` | 通用聊天（兼容历史文档） | `{"messages":[{"role":"user","content":"你好"}]}` |
+| POST | `/api/zyx_ai_chat` | 上述接口的历史别名 | 同上，也兼容 `zyx_messages` |
+
+`GET /api/zyx_news?page=1&pageSize=2` 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      { "id": 1, "title": "国产大模型推理成本再降，端侧部署成新焦点", "summary": "多家厂商公布新一代推理方案……", "source": "科技日报", "published_at": "2026-11-24 09:30:00" }
+    ],
+    "total": 8,
+    "page": 1,
+    "pageSize": 2
+  }
+}
+```
+
+`GET /api/zyx_gallery?category=旅行` 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": [
+    { "id": 1, "title": "海边日落的橘粉色天空", "image": "images/douyin-cover-sunset.png", "category": "旅行", "description": "傍晚沿海边散步拍下的日落机位。", "sort_order": 1 }
+  ]
+}
+```
+
+`POST /api/chat` 请求与响应示例：
+
+```json
+{ "messages": [ { "role": "system", "content": "你是一个有用的助手" }, { "role": "user", "content": "你好，请介绍一下你自己" } ], "temperature": 0.7 }
+```
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "zyx_reply": "你好，我是……",
+    "zyx_raw": { "model": "doubao-seed-2-1-turbo-260628", "usage": null, "mock": false }
+  }
+}
+```
+
+校验规则：`messages` 最多 20 条、单条正文最多 4000 字符、总长度最多 20000 字符；空数组返回 `4001`，超限返回 `4002`，模型调用失败返回 `5002`。密钥只在后端 `.env` 读取，前端不接触。
