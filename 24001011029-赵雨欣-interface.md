@@ -1,4 +1,4 @@
-# 接口文档（yuan_interface.md）
+# 接口文档（zyx_interface.md）
 
 - 项目：抖音主题 LLM 应用（LLM 应用设计实验）
 - 作者：24001011029 赵雨欣

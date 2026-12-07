@@ -1,4 +1,4 @@
-# 数据库设计（yuan_database.md）
+# 数据库设计（zyx_database.md）
 
 - 项目：抖音主题 LLM 应用（LLM 应用设计实验）
 - 作者：24001011029 赵雨欣

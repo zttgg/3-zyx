@@ -29,8 +29,8 @@
 │   ├── sql/init.sql    # MySQL 建表与测试数据
 │   ├── data/           # SQLite 数据库文件（不入库）
 │   ├── .env            # 密钥与配置（不入库）
-│   ├── yuan_interface.md
-│   └── yuan_database.md
+│   ├── zyx_interface.md
+│   └── zyx_database.md
 ├── zyx_prompt.md   # AI 开发指令记录
 └── README.md
 ```
@@ -58,8 +58,8 @@
 
 ## 6. 文档与留证
 
-- 接口变更 → 追加到 `backend/yuan_interface.md`。
-- 表结构变更 → 追加到 `backend/yuan_database.md` 并更新 `backend/sql/init.sql`。
+- 接口变更 → 追加到 `backend/zyx_interface.md`。
+- 表结构变更 → 追加到 `backend/zyx_database.md` 并更新 `backend/sql/init.sql`。
 - 每次向 AI 发出开发指令 → 追加到 `zyx_prompt.md`：`时间 | 提示词全文 | 大模型名称`。
 - 提示词改动 → 在 `zyx_prompt.md` 记录改动前后差异与效果结论（不少于 100 字）。
 

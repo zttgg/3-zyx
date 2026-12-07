@@ -108,7 +108,7 @@ npm start
 | PATCH/DELETE | `/api/sessions/:id` | 重命名 / 删除 |
 | GET | `/api/sessions/:id/messages` | 历史消息 |
 
-详细请求与响应见 [backend/yuan_interface.md](backend/yuan_interface.md)。
+详细请求与响应见 [backend/zyx_interface.md](backend/zyx_interface.md)。
 
 ## 数据流
 
