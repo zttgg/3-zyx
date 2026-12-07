@@ -1,3 +1,7 @@
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+
 # AI 开发指令记录（zhaoyuxin_prompt.md）
 
 - 项目：抖音 App 界面复刻 + LLM 应用（高级网页设计 I 三级项目）
@@ -38,3 +42,33 @@
 - 只给角色（“你是抖音创作助手”）时，模型容易输出寒暄和发散内容，标题数量、字数都不稳定；在 `prompts.js` 中加入“输出 3 条、每条不超过 20 字、使用 Markdown 列表”的格式约束后，回复结构基本固定，前端 Markdown 渲染不再出现整段纯文本。
 - 评论分析最初直接在提示词里描述“输出情感、维度、摘要”，模型偶尔返回解释性文字或字段缺失。改为在 `harness.js` 中定义固定 JSON 结构、字段类型与取值范围，并配合少样本和较低 temperature 后，解析失败次数明显下降；仍失败的请求会进入最多 3 次重试，最终失败则返回兜底结果并标记 `need_review`，保证页面不会因单条脏数据中断。
 - 多轮对话加入“按字符预算裁剪上下文、早期消息压缩为摘要”的策略后，长会话仍能保留开头设定，同时避免请求体无限增长；流式输出配合 60ms 节流渲染，打字观感更平滑。
+
+## 历史记录（2026-11-19 ~ 2026-11-23，Tencent Hunyuan Hy）
+
+> 以下为项目早期开发阶段的完整指令归档，按时间顺序排列；提示词中的密钥、密码已省略，明文仅保存在 `backend/.env`。
+
+| 时间 | 提示词全文 | 大模型名称 |
+|---|---|---|
+| 2026-11-19 13:47 | 请初始化本项目：1、git init + .gitignore（排除 node_modules、.env）+ 首次提交；2、按 AGENTS.md 规则创建前后端目录骨架、安装依赖；3、创建前端首页 index.html，包括姓名赵雨欣、学号24001011029、项目名称、项目类别（自选、模仿），所有完成的 html 页面的超链接，有 canvas 背景动画，主体是页面链接导航，页面美观；4、创建 README.md，在根目录下，包括学号、姓名。 | Tencent Hunyuan Hy |
+| 2026-11-19 13:54 | 在当前项目根目录创建 AGENTS.md，写入项目结构与技术栈（frontend/ 与 backend/、原生 HTML/CSS/JS、Express、8029、cors、express.static、MySQL 凭据写入 .env、每表至少 8 条测试数据）、命名与注释（zyx_ 前缀、文件头注释）、记录文件（zhaoyuxin_prompt.md、zyx_interface.md、zyx_database.md、统一 JSON 响应）、前端约定（控制台输出、新页面在 index.html 加入口）。 | Tencent Hunyuan Hy |
+| 2026-11-19 13:55 | 创建运行后台的 bat 文件，在根目录下。 | Tencent Hunyuan Hy |
+| 2026-11-19 13:58 | 创建 database.html 页面，输入用户名、密码，连接 MySQL，成功和错误都有提示，默认用户名 root，密码【已省略，见 backend/.env】。 | Tencent Hunyuan Hy |
+| 2026-11-19 14:00 | 完成科技新闻列表页面，新闻的数据存在数据库表里。网页显示后端接口链接和数据内容。 | Tencent Hunyuan Hy |
+| 2026-11-19 14:03 | 完成图文列表，图片可以使用网络图片或创建图片，创建一个新的表，网页显示后端接口链接和数据内容。 | Tencent Hunyuan Hy |
+| 2026-11-19 14:10 | 你帮我替换成真实的图文列表的图片。 | Tencent Hunyuan Hy |
+| 2026-11-19 14:20 | 把这个格式加进去（附图：带分类筛选胶囊、图片标题浮层、接口 /api/zyx_gallery 的图文列表样式）。 | Tencent Hunyuan Hy |
+| 2026-11-23 13:58 | 使用硅基流动 API key 创建基本 AI 应用：AI 聊天。Api-key：【已省略，见 backend/.env】 | Tencent Hunyuan Hy |
+| 2026-11-23 14:02 | curl --request POST --url https://api.siliconflow.cn/v1/chat/completions -H "Content-Type: application/json" -H "Authorization: Bearer 【已省略，见 backend/.env】" -d "{\"model\":\"deepseek-ai/DeepSeek-V4-Flash\",\"messages\":[{\"role\":\"system\",\"content\":\"你是一个有用的助手\"},{\"role\":\"user\",\"content\":\"你好，请介绍一下你自己\"}]}" | Tencent Hunyuan Hy |
+| 2026-11-23 14:14 | 把 Key 写进后端 .env：SILICONFLOW_API_KEY=【已省略，见 backend/.env】；SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1；SILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4-Flash。Key 不要加引号、不要有空格。 | Tencent Hunyuan Hy |
+| 2026-11-23 14:20 | 让 Trae 写后端接口 /api/chat（收前端 messages 数组 → 带 Key 转发给硅基流动 → 把模型回答返回前端）；写聊天页面（输入框 + 发送按钮 + 消息区，等待期间显示“正在思考…”）；多轮对话维护 messages 数组，每轮把用户消息和 AI 回复 push 进去并全量发送；测试“你好”和“我刚才问了什么”，把提示词与问题记录到 wangyao_prompt.md；temperature 0.7 适合聊天、0.2 适合查资料，max_tokens 限制回答长度。 | Tencent Hunyuan Hy |
+| 2026-11-23 14:33 | 补充完整需求：①接口 /api/chat 做三件事——收 messages 数组、带上 Key 转发硅基流动、把模型回答原样返回前端；②聊天页面包含输入框、发送按钮、消息区，发送后先显示用户消息，再追加 AI 回答，等待期间显示“正在思考…”；③多轮对话由前端维护 messages 数组，每轮把用户消息与 AI 回复 push 进去并全量发送；④测试时先问“你好”，再问“我刚才问了什么”，能答上来说明多轮对话通了，并把提示词和问题记录到 wangyao_prompt.md；⑤参数：temperature 越高回答越发散（0.7 聊天，0.2 查资料），max_tokens 限制回答长度，太小会出现“话说到一半断了”。 | Tencent Hunyuan Hy |
+| 2026-11-23 14:36 | 使用七牛的 API key 完成在线客服页面：Model ID：qiniu/conatus-free；Api-key：【已省略，见 backend/.env】；OpenAI BaseURL：https://api.qnaigc.com/v1。 | Tencent Hunyuan Hy |
+| 2026-11-23 14:43 | 在课程实践里面加一个 LLM 实践操作痕迹展示：1、页面支持在“硅基流动 / 七牛”之间切换实现 AI 客服（后端读取配置即可，前端加一个下拉框），并现场演示切换后照常对话；2、完成知识库实现（自己上传文件、验证知识库功能）；3、图像识别（上传图片，测试图片识别功能）；4、语音识别（测试语音识别功能）。 | Tencent Hunyuan Hy |
+
+### 早期开发遇到的问题与处理
+
+1. 已有接口是 `/api/zyx_ai_chat`、字段是 `zyx_messages`，与需求的 `/api/chat`、`messages` 不一致；处理：新增 `/api/chat` 与对应控制器，保留旧接口兼容已有页面。
+2. 项目规范要求统一 JSON 响应，而需求写“原样返回”；处理：`data.zyx_reply` 保留模型回答原文，同时附 `data.zyx_raw` 保存上游原始响应。
+3. PowerShell 直接发送中文 JSON 时未指定 UTF-8 字节会导致模型收到乱码；处理：测试时用 `UTF8.GetBytes` 发送请求体，浏览器 `fetch` 默认 UTF-8 无此问题。
+4. 服务重启时旧进程短暂占用 8029 端口，导致新进程未监听；处理：重启后确认端口处于 LISTENING 再测试。
+5. 模型不记事，多轮依赖前端维护 `messages` 数组并每轮全量发送；后端只保留最近 20 条并自动补充 system 提示。
