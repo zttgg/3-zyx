@@ -60,19 +60,19 @@ npm start
 
 浏览器访问：
 
-- AI 创作助手：<http://localhost:8325/zyx_ai-chat.html>
-- 评论分析：<http://localhost:8325/zyx_ai-analyze.html>
-- 中华美食街客服：<http://localhost:8325/zyx_ai-service.html>
-- 抖音商城官方客服：<http://localhost:8325/zyx_mall-service.html>
-- Supabase 数据演示：<http://localhost:8325/zyx_supabase-demo.html>
-- 后台管理：<http://localhost:8325/zyx_admin.html>（默认管理员 `admin@douyin.local` / `Douyin2026!`，可用 `.env` 的 `ADMIN_EMAIL`、`ADMIN_PASSWORD` 覆盖）
-- 首页：<http://localhost:8325/index.html>
+- AI 创作助手：<http://localhost:8029/zyx_ai-chat.html>
+- 评论分析：<http://localhost:8029/zyx_ai-analyze.html>
+- 中华美食街客服：<http://localhost:8029/zyx_ai-service.html>
+- 抖音商城官方客服：<http://localhost:8029/zyx_mall-service.html>
+- Supabase 数据演示：<http://localhost:8029/zyx_supabase-demo.html>
+- 后台管理：<http://localhost:8029/zyx_admin.html>（默认管理员 `admin@douyin.local` / `Douyin2026!`，可用 `.env` 的 `ADMIN_EMAIL`、`ADMIN_PASSWORD` 覆盖）
+- 首页：<http://localhost:8029/index.html>
 
 ## 配置项（backend/.env）
 
 | 变量 | 说明 |
 |---|---|
-| `PORT` | 服务端口，固定 8325 |
+| `PORT` | 服务端口，固定 8029 |
 | `LLM_API_KEY` | 默认大模型平台密钥（火山引擎方舟） |
 | `LLM_BASE_URL` | 默认接口地址 |
 | `LLM_MODEL` | 默认模型名 |
@@ -116,21 +116,22 @@ npm start
 浏览器页面 → fetch /api/ai/chat/stream
            → Express 中间层（校验 → 组装 messages → 附 Key 转发）
            → 大模型 chat/completions（SSE）
-           → 逐块回传前端渲染 + 写入 messages 表
+           → 逐块回传前端渲染 + 写入 zyx_messages 表
 ```
 
 ## 目录结构
 
 ```
 24001011029-赵雨欣/
-├── zyx_*.html             # 非必选页面统一 zyx_ 前缀
-├── index.html / login.html / register.html / profile.html / works.html / detail.html
-├── zyx_ai-chat.html          # AI 创作助手
-├── zyx_ai-analyze.html       # 评论情感分析
-├── css/  js/  images/     # 样式、脚本同样统一 zyx_ 前缀
-├── backend/              # 中间层
+├── frontend/                 # 前端静态资源（express.static 托管根）
+│   ├── index.html / login.html / register.html / profile.html / works.html / detail.html
+│   ├── zyx_*.html             # 其余页面统一 zyx_ 前缀
+│   ├── zyx_ai-chat.html       # AI 创作助手
+│   ├── zyx_ai-analyze.html    # 评论情感分析
+│   └── css/  js/  fonts/  images/
+├── backend/                   # Node.js + Express 中间层
 ├── AGENTS.md
-├── zyx_prompt.md
+├── zhaoyuxin_prompt.md        # AI 开发指令记录
 └── README.md
 ```
 
@@ -154,4 +155,4 @@ A：`LLM_MOCK=1` 且未配置 Key。填入 `LLM_API_KEY` 并把 `LLM_MOCK` 改�
 A：未配置 `LLM_API_KEY`。到硅基流动控制台申请后写入 `.env`。
 
 **Q：端口被占用？**
-A：`netstat -ano | findstr 8325` 找到进程并结束，或修改 `PORT`（需同步告知验收人）。
+A：`netstat -ano | findstr 8029` 找到进程并结束，或修改 `PORT`（需同步告知验收人）。

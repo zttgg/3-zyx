@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>编辑资料 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="编辑资料 · 高级网页设计I 四级项目《网页元素设计》· 抖音 App 界面复刻 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_pages.css">
+</head>
+<body class="zyx_page_editprofile zyx_app zyx_24001011029"
+      data-student="24001011029"
+      data-author="赵雨欣"
+      data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar">
+    <span style="display:flex;align-items:center;gap:6px">14:23 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.8 3.8 8.5 8.5 0 1 0 20.5 14.5z"/></svg></span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a12 12 0 0 1 16 0M7.5 12.5a7.5 7.5 0 0 1 9 0M11 16a3 3 0 0 1 2 0"/></svg><span class="zyx_battery">86</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+
+    <!-- 网页元素：头图 + 更换封面 -->
+    <div class="zyx_ep_hero">
+      <img src="images/cover03.png" alt="个人主页封面">
+      <a class="zyx_ep_back" href="profile.html" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <span class="zyx_ep_cover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+        更换封面
+      </span>
+    </div>
+
+    <!-- 网页元素：白色资料面板（头像 + 完成度 + 资料行） -->
+    <div class="zyx_ep_sheet">
+      <span class="zyx_ep_avatar">
+        <img src="images/avatar06.png" alt="我的头像">
+        <span class="zyx_ep_avatar_mask">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/></svg>
+          更换头像
+        </span>
+      </span>
+
+      <span class="zyx_ep_done">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4 10-10"/></svg>资料完成度</span>
+        <b>100%</b>
+      </span>
+
+      <div class="zyx_ep_rows">
+        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+          <span class="zyx_ep_label">名字</span>
+          <span class="zyx_ep_value"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+
+        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+          <span class="zyx_ep_tip">简介支持@功能，快来试试吧</span>
+          <span class="zyx_ep_label">简介</span>
+          <span class="zyx_ep_value">✌️</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+
+        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+          <span class="zyx_ep_label">性别</span>
+          <span class="zyx_ep_value">女</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+
+        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+          <span class="zyx_ep_label">生日</span>
+          <span class="zyx_ep_value">2006-01-19</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+
+        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+          <span class="zyx_ep_label">所在地</span>
+          <span class="zyx_ep_value">中国·辽宁·阜新</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+
+        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+          <span class="zyx_ep_label">抖音号</span>
+          <span class="zyx_ep_value">zooo060119</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
+</body>
+</html>

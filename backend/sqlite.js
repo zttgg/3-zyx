@@ -1,4 +1,8 @@
 /**
+ * 姓名：赵雨欣 | 学号：24001011029 |
+ * 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+ */
+/**
  * sqlite.js —— Node 24 内置 SQLite 适配器
  * 作用：用 node:sqlite 模拟 mysql2/promise 的 pool.query 接口，供 db.js 与 content-store.js 复用
  * 说明：MySQL 不可用时自动启用，属于实验指导书「路径 A：Node.js + SQLite」

@@ -1,4 +1,8 @@
 /**
+ * 姓名：赵雨欣 | 学号：24001011029 |
+ * 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+ */
+/**
  * content-store.js —— 抖音作品、分类与用户数据层
  * 支持 Supabase / MySQL / 本地内存降级；作者：24001011029 赵雨欣；时间：2026-12-04
  */
@@ -16,7 +20,10 @@ const demoCategories = [
   { name: '大连美食', description: '大连本地探店与美食分享', color: '#FF8A34', sort_order: 2 },
   { name: '旅行风景', description: '城市漫游、徒步与自然风光', color: '#25BFD0', sort_order: 3 },
   { name: '音乐舞蹈', description: '音乐、舞蹈与创意演绎', color: '#9B6BFF', sort_order: 4 },
-  { name: '知识分享', description: '实用技巧与经验分享', color: '#2DB872', sort_order: 5 }
+  { name: '知识分享', description: '实用技巧与经验分享', color: '#2DB872', sort_order: 5 },
+  { name: '影视剪辑', description: '剪辑技巧与影视二创', color: '#F45B9B', sort_order: 6 },
+  { name: '运动健身', description: '健身动作、跑步与户外运动', color: '#3D7BFF', sort_order: 7 },
+  { name: '好物推荐', description: '数码、美妆与生活好物测评', color: '#E5A100', sort_order: 8 }
 ];
 
 const demoVideos = [
@@ -28,6 +35,16 @@ const demoVideos = [
   { title: '猫咪第一次见到自动逗猫玩具的反应', description: '本来想让它运动一下，没想到它先观察了五分钟，最后把玩具当成了新朋友。', cover: 'images/douyin-cover-cat.png', author_name: '猫猫观察员', category_id: 1, views: 412700, likes: 14600, status: 'published', tags: ['萌宠', '日常'] },
   { title: '大连周末散步地图：海边到咖啡馆', description: '一条慢节奏城市路线，适合拍照、散步和找一家喜欢的咖啡馆坐一会儿。', cover: 'images/douyin-cover-dalian-cafe.png', author_name: '海风日记', category_id: 3, views: 388900, likes: 12100, status: 'published', tags: ['大连', '城市漫步'] },
   { title: '期末周复习怎么安排？试试这张时间表', description: '把任务拆小，先完成最重要的一项，每学习一段时间就起来活动一下。', cover: 'images/douyin-cover-study.png', author_name: '认真但不焦虑', category_id: 5, views: 305300, likes: 9800, status: 'published', tags: ['学习', '效率', '校园'] }
+];
+
+const demoUsers = [
+  { name: '小鹿同学', email: 'xiaolu@douyin.local', role: 'user', status: 'active', avatar: 'images/avatar02.png' },
+  { name: '海风日记', email: 'haifeng@douyin.local', role: 'user', status: 'active', avatar: 'images/avatar03.png' },
+  { name: '阿欣的镜头', email: 'axin@douyin.local', role: 'user', status: 'active', avatar: 'images/avatar01.png' },
+  { name: '山海慢行', email: 'shanhai@douyin.local', role: 'user', status: 'active', avatar: 'images/avatar02.png' },
+  { name: '猫猫观察员', email: 'maomao@douyin.local', role: 'user', status: 'active', avatar: 'images/avatar03.png' },
+  { name: '糖糖探店', email: 'tangtang@douyin.local', role: 'user', status: 'disabled', avatar: 'images/avatar01.png' },
+  { name: '学长笔记', email: 'xuezhang@douyin.local', role: 'user', status: 'active', avatar: 'images/avatar02.png' }
 ];
 
 const legacyCoverMap = {
@@ -70,9 +87,9 @@ async function init(storageMode) {
     await seedMysql();
   } else if (storageMode === 'supabase') {
     mode = 'supabase';
-    await supabase.select('categories', { limit: 1 });
-    await supabase.select('videos', { limit: 1 });
-    await supabase.select('app_users', { limit: 1 });
+    await supabase.select('zyx_categories', { limit: 1 });
+    await supabase.select('zyx_videos', { limit: 1 });
+    await supabase.select('zyx_app_users', { limit: 1 });
     await seedSupabase();
   } else if (storageMode === 'sqlite') {
     mode = 'sqlite';
@@ -87,14 +104,14 @@ async function init(storageMode) {
 }
 
 async function createMysqlTables() {
-  await pool.query(`CREATE TABLE IF NOT EXISTS categories (
+  await pool.query(`CREATE TABLE IF NOT EXISTS zyx_categories (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(60) NOT NULL UNIQUE, description VARCHAR(255) NOT NULL DEFAULT '',
     color VARCHAR(16) NOT NULL DEFAULT '#FE2C55', sort_order INT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
-  await pool.query(`CREATE TABLE IF NOT EXISTS app_users (
+  await pool.query(`CREATE TABLE IF NOT EXISTS zyx_app_users (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(60) NOT NULL, email VARCHAR(190) NOT NULL UNIQUE,
     password_hash VARCHAR(180) NOT NULL, role ENUM('admin','user') NOT NULL DEFAULT 'user',
@@ -102,7 +119,7 @@ async function createMysqlTables() {
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
-  await pool.query(`CREATE TABLE IF NOT EXISTS videos (
+  await pool.query(`CREATE TABLE IF NOT EXISTS zyx_videos (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(160) NOT NULL, description TEXT NOT NULL, cover VARCHAR(255) NOT NULL,
     author_name VARCHAR(80) NOT NULL, category_id BIGINT UNSIGNED NOT NULL,
@@ -111,43 +128,45 @@ async function createMysqlTables() {
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     KEY idx_video_category (category_id), KEY idx_video_status (status),
-    CONSTRAINT fk_videos_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT
+    CONSTRAINT fk_videos_category FOREIGN KEY (category_id) REFERENCES zyx_categories(id) ON DELETE RESTRICT
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 }
 
 async function seedMysql() {
   for (const category of demoCategories) {
-    const [existing] = await pool.query('SELECT id FROM categories WHERE name = ? LIMIT 1', [category.name]);
-    if (!existing.length) await pool.query('INSERT INTO categories (name, description, color, sort_order) VALUES (?, ?, ?, ?)', [category.name, category.description, category.color, category.sort_order]);
+    const [existing] = await pool.query('SELECT id FROM zyx_categories WHERE name = ? LIMIT 1', [category.name]);
+    if (!existing.length) await pool.query('INSERT INTO zyx_categories (name, description, color, sort_order) VALUES (?, ?, ?, ?)', [category.name, category.description, category.color, category.sort_order]);
   }
-  const [[videoCount]] = await pool.query('SELECT COUNT(*) AS total FROM videos');
+  const [[videoCount]] = await pool.query('SELECT COUNT(*) AS total FROM zyx_videos');
   if (!Number(videoCount.total)) {
-    const [categories] = await pool.query('SELECT id, name FROM categories');
+    const [categories] = await pool.query('SELECT id, name FROM zyx_categories');
     const categoryByName = new Map(categories.map((row) => [row.name, Number(row.id)]));
     for (const video of demoVideos) {
       const categoryName = demoCategories[video.category_id - 1].name;
-      await pool.query('INSERT INTO videos (title, description, cover, author_name, category_id, views, likes, status, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [video.title, video.description, video.cover, video.author_name, categoryByName.get(categoryName), video.views, video.likes, video.status, JSON.stringify(video.tags)]);
+      await pool.query('INSERT INTO zyx_videos (title, description, cover, author_name, category_id, views, likes, status, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [video.title, video.description, video.cover, video.author_name, categoryByName.get(categoryName), video.views, video.likes, video.status, JSON.stringify(video.tags)]);
     }
   }
+  await seedDemoUsers();
   await ensureAdmin();
 }
 
 async function seedSupabase() {
-  let cats = await supabase.select('categories', { limit: 1000 });
+  let cats = await supabase.select('zyx_categories', { limit: 1000 });
   for (const category of demoCategories) {
     if (!cats.some((row) => row.name === category.name)) {
-      const inserted = await supabase.insert('categories', category);
+      const inserted = await supabase.insert('zyx_categories', category);
       cats = cats.concat(inserted);
     }
   }
-  const videos = await supabase.select('videos', { limit: 1 });
+  const videos = await supabase.select('zyx_videos', { limit: 1 });
   if (!videos.length) {
     for (const video of demoVideos) {
       const categoryName = demoCategories[video.category_id - 1].name;
       const category = cats.find((row) => row.name === categoryName);
-      await supabase.insert('videos', { ...video, category_id: category.id });
+      await supabase.insert('zyx_videos', { ...video, category_id: category.id });
     }
   }
+  await seedDemoUsers();
   await ensureAdmin();
 }
 
@@ -158,7 +177,16 @@ async function seedMemory() {
   if (!memory.videos.length) {
     for (const video of demoVideos) memory.videos.push({ id: ++memory.seq.video, ...video, created_at: nowSql(), updated_at: nowSql() });
   }
+  await seedDemoUsers();
   await ensureAdmin();
+}
+
+/* 预置 7 个普通测试账号，连同管理员共 8 行；统一密码 Douyin2026! */
+async function seedDemoUsers() {
+  for (const user of demoUsers) {
+    const exists = await findUserByEmail(user.email);
+    if (!exists) await createUser({ ...user, password_hash: hashPassword('Douyin2026!') });
+  }
 }
 
 async function ensureAdmin() {
@@ -179,8 +207,8 @@ async function listCategories({ q = '', page = 1, pageSize = 100 } = {}) {
   const query = String(q).trim().toLowerCase();
   let rows;
   if (isSql()) {
-    const [result] = await pool.query('SELECT * FROM categories ORDER BY sort_order ASC, id ASC'); rows = result;
-  } else if (mode === 'supabase') rows = await supabase.select('categories', { order: 'sort_order.asc,id.asc', limit: 1000 });
+    const [result] = await pool.query('SELECT * FROM zyx_categories ORDER BY sort_order ASC, id ASC'); rows = result;
+  } else if (mode === 'supabase') rows = await supabase.select('zyx_categories', { order: 'sort_order.asc,id.asc', limit: 1000 });
   else rows = memory.categories;
   const filtered = rows.filter((row) => !query || `${row.name} ${row.description}`.toLowerCase().includes(query));
   const start = (page - 1) * pageSize;
@@ -188,30 +216,30 @@ async function listCategories({ q = '', page = 1, pageSize = 100 } = {}) {
 }
 
 async function getCategory(id) {
-  if (isSql()) { const [rows] = await pool.query('SELECT * FROM categories WHERE id = ?', [id]); return rows[0] || null; }
-  if (mode === 'supabase') return (await supabase.select('categories', { filters: { id: `eq.${id}` }, limit: 1 }))[0] || null;
+  if (isSql()) { const [rows] = await pool.query('SELECT * FROM zyx_categories WHERE id = ?', [id]); return rows[0] || null; }
+  if (mode === 'supabase') return (await supabase.select('zyx_categories', { filters: { id: `eq.${id}` }, limit: 1 }))[0] || null;
   return memory.categories.find((row) => row.id === Number(id)) || null;
 }
 
 async function createCategory(data) {
-  if (isSql()) { const [r] = await pool.query('INSERT INTO categories (name, description, color, sort_order) VALUES (?, ?, ?, ?)', [data.name, data.description || '', data.color || '#FE2C55', Number(data.sort_order) || 0]); return getCategory(r.insertId); }
-  if (mode === 'supabase') return (await supabase.insert('categories', { name: data.name, description: data.description || '', color: data.color || '#FE2C55', sort_order: Number(data.sort_order) || 0 }))[0];
+  if (isSql()) { const [r] = await pool.query('INSERT INTO zyx_categories (name, description, color, sort_order) VALUES (?, ?, ?, ?)', [data.name, data.description || '', data.color || '#FE2C55', Number(data.sort_order) || 0]); return getCategory(r.insertId); }
+  if (mode === 'supabase') return (await supabase.insert('zyx_categories', { name: data.name, description: data.description || '', color: data.color || '#FE2C55', sort_order: Number(data.sort_order) || 0 }))[0];
   const row = { id: ++memory.seq.category, name: data.name, description: data.description || '', color: data.color || '#FE2C55', sort_order: Number(data.sort_order) || 0, created_at: nowSql() }; memory.categories.push(row); return row;
 }
 
 async function updateCategory(id, data) {
   const current = await getCategory(id); if (!current) return null;
   const next = { ...current, ...data, id: Number(id) };
-  if (isSql()) await pool.query('UPDATE categories SET name = ?, description = ?, color = ?, sort_order = ? WHERE id = ?', [next.name, next.description || '', next.color || '#FE2C55', Number(next.sort_order) || 0, id]);
-  else if (mode === 'supabase') await supabase.update('categories', id, { name: next.name, description: next.description || '', color: next.color || '#FE2C55', sort_order: Number(next.sort_order) || 0 });
+  if (isSql()) await pool.query('UPDATE zyx_categories SET name = ?, description = ?, color = ?, sort_order = ? WHERE id = ?', [next.name, next.description || '', next.color || '#FE2C55', Number(next.sort_order) || 0, id]);
+  else if (mode === 'supabase') await supabase.update('zyx_categories', id, { name: next.name, description: next.description || '', color: next.color || '#FE2C55', sort_order: Number(next.sort_order) || 0 });
   else Object.assign(current, next);
   return getCategory(id);
 }
 
 async function deleteCategory(id) {
   const current = await getCategory(id); if (!current) return false;
-  if (isSql()) await pool.query('DELETE FROM categories WHERE id = ?', [id]);
-  else if (mode === 'supabase') await supabase.remove('categories', id);
+  if (isSql()) await pool.query('DELETE FROM zyx_categories WHERE id = ?', [id]);
+  else if (mode === 'supabase') await supabase.remove('zyx_categories', id);
   else {
     if (memory.videos.some((row) => Number(row.category_id) === Number(id))) throw new Error('该分类仍有关联作品');
     memory.categories = memory.categories.filter((row) => row.id !== Number(id));
@@ -229,11 +257,11 @@ async function listVideos({ page = 1, pageSize = 12, q = '', categoryId = '', st
     if (cat) { where.push('v.category_id = ?'); args.push(cat); }
     if (search) { where.push('(v.title LIKE ? OR v.description LIKE ? OR v.author_name LIKE ?)'); args.push(`%${search}%`, `%${search}%`, `%${search}%`); }
     const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
-    const [[count]] = await pool.query(`SELECT COUNT(*) AS total FROM videos v ${clause}`, args);
-    const [data] = await pool.query(`SELECT v.*, c.name AS category_name FROM videos v LEFT JOIN categories c ON c.id = v.category_id ${clause} ORDER BY v.created_at DESC, v.id DESC LIMIT ? OFFSET ?`, [...args, pageSize, (page - 1) * pageSize]);
+    const [[count]] = await pool.query(`SELECT COUNT(*) AS total FROM zyx_videos v ${clause}`, args);
+    const [data] = await pool.query(`SELECT v.*, c.name AS category_name FROM zyx_videos v LEFT JOIN zyx_categories c ON c.id = v.category_id ${clause} ORDER BY v.created_at DESC, v.id DESC LIMIT ? OFFSET ?`, [...args, pageSize, (page - 1) * pageSize]);
     return { list: data.map(normalizeVideo), total: Number(count.total), page, pageSize };
   }
-  if (mode === 'supabase') rows = await supabase.select('videos', { order: 'created_at.desc,id.desc', limit: 5000, filters: status ? { status: `eq.${status}` } : undefined });
+  if (mode === 'supabase') rows = await supabase.select('zyx_videos', { order: 'created_at.desc,id.desc', limit: 5000, filters: status ? { status: `eq.${status}` } : undefined });
   else rows = memory.videos;
   const categoryMap = new Map((await listCategories({ pageSize: 1000 })).list.map((row) => [Number(row.id), row.name]));
   const filtered = rows.filter((row) => (!status || row.status === status) && (!cat || Number(row.category_id) === cat) && (!search || `${row.title} ${row.description} ${row.author_name}`.toLowerCase().includes(search)))
@@ -245,11 +273,11 @@ async function listVideos({ page = 1, pageSize = 12, q = '', categoryId = '', st
 
 async function getVideo(id, publishedOnly = false) {
   if (isSql()) {
-    const [rows] = await pool.query(`SELECT v.*, c.name AS category_name FROM videos v LEFT JOIN categories c ON c.id = v.category_id WHERE v.id = ?${publishedOnly ? " AND v.status = 'published'" : ''}`, [id]);
+    const [rows] = await pool.query(`SELECT v.*, c.name AS category_name FROM zyx_videos v LEFT JOIN zyx_categories c ON c.id = v.category_id WHERE v.id = ?${publishedOnly ? " AND v.status = 'published'" : ''}`, [id]);
     return normalizeVideo(rows[0]);
   }
   let row;
-  if (mode === 'supabase') row = (await supabase.select('videos', { filters: { id: `eq.${id}` }, limit: 1 }))[0];
+  if (mode === 'supabase') row = (await supabase.select('zyx_videos', { filters: { id: `eq.${id}` }, limit: 1 }))[0];
   else row = memory.videos.find((item) => Number(item.id) === Number(id));
   if (!row || (publishedOnly && row.status !== 'published')) return null;
   const category = await getCategory(row.category_id);
@@ -258,61 +286,61 @@ async function getVideo(id, publishedOnly = false) {
 
 async function createVideo(data) {
   const row = { title: data.title, description: data.description || '', cover: data.cover || 'images/douyin-cover-sunset.png', author_name: data.author_name || '抖音创作者', category_id: Number(data.category_id), views: Number(data.views) || 0, likes: Number(data.likes) || 0, status: data.status || 'published', tags: data.tags || [] };
-  if (isSql()) { const [r] = await pool.query('INSERT INTO videos (title, description, cover, author_name, category_id, views, likes, status, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [row.title, row.description, row.cover, row.author_name, row.category_id, row.views, row.likes, row.status, JSON.stringify(row.tags)]); return getVideo(r.insertId); }
-  if (mode === 'supabase') return normalizeVideo((await supabase.insert('videos', row))[0]);
+  if (isSql()) { const [r] = await pool.query('INSERT INTO zyx_videos (title, description, cover, author_name, category_id, views, likes, status, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [row.title, row.description, row.cover, row.author_name, row.category_id, row.views, row.likes, row.status, JSON.stringify(row.tags)]); return getVideo(r.insertId); }
+  if (mode === 'supabase') return normalizeVideo((await supabase.insert('zyx_videos', row))[0]);
   const saved = { id: ++memory.seq.video, ...row, created_at: nowSql(), updated_at: nowSql() }; memory.videos.push(saved); return getVideo(saved.id);
 }
 
 async function updateVideo(id, data) {
   const current = await getVideo(id); if (!current) return null;
   const next = { ...current, ...data, id: Number(id), tags: data.tags === undefined ? current.tags : data.tags };
-  if (isSql()) await pool.query('UPDATE videos SET title = ?, description = ?, cover = ?, author_name = ?, category_id = ?, views = ?, likes = ?, status = ?, tags = ? WHERE id = ?', [next.title, next.description || '', next.cover, next.author_name, Number(next.category_id), Number(next.views) || 0, Number(next.likes) || 0, next.status, JSON.stringify(next.tags || []), id]);
-  else if (mode === 'supabase') await supabase.update('videos', id, { title: next.title, description: next.description || '', cover: next.cover, author_name: next.author_name, category_id: Number(next.category_id), views: Number(next.views) || 0, likes: Number(next.likes) || 0, status: next.status, tags: next.tags || [] });
+  if (isSql()) await pool.query('UPDATE zyx_videos SET title = ?, description = ?, cover = ?, author_name = ?, category_id = ?, views = ?, likes = ?, status = ?, tags = ? WHERE id = ?', [next.title, next.description || '', next.cover, next.author_name, Number(next.category_id), Number(next.views) || 0, Number(next.likes) || 0, next.status, JSON.stringify(next.tags || []), id]);
+  else if (mode === 'supabase') await supabase.update('zyx_videos', id, { title: next.title, description: next.description || '', cover: next.cover, author_name: next.author_name, category_id: Number(next.category_id), views: Number(next.views) || 0, likes: Number(next.likes) || 0, status: next.status, tags: next.tags || [] });
   else Object.assign(memory.videos.find((row) => Number(row.id) === Number(id)), next, { updated_at: nowSql() });
   return getVideo(id);
 }
 
 async function deleteVideo(id) {
   const row = await getVideo(id); if (!row) return false;
-  if (isSql()) await pool.query('DELETE FROM videos WHERE id = ?', [id]);
-  else if (mode === 'supabase') await supabase.remove('videos', id);
+  if (isSql()) await pool.query('DELETE FROM zyx_videos WHERE id = ?', [id]);
+  else if (mode === 'supabase') await supabase.remove('zyx_videos', id);
   else memory.videos = memory.videos.filter((item) => Number(item.id) !== Number(id));
   return true;
 }
 
 async function findUserByEmail(email) {
   const normalized = String(email).trim().toLowerCase();
-  if (isSql()) { const [rows] = await pool.query('SELECT * FROM app_users WHERE email = ?', [normalized]); return rows[0] || null; }
-  if (mode === 'supabase') return (await supabase.select('app_users', { filters: { email: `eq.${normalized}` }, limit: 1 }))[0] || null;
+  if (isSql()) { const [rows] = await pool.query('SELECT * FROM zyx_app_users WHERE email = ?', [normalized]); return rows[0] || null; }
+  if (mode === 'supabase') return (await supabase.select('zyx_app_users', { filters: { email: `eq.${normalized}` }, limit: 1 }))[0] || null;
   return memory.users.find((row) => row.email === normalized) || null;
 }
 
 async function getUser(id) {
-  if (isSql()) { const [rows] = await pool.query('SELECT * FROM app_users WHERE id = ?', [id]); return rows[0] || null; }
-  if (mode === 'supabase') return (await supabase.select('app_users', { filters: { id: `eq.${id}` }, limit: 1 }))[0] || null;
+  if (isSql()) { const [rows] = await pool.query('SELECT * FROM zyx_app_users WHERE id = ?', [id]); return rows[0] || null; }
+  if (mode === 'supabase') return (await supabase.select('zyx_app_users', { filters: { id: `eq.${id}` }, limit: 1 }))[0] || null;
   return memory.users.find((row) => Number(row.id) === Number(id)) || null;
 }
 
 async function createUser(data) {
   const user = { name: data.name, email: String(data.email).trim().toLowerCase(), password_hash: data.password_hash, role: data.role || 'user', status: data.status || 'active', avatar: data.avatar || 'images/avatar01.png' };
-  if (isSql()) { const [r] = await pool.query('INSERT INTO app_users (name, email, password_hash, role, status, avatar) VALUES (?, ?, ?, ?, ?, ?)', [user.name, user.email, user.password_hash, user.role, user.status, user.avatar]); return getUser(r.insertId); }
-  if (mode === 'supabase') return (await supabase.insert('app_users', user))[0];
+  if (isSql()) { const [r] = await pool.query('INSERT INTO zyx_app_users (name, email, password_hash, role, status, avatar) VALUES (?, ?, ?, ?, ?, ?)', [user.name, user.email, user.password_hash, user.role, user.status, user.avatar]); return getUser(r.insertId); }
+  if (mode === 'supabase') return (await supabase.insert('zyx_app_users', user))[0];
   const saved = { id: ++memory.seq.user, ...user, created_at: nowSql(), updated_at: nowSql() }; memory.users.push(saved); return saved;
 }
 
 async function updateUser(id, data) {
   const current = await getUser(id); if (!current) return null;
   const next = { ...current, ...data };
-  if (isSql()) await pool.query('UPDATE app_users SET name = ?, email = ?, role = ?, status = ?, avatar = ?, password_hash = ? WHERE id = ?', [next.name, String(next.email).toLowerCase(), next.role, next.status, next.avatar || 'images/avatar01.png', next.password_hash || current.password_hash, id]);
-  else if (mode === 'supabase') await supabase.update('app_users', id, { name: next.name, email: String(next.email).toLowerCase(), role: next.role, status: next.status, avatar: next.avatar || 'images/avatar01.png', ...(data.password_hash ? { password_hash: data.password_hash } : {}) });
+  if (isSql()) await pool.query('UPDATE zyx_app_users SET name = ?, email = ?, role = ?, status = ?, avatar = ?, password_hash = ? WHERE id = ?', [next.name, String(next.email).toLowerCase(), next.role, next.status, next.avatar || 'images/avatar01.png', next.password_hash || current.password_hash, id]);
+  else if (mode === 'supabase') await supabase.update('zyx_app_users', id, { name: next.name, email: String(next.email).toLowerCase(), role: next.role, status: next.status, avatar: next.avatar || 'images/avatar01.png', ...(data.password_hash ? { password_hash: data.password_hash } : {}) });
   else Object.assign(current, next, { updated_at: nowSql() });
   return getUser(id);
 }
 
 async function deleteUser(id) {
   if (!(await getUser(id))) return false;
-  if (isSql()) await pool.query('DELETE FROM app_users WHERE id = ?', [id]);
-  else if (mode === 'supabase') await supabase.remove('app_users', id);
+  if (isSql()) await pool.query('DELETE FROM zyx_app_users WHERE id = ?', [id]);
+  else if (mode === 'supabase') await supabase.remove('zyx_app_users', id);
   else memory.users = memory.users.filter((row) => Number(row.id) !== Number(id));
   return true;
 }
@@ -324,11 +352,11 @@ async function listUsers({ page = 1, pageSize = 10, q = '' } = {}) {
     const like = `%${search}%`;
     const where = search ? 'WHERE name LIKE ? OR email LIKE ?' : '';
     const args = search ? [like, like] : [];
-    const [[count]] = await pool.query(`SELECT COUNT(*) AS total FROM app_users ${where}`, args);
-    const [data] = await pool.query(`SELECT * FROM app_users ${where} ORDER BY id DESC LIMIT ? OFFSET ?`, [...args, pageSize, (page - 1) * pageSize]);
+    const [[count]] = await pool.query(`SELECT COUNT(*) AS total FROM zyx_app_users ${where}`, args);
+    const [data] = await pool.query(`SELECT * FROM zyx_app_users ${where} ORDER BY id DESC LIMIT ? OFFSET ?`, [...args, pageSize, (page - 1) * pageSize]);
     return { list: data.map(safeUser), total: Number(count.total), page, pageSize };
   }
-  if (mode === 'supabase') rows = await supabase.select('app_users', { order: 'id.desc', limit: 5000 });
+  if (mode === 'supabase') rows = await supabase.select('zyx_app_users', { order: 'id.desc', limit: 5000 });
   else rows = memory.users;
   const filtered = rows.filter((row) => !search || `${row.name} ${row.email}`.toLowerCase().includes(search)).sort((a, b) => Number(b.id) - Number(a.id));
   const start = (page - 1) * pageSize;
@@ -338,14 +366,14 @@ async function listUsers({ page = 1, pageSize = 10, q = '' } = {}) {
 async function dashboardStats() {
   let videos, categories, users;
   if (isSql()) {
-    const [videoRows] = await pool.query('SELECT status, category_id, created_at FROM videos');
-    const [categoryRows] = await pool.query('SELECT id, name FROM categories ORDER BY sort_order, id');
-    const [[userCount]] = await pool.query('SELECT COUNT(*) AS total FROM app_users');
+    const [videoRows] = await pool.query('SELECT status, category_id, created_at FROM zyx_videos');
+    const [categoryRows] = await pool.query('SELECT id, name FROM zyx_categories ORDER BY sort_order, id');
+    const [[userCount]] = await pool.query('SELECT COUNT(*) AS total FROM zyx_app_users');
     videos = videoRows; categories = categoryRows; users = Number(userCount.total);
   } else {
-    videos = mode === 'supabase' ? await supabase.select('videos', { limit: 10000 }) : memory.videos;
-    categories = mode === 'supabase' ? await supabase.select('categories', { order: 'sort_order.asc', limit: 1000 }) : memory.categories;
-    const userRows = mode === 'supabase' ? await supabase.select('app_users', { limit: 10000 }) : memory.users;
+    videos = mode === 'supabase' ? await supabase.select('zyx_videos', { limit: 10000 }) : memory.videos;
+    categories = mode === 'supabase' ? await supabase.select('zyx_categories', { order: 'sort_order.asc', limit: 1000 }) : memory.categories;
+    const userRows = mode === 'supabase' ? await supabase.select('zyx_app_users', { limit: 10000 }) : memory.users;
     users = userRows.length;
   }
   const published = videos.filter((row) => row.status === 'published');

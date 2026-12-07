@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>选择订单 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="选择订单 · 高级网页设计I 四级项目《网页元素设计》· 抖音 App 界面复刻 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_pages.css">
+</head>
+<body class="zyx_page_orders zyx_app zyx_24001011029"
+      data-student="24001011029"
+      data-author="赵雨欣"
+      data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar">
+    <span style="display:flex;align-items:center;gap:6px">14:21 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.8 3.8 8.5 8.5 0 1 0 20.5 14.5z"/></svg></span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a12 12 0 0 1 16 0M7.5 12.5a7.5 7.5 0 0 1 9 0M11 16a3 3 0 0 1 2 0"/></svg><span class="zyx_battery">37</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+
+    <!-- 网页元素：顶部导航 -->
+    <div class="zyx_os_nav">
+      <a class="zyx_os_back" href="zyx_mall-service.html" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <h1 class="zyx_os_title">选择订单</h1>
+    </div>
+
+    <!-- 网页元素：商品关键词搜索（表单控件） -->
+    <label class="zyx_os_search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      <input type="search" placeholder="输入商品关键词" aria-label="输入商品关键词">
+    </label>
+
+    <!-- 网页元素：订单卡片列表（待收货 / 交易关闭） -->
+    <div class="zyx_os_list">
+
+      <section class="zyx_os_card">
+        <div class="zyx_os_shop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9h16v-9"/><path d="M3 6h18l-1.5 4.5a3 3 0 0 1-5.2.7 3 3 0 0 1-4.6 0 3 3 0 0 1-5.2-.7z"/></svg>
+          <span>花校长官方旗舰店</span>
+          <span class="zyx_os_status">待收货</span>
+        </div>
+
+        <a class="zyx_os_item" href="zyx_mall-service.html?order=1">
+          <img src="images/product-nail.png" alt="商品缩略图">
+          <span class="zyx_os_body">
+            <span class="zyx_os_name zyx_ellipsis">【花校长】水汪汪猫眼百搭...</span>
+            <span class="zyx_os_desc zyx_ellipsis">水汪汪猫眼05 【送银色拉线胶+...</span>
+          </span>
+          <span class="zyx_os_right">
+            <span class="zyx_os_price">¥ 28.80</span>
+            <span class="zyx_os_qty">x1</span>
+          </span>
+        </a>
+
+        <a class="zyx_os_item" href="zyx_mall-service.html?order=1">
+          <img src="images/product-nail.png" alt="商品缩略图">
+          <span class="zyx_os_body">
+            <span class="zyx_os_name zyx_ellipsis">【花校长】水汪汪猫眼百搭...</span>
+            <span class="zyx_os_desc zyx_ellipsis">水汪汪猫眼04（带银箔）【送...</span>
+          </span>
+          <span class="zyx_os_right">
+            <span class="zyx_os_price">¥ 28.80</span>
+            <span class="zyx_os_qty">x1</span>
+          </span>
+        </a>
+
+        <a class="zyx_os_item" href="zyx_mall-service.html?order=1">
+          <img src="images/product-nail.png" alt="商品缩略图">
+          <span class="zyx_os_body">
+            <span class="zyx_os_name zyx_ellipsis">【花校长】水汪汪猫眼百搭...</span>
+            <span class="zyx_os_desc zyx_ellipsis">水汪汪猫眼01 【送银色拉线胶+...</span>
+          </span>
+          <span class="zyx_os_right">
+            <span class="zyx_os_price">¥ 28.80</span>
+            <span class="zyx_os_qty">x1</span>
+          </span>
+        </a>
+      </section>
+
+      <section class="zyx_os_card">
+        <div class="zyx_os_shop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9h16v-9"/><path d="M3 6h18l-1.5 4.5a3 3 0 0 1-5.2.7 3 3 0 0 1-4.6 0 3 3 0 0 1-5.2-.7z"/></svg>
+          <span>花校长官方旗舰店</span>
+          <span class="zyx_os_status zyx_is_closed">交易关闭</span>
+        </div>
+
+        <a class="zyx_os_item" href="zyx_mall-service.html?order=1">
+          <img src="images/product-nail.png" alt="商品缩略图">
+          <span class="zyx_os_body">
+            <span class="zyx_os_name zyx_ellipsis">【花校长】水汪汪猫眼百搭...</span>
+            <span class="zyx_os_desc zyx_ellipsis">水汪汪猫眼05 【送银色拉线胶+...</span>
+          </span>
+          <span class="zyx_os_right">
+            <span class="zyx_os_price">¥ 28.80</span>
+            <span class="zyx_os_qty">x1</span>
+            <span class="zyx_os_refund">极速退款成功</span>
+          </span>
+        </a>
+      </section>
+
+      <section class="zyx_os_card">
+        <div class="zyx_os_shop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9h16v-9"/><path d="M3 6h18l-1.5 4.5a3 3 0 0 1-5.2.7 3 3 0 0 1-4.6 0 3 3 0 0 1-5.2-.7z"/></svg>
+          <span>花校长官方旗舰店</span>
+          <span class="zyx_os_status zyx_is_closed">交易关闭</span>
+        </div>
+
+        <a class="zyx_os_item" href="zyx_mall-service.html?order=1">
+          <img src="images/product-nail.png" alt="商品缩略图">
+          <span class="zyx_os_body">
+            <span class="zyx_os_name zyx_ellipsis">【花校长】水汪汪猫眼百搭...</span>
+            <span class="zyx_os_desc zyx_ellipsis">水汪汪猫眼04（带银箔）【送...</span>
+          </span>
+          <span class="zyx_os_right">
+            <span class="zyx_os_price">¥ 28.80</span>
+            <span class="zyx_os_qty">x1</span>
+            <span class="zyx_os_refund">极速退款成功</span>
+          </span>
+        </a>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- 网页元素：底部“没有想要咨询的订单”按钮 -->
+  <div class="zyx_os_foot">
+    <a href="zyx_mall-service.html">没有想要咨询的订单</a>
+  </div>
+
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
+</body>
+</html>

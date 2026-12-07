@@ -2,7 +2,7 @@
 
 - 项目：抖音主题 LLM 应用（LLM 应用设计实验）
 - 作者：24001011029 赵雨欣
-- 服务地址：`http://localhost:8325`
+- 服务地址：`http://localhost:8029`
 - 统一响应格式：
 
 ```json
@@ -256,7 +256,7 @@
 }
 ```
 
-- `sessionId` 为空时自动新建会话（标题「商城客服：…」），消息继续写入 `sessions` / `messages` 表。
+- `sessionId` 为空时自动新建会话（标题「商城客服：…」），消息继续写入 `zyx_sessions` / `zyx_messages` 表。
 - `order` 可选，后端只按白名单取 `shop / title / status / price / count / tracking / logistics` 并截断，整理成系统提示，不直接透传前端原文。
 - 使用 `MALL_SERVICE_SYSTEM` 人设，聚焦物流、订单、退款退货、优惠券；超出范围时引导人工或拨打 95152。
 - 响应为 SSE，事件与 `/api/ai/chat/stream` 相同：`meta` / `delta` / `done` / `error`。
@@ -363,5 +363,11 @@
 
 - `GET /api/health` 的 `data.mode` 取值：`supabase` / `mysql` / `sqlite` / `memory`。
 - 优先级：Supabase（路径 B）→ MySQL 8.0（路径 A）→ SQLite（路径 A）→ 内存。
-- SQLite 文件默认 `backend/data/douyin.db`；首次启动自动建表并写入 5 分类、8 作品、1 管理员。
+- SQLite 文件默认 `backend/data/douyin.db`；首次启动自动建表并写入 8 张/条级别的种子数据：8 个分类、8 个用户、8 个作品、8 个会话、17 条消息、8 条评论分析。
 - 实测：SQLite 模式下登录、作品列表/详情/搜索、后台 CRUD、会话创建均返回 `code=0`，重启后数据保留。
+
+## 17. 变更记录（2026-12-07）
+
+- 服务端口由 `8325` 调整为 `8029`，静态资源根目录改为 `frontend/`。
+- 数据表统一为 `zyx_sessions`、`zyx_messages`、`zyx_comment_analyses`、`zyx_categories`、`zyx_app_users`、`zyx_videos`。
+- 演示账号：`admin@douyin.local`（管理员）及 7 个普通账号，统一密码 `Douyin2026!`。

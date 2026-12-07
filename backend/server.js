@@ -1,4 +1,8 @@
 /**
+ * 姓名：赵雨欣 | 学号：24001011029 |
+ * 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+ */
+/**
  * server.js —— Express 中间层入口
  * 职责：托管前端页面、处理跨域、统一响应格式、转发大模型请求、记录请求日志
  * 说明：API Key 只在服务端 .env 中读取，前端永远拿不到密钥
@@ -19,8 +23,8 @@ const contentRoutes = require('./routes/content');
 const adminRoutes = require('./routes/admin');
 
 const app = express();
-const PORT = Number(process.env.PORT || 8325);
-const ROOT = path.resolve(__dirname, '..'); // 前端页面所在目录（静态托管根）
+const PORT = Number(process.env.PORT || 8029);
+const ROOT = path.resolve(__dirname, '..', 'frontend'); // 前端页面所在目录（静态托管根）
 
 app.disable('x-powered-by');
 app.use(cors({ origin: '*' }));

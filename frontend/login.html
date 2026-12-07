@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<!-- 作者：赵雨欣，学号：24001011029，时间：2026-12-04 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="24001011029 赵雨欣">
+  <title>登录 · 抖音</title>
+  <link rel="stylesheet" href="css/zyx_common.css">
+  <link rel="stylesheet" href="css/zyx_portal.css">
+</head>
+<body class="zyx_portal-body zyx_app">
+  <main class="zyx_portal-shell">
+    <nav class="zyx_portal-actions"><a class="zyx_portal-link" href="index.html">回到抖音首页</a><a class="zyx_portal-link" href="works.html">作品发现</a></nav>
+    <section class="zyx_portal-form-card">
+      <span class="zyx_portal-eyebrow">WELCOME BACK</span>
+      <h1>登录抖音账号</h1>
+      <p class="zyx_portal-muted">登录后可进入个人中心；管理员账号可打开内容后台。</p>
+      <form data-auth-form="login" novalidate>
+        <div class="zyx_portal-form-row"><label for="login-email">邮箱</label><input class="zyx_portal-field" id="login-email" name="email" type="email" autocomplete="username" required maxlength="190" placeholder="name@example.com"></div>
+        <div class="zyx_portal-form-row"><label for="login-password">密码</label><input class="zyx_portal-field" id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="至少 8 个字符"></div>
+        <p class="zyx_portal-form-status" data-auth-status aria-live="polite"></p>
+        <button class="zyx_portal-button zyx_portal-button--primary" type="submit">登录</button>
+      </form>
+      <p class="zyx_portal-muted" style="margin-top:18px">还没有账号？<a href="register.html" style="color:#ff8299">立即注册</a></p>
+      <p class="zyx_portal-note" style="margin-top:15px">本地演示管理员：<b>admin@douyin.local</b>。首次启动密码来自 backend/.env 的 ADMIN_PASSWORD。</p>
+    </section>
+  </main>
+  <footer class="zyx_site-footer"><p>24001011029 赵雨欣 · 抖音账号登录</p></footer>
+  <script src="js/zyx_fullstack-api.js"></script>
+  <script src="js/zyx_auth.js"></script>
+</body>
+</html>

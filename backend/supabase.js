@@ -1,4 +1,8 @@
 /**
+ * 姓名：赵雨欣 | 学号：24001011029 |
+ * 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+ */
+/**
  * supabase.js —— Supabase REST API 封装
  * 通过 PostgREST 自动生成的接口操作数据库，替代本地 MySQL
  * 作者：24001011029 赵雨欣
