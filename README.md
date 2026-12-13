@@ -324,7 +324,7 @@ Render 示例：
 - 输入：`物流很快，包装完好，质量很好，推荐购买。`
 - 返回：`sentiment=positive`，`confidence=0.95`，`aspects=[物流,包装,质量]`，`attempts=1`，`source=llm`，`latency_ms=11607`，`model=doubao-seed-2-1-turbo-260628`
 - 页面实测：在 `zyx_ai-analyze.html` 填入同一评论并点击“开始分析”，页面显示“正面 / 置信度 95% / 10102ms / 尝试 1 次 / 评价维度：物流、包装、质量”。
-- 证据截图：`screenshots/llm-analyze-real.png`（已插入项目报告）。
+- 证据截图：项目目录 `screenshots/llm-analyze-real.png`（已嵌入项目报告；源码包不重复收录截图目录）。
 - 结论：真实大模型调用成功，非本地 Mock。答辩时可现场再跑一次并截图。
 
 ## 演示视频录制脚本（1–3 分钟）
@@ -346,7 +346,7 @@ Render 示例：
 
 | 交付物 | 状态 | 文件 |
 |---|---|---|
-| 源码包 | 已生成（35.6MB） | `24001011029-赵雨欣.zip`（位于项目上一级目录；排除 node_modules/.env/data/截图，图片已压缩） |
+| 源码包 | 已生成（约 36MB） | `24001011029-赵雨欣.zip`（位于项目上一级目录；排除 node_modules/.env/data/截图/tools，图片已压缩） |
 | README + agents.md | 已完成 | `README.md`、`agents.md` |
 | 提示词记录 | 已完成（81 条） | `24001011029-赵雨欣-prompt.md` |
 | 接口文档 | 已完成（含请求/响应示例） | `24001011029-赵雨欣-interface.md` |
