@@ -429,3 +429,263 @@
 ```
 
 校验规则：`messages` 最多 20 条、单条正文最多 4000 字符、总长度最多 20000 字符；空数组返回 `4001`，超限返回 `4002`，模型调用失败返回 `5002`。密钥只在后端 `.env` 读取，前端不接触。
+
+---
+
+## 社区互动与发布接口（2026-12-10 新增）
+
+前缀：`/api/community`。用户标识可通过 `x-session-token` 登录令牌或 `x-zyx-user` 请求头传入，未登录时默认 `zyx_guest`。
+
+- `GET /state?videoId=...&target=...`：返回指定视频的点赞、收藏状态、增量、评论列表及关注状态
+- `POST /like`：`{ videoId, liked }`，切换点赞
+- `POST /favorite`：`{ videoId, favorited }`，切换收藏
+- `POST /follow`：`{ target, following }`，关注或取消关注用户
+- `POST /comment`：`{ videoId, content }`，发表评论（最多 300 字）
+- `GET /messages?withUser=...`：查询与指定用户的私信历史
+- `POST /messages`：`{ to, content }`，发送私信（最多 500 字）
+- `POST /upload`：`{ fileName, dataUrl, title }`，以 base64 上传视频，服务端保存到 `frontend/uploads/`，单文件上限 80MB
+- `GET /uploads`：查询最近 50 条上传记录
+
+互动与私信数据保存在 `backend/data/zyx_community.json`，重启服务后仍然保留。
+
+---
+
+## 内容搜索与扩展资源接口（2026-12-12 新增）
+
+### 聚合搜索 `GET /api/search`
+
+查询参数：`q`（必填，搜索词）、`type`（可选，`all` / `video` / `user` / `topic` / `music` / `product` / `live`，默认 `all`）、`pageSize`。
+
+`GET /api/search?q=大连&type=all` 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "q": "大连",
+    "type": "all",
+    "videos": [ { "id": 1, "title": "大连海边日落，像给城市加了一层滤镜", "cover": "images/douyin-cover-sunset.png", "author_name": "赵雨欣", "likes": 36400 } ],
+    "users": [],
+    "topics": [ { "id": 1, "name": "大连美食", "description": "分享大连本地好吃的店" } ],
+    "music": [],
+    "products": [ { "id": 8, "title": "大连特产海鲜零食礼包", "price": 89.0, "cover": "images/douyin-cover-dalian-cafe.png", "sales": 18700 } ],
+    "lives": [ { "id": 1, "title": "大连海边日落慢直播", "anchor": "海风日记", "cover": "images/douyin-cover-sunset.png", "viewers": 12800 } ]
+  }
+}
+```
+
+### 独立列表接口
+
+- `GET /api/music?pageSize=8&q=周`：音乐列表，按热度倒序，支持 `q` 模糊匹配歌名 / 歌手（拍摄页配乐选择使用）。
+- `GET /api/products?pageSize=8&q=耳机`：商品列表，按销量倒序，支持 `q` 模糊匹配标题。
+- `GET /api/lives?pageSize=8&q=大连`：直播列表，按观看数倒序，支持 `q` 模糊匹配标题 / 主播。
+- `GET /api/users?pageSize=20&q=小`：用户列表，供评论 `@好友` 自动补全与搜索页用户结果。
+- `GET /api/videos?location=大连`：作品列表新增 `location` 查询参数，用于首页「同城」流过滤。
+
+### 社区扩展接口（前缀 `/api/community`）
+
+- `GET /following`：返回当前用户（请求头 `x-zyx-user`）已关注的用户名列表，用于「关注」流过滤。
+- `POST /forward`：请求体 `{ "videoId": "1" }`，转发作品，返回转发后计数。
+
+统一响应格式 `{ code, msg, data }`，`code = 0` 表示成功。
+
+---
+
+## 12. 抖音功能补全扩展接口（2026-12-12）
+
+本轮在原有接口基础上补齐「观看体验 / 电商直播 / 创作与消息」三大板块，共新增 5 个路由文件、40+ 个接口。所有扩展接口遵循以下约定：
+
+- 统一响应 `{ code, msg, data }`，`code = 0` 表示成功；分页列表返回 `{ list, total, page, pageSize }`。
+- **可选登录**：请求头带 `X-Session-Token` 时按该会话用户读写；不带时按演示账号 `user_id = 1`（赵雨欣）读写，方便答辩免登录演示。
+- 数据表前缀统一 `zyx_`，建表语句见 `zyx_database.md` 第 11 节。
+- 路由挂载：`routes/watch.js`、`routes/shop.js` → `/api`；`routes/live.js` → `/api/live`；`routes/creator.js` → `/api/creator`；`routes/me.js` → `/api/me`。
+
+### 12.1 观看体验（routes/watch.js）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/watchlater` | 稍后再看列表（带播放进度、时长、作者） |
+| POST | `/api/watchlater` | 加入稍后再看，请求体 `{ videoId, progress }`，重复加入走更新 |
+| DELETE | `/api/watchlater/:videoId` | 移除单条 |
+| DELETE | `/api/watchlater` | 清空稍后再看 |
+| GET | `/api/favorites/folders` | 收藏夹列表（含 `item_count`、`is_default`） |
+| POST | `/api/favorites/folders` | 新建收藏夹，请求体 `{ name, description }` |
+| PATCH | `/api/favorites/folders/:id` | 重命名 / 改简介 / 改封面 |
+| DELETE | `/api/favorites/folders/:id` | 删除收藏夹（默认收藏夹拒绝删除） |
+| GET | `/api/favorites/folders/:id/videos` | 该分组下的作品列表 |
+| POST | `/api/favorites/items` | 作品加入分组，请求体 `{ folderId, videoId }` |
+| DELETE | `/api/favorites/folders/:folderId/items/:videoId` | 从分组移除作品 |
+| GET | `/api/playback/:videoId` | 读取播放设置（倍速、清晰度、静音、上次位置） |
+| PUT | `/api/playback/:videoId` | 保存播放设置，请求体 `{ speed, quality, muted, position }`，返回可选清晰度 `qualities` |
+| GET | `/api/cast/devices` | 可投屏设备列表（模拟局域网设备） |
+| GET | `/api/cast/logs` | 投屏历史 |
+| POST | `/api/cast/logs` | 记录一次投屏，请求体 `{ videoId, deviceName, deviceType, status }` |
+| GET | `/api/collections?q=` | 合集列表，支持标题模糊搜索 |
+| GET | `/api/collections/:id` | 合集详情 + 合集内作品（按 `sort_order`） |
+
+投屏 / 清晰度说明：本项目仅一份 MP4 源文件，清晰度切换记录的是**用户偏好**（写入 `zyx_playback_settings`），不改变实际码率；投屏为**演示实现**，只记录设备与状态，不真正推流。答辩口径按此说明即可。
+
+### 12.2 电商与直播（routes/shop.js、routes/live.js）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/products/:id` | 商品详情（含评分均值、评价数、评价列表） |
+| POST | `/api/products/:id/reviews` | 提交商品评价，请求体 `{ rating, content }`，正文 ≥ 2 字 |
+| GET | `/api/cart` | 购物车列表（含小计、合计、勾选状态） |
+| POST | `/api/cart` | 加入购物车，请求体 `{ productId, quantity }`，同商品累加 |
+| PATCH | `/api/cart/:id` | 改数量 / 勾选，请求体 `{ quantity, selected }` |
+| PATCH | `/api/cart/select-all` | 全选 / 全不选，请求体 `{ selected }` |
+| DELETE | `/api/cart/:id` | 删除购物车条目 |
+| GET | `/api/orders?status=` | 订单列表，`status` 支持 `pending/shipped/done/refund` 与 `all` |
+| POST | `/api/orders` | 下单，请求体 `{ items:[{productId,quantity}], receiverName, receiverPhone, address, remark, payMethod }`，会扣减库存并写订单明细快照 |
+| GET | `/api/orders/:id` | 订单详情（含明细） |
+| POST | `/api/orders/:id/:action` | 订单流转：`pay` 支付、`cancel` 取消、`ship` 发货、`receive` 收货、`refund` 申请退款、`agreeRefund` 同意退款（非法流转返回 4001） |
+| GET | `/api/groupbuy?q=&category=` | 本地团购列表（按距离 / 已售排序） |
+| GET | `/api/groupbuy/:id` | 团购详情 |
+| POST | `/api/groupbuy/:id/orders` | 购买团购，请求体 `{ quantity }`，生成核销码 |
+| GET | `/api/groupbuy-orders` | 我的团购订单 |
+| GET | `/api/live/gifts` | 礼物列表（名称、图标、单价） |
+| GET | `/api/live/rooms/:id` | 直播间信息（主播、在线人数、点赞数、商品） |
+| GET | `/api/live/rooms/:id/messages` | 弹幕列表（聊天 / 进场 / 点赞） |
+| POST | `/api/live/rooms/:id/messages` | 发送弹幕，请求体 `{ content }` |
+| POST | `/api/live/rooms/:id/gifts` | 送礼物，请求体 `{ giftId, count }`，校验钱包余额并写 `zyx_wallet_logs` 流水 |
+
+### 12.3 创作工具（routes/creator.js）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/creator/subtitles/:videoId` | 读取视频字幕（语言、分段 JSON、来源、状态） |
+| POST | `/api/creator/subtitles/:videoId` | 保存字幕，请求体 `{ language, segments }`，覆盖同语言旧记录 |
+| GET | `/api/creator/templates?q=&category=` | 跟拍模板列表 |
+| POST | `/api/creator/templates/:id/use` | 使用模板：使用数 +1，返回模板信息供跳转拍摄 |
+| GET | `/api/creator/works-stats` | 作品数据看板：总播放 / 点赞 / 评论 / 转发、近 7 天趋势、单作品明细（数据来自 `zyx_work_metrics`） |
+
+### 12.4 消息、群聊、设置与钱包（routes/me.js）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/me/notifications?type=` | 互动消息，`type` 支持 `like/comment/follow/all` |
+| PATCH | `/api/me/notifications/:id/read` | 单条已读 |
+| PATCH | `/api/me/notifications/read-all` | 全部已读，返回本次更新条数 |
+| GET | `/api/me/groups` | 我的群聊列表（含最后一条消息、未读数） |
+| GET | `/api/me/groups/:id` | 群聊详情 + 最近 50 条消息 |
+| POST | `/api/me/groups/:id/messages` | 发送群消息，请求体 `{ content }` |
+| GET | `/api/me/settings` | 读取设置（青少年模式、私密账号、允许下载、三类通知、深色模式、语言） |
+| PATCH | `/api/me/settings` | 保存设置（只更新传入字段） |
+| GET | `/api/me/wallet` | 钱包概览：余额、抖币、累计收入 / 支出、最近流水 |
+| POST | `/api/me/wallet/recharge` | 充值，请求体 `{ amount }`（0.01–10000） |
+| POST | `/api/me/wallet/withdraw` | 提现，请求体 `{ amount }`，余额不足返回 4001 |
+
+### 12.5 扩展接口自测结果（2026-12-12 23:00）
+
+服务运行在 `mode = mysql`、`mock = false`，逐条调用验证：22 个 GET + 20 个写操作全部返回 `code = 0`，返回结构、分页字段、订单状态流转、钱包扣款与流水写入均符合预期。
+
+---
+
+## 13. 个人资料与账号安全（2026-12-13 新增）
+
+以下接口均要求登录，使用请求头 `X-Session-Token`。
+
+### 13.1 读取当前用户资料
+
+`GET /api/auth/me`
+
+响应：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 1,
+    "name": "赵雨欣",
+    "email": "admin@douyin.local",
+    "role": "admin",
+    "avatar": "images/avatar01.png",
+    "bio": "记录生活，也记录成长",
+    "cover": "images/zyx_me_cover.png",
+    "douyin_id": "admin",
+    "gender": "female",
+    "birthday": "2006-01-19",
+    "location": "中国·辽宁·大连",
+    "phone": "13800001234"
+  }
+}
+```
+
+### 13.2 更新个人资料
+
+`PATCH /api/auth/me`
+
+请求（字段均可选，只更新传入项）：
+
+```json
+{
+  "name": "赵雨欣",
+  "bio": "记录生活，也记录成长",
+  "gender": "female",
+  "birthday": "2006-01-19",
+  "location": "中国·辽宁·大连",
+  "douyin_id": "zhaoyuxin",
+  "phone": "13800001234"
+}
+```
+
+- `name` 2–30 字；`bio` ≤120 字；`gender` 取 `male/female/secret/''`；`birthday` 为 `YYYY-MM-DD`；`douyin_id` 为 2–30 位字母、数字、下划线或点；`phone` 为 11 位手机号；`avatar`/`cover` 必须是 `images/` 下的本地图片。
+- 响应 `data.user` 为更新后的完整资料。
+
+### 13.3 上传头像 / 封面
+
+`POST /api/auth/upload`
+
+请求：
+
+```json
+{
+  "type": "avatar",
+  "dataUrl": "data:image/png;base64,iVBORw0KGgo..."
+}
+```
+
+- `type` 取 `avatar` 或 `cover`；支持 PNG / JPG / WebP，单张 ≤5MB。
+- 文件保存到 `frontend/uploads/`，返回 `{ url, user }`，并同步更新用户头像/封面字段。
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "头像已更新",
+  "data": {
+    "url": "/uploads/zyx_avatar_1_1797167414077.png",
+    "user": { "id": 1, "avatar": "/uploads/zyx_avatar_1_1797167414077.png" }
+  }
+}
+```
+
+### 13.4 修改密码
+
+`PATCH /api/auth/password`
+
+请求：
+
+```json
+{ "currentPassword": "Douyin2026!", "newPassword": "NewPass2026!" }
+```
+
+- 新密码须为 8–72 位，且不能与当前密码相同。
+- 当前密码错误返回 `401 / 4011`；成功后密码以 scrypt 哈希写入 `zyx_app_users.password_hash`。
+
+### 13.5 设置扩展字段
+
+`GET /api/me/settings` 与 `PATCH /api/me/settings` 在原有字段基础上新增：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `font_size` | string | `standard / large / xlarge` |
+| `screen_time_limit` | number | 每日使用时长限制（分钟），`0` 表示不限制 |
+| `bind_wechat` | boolean | 是否绑定微信 |
+| `bind_qq` | boolean | 是否绑定 QQ |
+| `bind_weibo` | boolean | 是否绑定微博 |
+

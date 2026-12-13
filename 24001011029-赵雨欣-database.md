@@ -252,6 +252,13 @@ CREATE TABLE `zyx_app_users` (
   `role` ENUM('admin','user') NOT NULL DEFAULT 'user',
   `status` ENUM('active','disabled') NOT NULL DEFAULT 'active',
   `avatar` VARCHAR(255) NOT NULL DEFAULT 'images/avatar01.png',
+  `bio` VARCHAR(120) NOT NULL DEFAULT '',
+  `cover` VARCHAR(255) NOT NULL DEFAULT 'images/zyx_me_cover.png',
+  `douyin_id` VARCHAR(40) NOT NULL DEFAULT '',
+  `gender` VARCHAR(10) NOT NULL DEFAULT '',
+  `birthday` VARCHAR(20) NOT NULL DEFAULT '',
+  `location` VARCHAR(80) NOT NULL DEFAULT '',
+  `phone` VARCHAR(30) NOT NULL DEFAULT '',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='前台用户表';
@@ -364,8 +371,8 @@ INSERT INTO `zyx_comment_analyses`
 
 | 表名 | 行数 | 说明 |
 |---|---|---|
-| zyx_sessions | 8 | AI 对话会话 |
-| zyx_messages | 17 | 会话消息（含多轮改需求） |
+| zyx_sessions | 13 | AI 对话会话 |
+| zyx_messages | 28 | 会话消息（含多轮改需求） |
 | zyx_comment_analyses | 8 | 评论情感分析留档 |
 | zyx_categories | 8 | 作品分类 |
 | zyx_app_users | 8 | 管理员 1 + 普通用户 7 |
@@ -429,3 +436,599 @@ INSERT INTO `zyx_gallery` (`title`, `image`, `category`, `description`, `sort_or
 |---|---|
 | zyx_news | 8 |
 | zyx_gallery | 8 |
+
+## 10. 2026-12-12 完善四项核心功能：视频字段扩展 + 音乐 / 商品 / 直播表
+
+### 10.1 zyx_videos 新增字段
+
+为支持同城换流与真实视频地址播放，`zyx_videos` 表新增两列。旧库通过 `ensureColumn` 自动迁移，旧行空值由 `backfillVideoMedia` 回填为演示值：
+
+```sql
+ALTER TABLE `zyx_videos`
+  ADD COLUMN `video_url` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN `location` VARCHAR(80) NOT NULL DEFAULT '';
+```
+
+- `video_url`：视频播放地址，8 条演示数据循环映射 `videos/zyx_video01.mp4`、`zyx_video02.mp4`、`zyx_video03.mp4`。
+- `location`：作品所在城市，用于「同城」流过滤；演示城市依次为 大连 / 大连 / 上海 / 北京 / 广州 / 深圳 / 成都 / 大连。
+
+### 10.2 zyx_music（音乐库，供搜索与拍摄页配乐选择）
+
+```sql
+CREATE TABLE IF NOT EXISTS `zyx_music` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(120) NOT NULL,
+  `artist` VARCHAR(80) NOT NULL DEFAULT '',
+  `cover` VARCHAR(255) NOT NULL DEFAULT '',
+  `duration` INT NOT NULL DEFAULT 0,
+  `hot` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `tags` JSON NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `zyx_music` (`title`, `artist`, `cover`, `duration`, `hot`, `tags`) VALUES
+('起风了', '买辣椒也用券', 'images/douyin-cover-sunset.png', 326, 9820000, JSON_ARRAY('治愈','民谣')),
+('晴天', '周杰伦', 'images/douyin-cover-campus-vlog.png', 269, 12500000, JSON_ARRAY('经典','流行')),
+('小城夏天', 'LBI利比', 'images/douyin-cover-malatang.png', 198, 5600000, JSON_ARRAY('夏日','轻快')),
+('海阔天空', 'Beyond', 'images/douyin-cover-hiking.png', 326, 8900000, JSON_ARRAY('励志','摇滚')),
+('光年之外', '邓紫棋', 'images/douyin-cover-dance.png', 235, 7300000, JSON_ARRAY('影视','抒情')),
+('孤勇者', '陈奕迅', 'images/douyin-cover-cat.png', 262, 15600000, JSON_ARRAY('热血','游戏')),
+('夜曲', '周杰伦', 'images/douyin-cover-dalian-cafe.png', 232, 6700000, JSON_ARRAY('经典','R&B')),
+('成都', '赵雷', 'images/douyin-cover-study.png', 328, 8100000, JSON_ARRAY('民谣','城市'));
+```
+
+### 10.3 zyx_products（商品库，供搜索商品结果）
+
+```sql
+CREATE TABLE IF NOT EXISTS `zyx_products` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(160) NOT NULL,
+  `price` DECIMAL(10,2) NOT NULL DEFAULT 0,
+  `cover` VARCHAR(255) NOT NULL DEFAULT '',
+  `sales` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `shop` VARCHAR(80) NOT NULL DEFAULT '',
+  `tags` JSON NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `zyx_products` (`title`, `price`, `cover`, `sales`, `shop`, `tags`) VALUES
+('无线蓝牙耳机 主动降噪', 199.0, 'images/douyin-cover-campus-vlog.png', 12800, '数码严选', JSON_ARRAY('数码','耳机')),
+('便携三脚架 手机直播支架', 49.9, 'images/douyin-cover-hiking.png', 8600, '影像配件铺', JSON_ARRAY('摄影','支架')),
+('校园风百搭双肩背包', 129.0, 'images/douyin-cover-study.png', 23400, '青春背包馆', JSON_ARRAY('校园','箱包')),
+('手持云台稳定器', 359.0, 'images/douyin-cover-dance.png', 5400, '影像配件铺', JSON_ARRAY('摄影','稳定器')),
+('大容量运动水壶', 39.9, 'images/douyin-cover-cat.png', 15600, '户外生活馆', JSON_ARRAY('运动','户外')),
+('桌面 LED 补光灯', 79.0, 'images/douyin-cover-sunset.png', 9800, '影像配件铺', JSON_ARRAY('摄影','灯光')),
+('机械键盘 青轴 87 键', 249.0, 'images/douyin-cover-malatang.png', 11200, '数码严选', JSON_ARRAY('数码','键盘')),
+('大连特产海鲜零食礼包', 89.0, 'images/douyin-cover-dalian-cafe.png', 18700, '大连味道', JSON_ARRAY('美食','特产'));
+```
+
+### 10.4 zyx_lives（直播库，供搜索直播结果）
+
+```sql
+CREATE TABLE IF NOT EXISTS `zyx_lives` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(160) NOT NULL,
+  `anchor` VARCHAR(80) NOT NULL DEFAULT '',
+  `cover` VARCHAR(255) NOT NULL DEFAULT '',
+  `viewers` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `category` VARCHAR(60) NOT NULL DEFAULT '',
+  `tags` JSON NOT NULL,
+  `status` ENUM('living','replay') NOT NULL DEFAULT 'living',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `zyx_lives` (`title`, `anchor`, `cover`, `viewers`, `category`, `tags`, `status`) VALUES
+('大连海边日落慢直播', '海风日记', 'images/douyin-cover-sunset.png', 12800, '旅行', JSON_ARRAY('慢直播','日落'), 'living'),
+('校园自习室一起学', '学长笔记', 'images/douyin-cover-study.png', 8600, '校园', JSON_ARRAY('陪伴学习'), 'living'),
+('美食探店直播', '糖糖探店', 'images/douyin-cover-malatang.png', 15400, '美食', JSON_ARRAY('探店'), 'living'),
+('舞蹈跟练直播间', '小鹿同学', 'images/douyin-cover-dance.png', 9200, '舞蹈', JSON_ARRAY('跟练'), 'living'),
+('数码新品开箱', '数码严选', 'images/douyin-cover-campus-vlog.png', 6700, '数码', JSON_ARRAY('开箱'), 'living'),
+('户外徒步实况回放', '山海慢行', 'images/douyin-cover-hiking.png', 4300, '旅行', JSON_ARRAY('户外'), 'replay'),
+('期末复习答疑', '认真但不焦虑', 'images/douyin-cover-cat.png', 11200, '知识', JSON_ARRAY('答疑'), 'living'),
+('猫咪日常陪伴直播', '猫猫观察员', 'images/douyin-cover-dalian-cafe.png', 7800, '萌宠', JSON_ARRAY('云吸猫'), 'living');
+```
+
+### 10.5 当前数据规模（核心内容表 11 张）
+
+> 全库共 36 张表：本节 11 张核心表 + 第 11 节 25 张扩展表。
+
+| 表名 | 行数 | 说明 |
+|---|---|---|
+| zyx_videos | 8 | 新增 video_url / location 字段 |
+| zyx_music | 8 | 音乐库 |
+| zyx_products | 8 | 商品库 |
+| zyx_lives | 8 | 直播库 |
+
+## 11. 抖音功能补全扩展表（25 张）
+
+> 建表与种子数据统一由 `backend/ext-store.js` 在服务启动时自动执行：MySQL 模式下直接在主库建表并写入演示数据；Supabase / 内存模式下回落到 `backend/data/zyx-ext.db`（SQLite）。每张表均写入 ≥8 条演示数据，`zyx_work_metrics` 为 8 个作品 × 7 天 = 56 条。
+
+### 11.1 扩展表清单与当前行数
+
+| 表名 | 行数 | 说明 |
+|---|---|---|
+| zyx_watch_later | 8 | 稍后再看：用户 + 作品 + 播放进度 |
+| zyx_favorite_folders | 9 | 收藏夹分组：名称、简介、封面、是否默认、条目数 |
+| zyx_favorite_items | 11 | 收藏夹条目：分组 + 作品（唯一约束去重） |
+| zyx_playback_settings | 8 | 播放设置：倍速、清晰度、静音、上次播放位置 |
+| zyx_cast_logs | 9 | 投屏记录：设备名 / 类型 / 状态 |
+| zyx_collections | 8 | 合集：标题、简介、作者、作品数、播放量、标签 |
+| zyx_collection_items | 17 | 合集条目：合集 + 作品 + 排序 |
+| zyx_cart | 8 | 购物车：用户 + 商品 + 数量 + 是否勾选（唯一约束） |
+| zyx_orders | 9 | 订单主表：订单号、金额、状态、收货信息、支付方式 |
+| zyx_order_items | 12 | 订单明细：下单时的标题 / 封面 / 单价快照 |
+| zyx_product_reviews | 10 | 商品评价：评分、内容、评价人 |
+| zyx_groupbuy | 8 | 本地团购：价格、门市价、已售、分类、地址、评分 |
+| zyx_groupbuy_orders | 9 | 团购订单：订单号、数量、金额、状态、核销码 |
+| zyx_live_gifts | 8 | 直播礼物：名称、图标、单价 |
+| zyx_live_messages | 12 | 直播间弹幕：内容、类型（聊天 / 进场 / 点赞） |
+| zyx_live_gift_logs | 9 | 直播送礼流水：礼物、数量、金额 |
+| zyx_subtitles | 8 | 视频字幕：语言、分段 JSON、来源、状态 |
+| zyx_templates | 8 | 跟拍模板：封面、时长、使用数、配乐、分类 |
+| zyx_notifications | 8 | 互动消息：类型、触发人、内容、已读标记 |
+| zyx_group_chats | 8 | 群聊：名称、群主、人数、简介 |
+| zyx_group_messages | 11 | 群消息：发送人、内容 |
+| zyx_user_settings | 10 | 用户设置：青少年模式、私密账号、下载、通知、深色、语言 |
+| zyx_wallet | 8 | 钱包：余额、抖币、累计收入 / 支出 |
+| zyx_wallet_logs | 11 | 钱包流水：类型（充值 / 提现 / 送礼）、金额、状态 |
+| zyx_work_metrics | 56 | 作品每日数据：播放、点赞、评论、转发（按日期唯一） |
+
+### 11.2 建表语句（MySQL 8.0，可直接执行）
+
+#### zyx_watch_later
+
+```sql
+CREATE TABLE `zyx_watch_later` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `video_id` bigint unsigned NOT NULL,
+  `progress` int NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `user_id` (`user_id`,`video_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_favorite_folders
+
+```sql
+CREATE TABLE `zyx_favorite_folders` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `name` varchar(60) NOT NULL,
+  `description` varchar(255) NOT NULL DEFAULT '',
+  `cover` varchar(255) NOT NULL DEFAULT '',
+  `is_default` tinyint NOT NULL DEFAULT '0',
+  `item_count` int NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_favorite_items
+
+```sql
+CREATE TABLE `zyx_favorite_items` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `folder_id` bigint unsigned NOT NULL,
+  `video_id` bigint unsigned NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `folder_id` (`folder_id`,`video_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_playback_settings
+
+```sql
+CREATE TABLE `zyx_playback_settings` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `video_id` bigint unsigned NOT NULL,
+  `speed` decimal(4,2) NOT NULL DEFAULT '1.00',
+  `quality` varchar(20) NOT NULL DEFAULT '高清 720P',
+  `muted` tinyint NOT NULL DEFAULT '0',
+  `position_sec` int NOT NULL DEFAULT '0',
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `user_id` (`user_id`,`video_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_cast_logs
+
+```sql
+CREATE TABLE `zyx_cast_logs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `video_id` bigint unsigned NOT NULL DEFAULT '0',
+  `device_name` varchar(80) NOT NULL DEFAULT '',
+  `device_type` varchar(40) NOT NULL DEFAULT '',
+  `status` varchar(20) NOT NULL DEFAULT 'connected',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_collections
+
+```sql
+CREATE TABLE `zyx_collections` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(120) NOT NULL,
+  `description` varchar(255) NOT NULL DEFAULT '',
+  `cover` varchar(255) NOT NULL DEFAULT '',
+  `author_name` varchar(80) NOT NULL DEFAULT '',
+  `video_count` int NOT NULL DEFAULT '0',
+  `play_count` bigint unsigned NOT NULL DEFAULT '0',
+  `tags` json NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_collection_items
+
+```sql
+CREATE TABLE `zyx_collection_items` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `collection_id` bigint unsigned NOT NULL,
+  `video_id` bigint unsigned NOT NULL,
+  `sort_order` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_cart
+
+```sql
+CREATE TABLE `zyx_cart` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `product_id` bigint unsigned NOT NULL,
+  `quantity` int NOT NULL DEFAULT '1',
+  `selected` tinyint NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `user_id` (`user_id`,`product_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_orders
+
+```sql
+CREATE TABLE `zyx_orders` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `order_no` varchar(40) NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `total_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `receiver_name` varchar(60) NOT NULL DEFAULT '',
+  `receiver_phone` varchar(30) NOT NULL DEFAULT '',
+  `address` varchar(255) NOT NULL DEFAULT '',
+  `remark` varchar(255) NOT NULL DEFAULT '',
+  `pay_method` varchar(20) NOT NULL DEFAULT 'douyin_pay',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `order_no` (`order_no`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_order_items
+
+```sql
+CREATE TABLE `zyx_order_items` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `order_id` bigint unsigned NOT NULL,
+  `product_id` bigint unsigned NOT NULL,
+  `title` varchar(160) NOT NULL,
+  `cover` varchar(255) NOT NULL DEFAULT '',
+  `price` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `quantity` int NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_product_reviews
+
+```sql
+CREATE TABLE `zyx_product_reviews` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `product_id` bigint unsigned NOT NULL,
+  `user_name` varchar(60) NOT NULL,
+  `avatar` varchar(255) NOT NULL DEFAULT '',
+  `rating` tinyint NOT NULL DEFAULT '5',
+  `content` varchar(500) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_groupbuy
+
+```sql
+CREATE TABLE `zyx_groupbuy` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(160) NOT NULL,
+  `shop_name` varchar(80) NOT NULL DEFAULT '',
+  `cover` varchar(255) NOT NULL DEFAULT '',
+  `price` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `origin_price` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `sold` int NOT NULL DEFAULT '0',
+  `category` varchar(40) NOT NULL DEFAULT '',
+  `address` varchar(200) NOT NULL DEFAULT '',
+  `distance` varchar(20) NOT NULL DEFAULT '',
+  `rating` decimal(2,1) NOT NULL DEFAULT '5.0',
+  `tags` json NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_groupbuy_orders
+
+```sql
+CREATE TABLE `zyx_groupbuy_orders` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `order_no` varchar(40) NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `groupbuy_id` bigint unsigned NOT NULL,
+  `quantity` int NOT NULL DEFAULT '1',
+  `amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `status` varchar(20) NOT NULL DEFAULT 'unused',
+  `code` varchar(20) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `order_no` (`order_no`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_live_gifts
+
+```sql
+CREATE TABLE `zyx_live_gifts` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(40) NOT NULL,
+  `icon` varchar(20) NOT NULL DEFAULT '?',
+  `price` int NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_live_messages
+
+```sql
+CREATE TABLE `zyx_live_messages` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `live_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL DEFAULT '0',
+  `user_name` varchar(60) NOT NULL DEFAULT '',
+  `avatar` varchar(255) NOT NULL DEFAULT '',
+  `content` varchar(300) NOT NULL DEFAULT '',
+  `type` varchar(20) NOT NULL DEFAULT 'chat',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_live_gift_logs
+
+```sql
+CREATE TABLE `zyx_live_gift_logs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `live_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `user_name` varchar(60) NOT NULL DEFAULT '',
+  `gift_id` bigint unsigned NOT NULL,
+  `gift_name` varchar(40) NOT NULL DEFAULT '',
+  `count` int NOT NULL DEFAULT '1',
+  `amount` int NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_subtitles
+
+```sql
+CREATE TABLE `zyx_subtitles` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `video_id` bigint unsigned NOT NULL,
+  `language` varchar(20) NOT NULL DEFAULT 'zh',
+  `segments` json NOT NULL,
+  `source` varchar(20) NOT NULL DEFAULT 'asr',
+  `status` varchar(20) NOT NULL DEFAULT 'done',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_templates
+
+```sql
+CREATE TABLE `zyx_templates` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(120) NOT NULL,
+  `cover` varchar(255) NOT NULL DEFAULT '',
+  `duration` int NOT NULL DEFAULT '15',
+  `use_count` int NOT NULL DEFAULT '0',
+  `music_title` varchar(120) NOT NULL DEFAULT '',
+  `category` varchar(40) NOT NULL DEFAULT '',
+  `video_id` bigint unsigned NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_notifications
+
+```sql
+CREATE TABLE `zyx_notifications` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `type` varchar(20) NOT NULL DEFAULT 'system',
+  `actor_name` varchar(80) NOT NULL DEFAULT '',
+  `actor_avatar` varchar(255) NOT NULL DEFAULT '',
+  `content` varchar(300) NOT NULL DEFAULT '',
+  `video_id` bigint unsigned NOT NULL DEFAULT '0',
+  `is_read` tinyint NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_group_chats
+
+```sql
+CREATE TABLE `zyx_group_chats` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(80) NOT NULL,
+  `avatar` varchar(255) NOT NULL DEFAULT '',
+  `owner_id` bigint unsigned NOT NULL DEFAULT '0',
+  `member_count` int NOT NULL DEFAULT '1',
+  `description` varchar(255) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_group_messages
+
+```sql
+CREATE TABLE `zyx_group_messages` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `group_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL DEFAULT '0',
+  `user_name` varchar(60) NOT NULL DEFAULT '',
+  `avatar` varchar(255) NOT NULL DEFAULT '',
+  `content` varchar(500) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_user_settings
+
+```sql
+CREATE TABLE `zyx_user_settings` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `teen_mode` tinyint NOT NULL DEFAULT '0',
+  `private_account` tinyint NOT NULL DEFAULT '0',
+  `allow_download` tinyint NOT NULL DEFAULT '1',
+  `notify_like` tinyint NOT NULL DEFAULT '1',
+  `notify_comment` tinyint NOT NULL DEFAULT '1',
+  `notify_follow` tinyint NOT NULL DEFAULT '1',
+  `dark_mode` varchar(10) NOT NULL DEFAULT 'auto',
+  `language` varchar(20) NOT NULL DEFAULT 'zh-CN',
+  `font_size` varchar(10) NOT NULL DEFAULT 'standard',
+  `screen_time_limit` int NOT NULL DEFAULT '0',
+  `bind_wechat` tinyint NOT NULL DEFAULT '0',
+  `bind_qq` tinyint NOT NULL DEFAULT '0',
+  `bind_weibo` tinyint NOT NULL DEFAULT '0',
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_wallet
+
+```sql
+CREATE TABLE `zyx_wallet` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `balance` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `coin` int NOT NULL DEFAULT '0',
+  `total_income` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `total_expense` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_wallet_logs
+
+```sql
+CREATE TABLE `zyx_wallet_logs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `type` varchar(20) NOT NULL DEFAULT 'expense',
+  `amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `title` varchar(120) NOT NULL DEFAULT '',
+  `status` varchar(20) NOT NULL DEFAULT 'success',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+#### zyx_work_metrics
+
+```sql
+CREATE TABLE `zyx_work_metrics` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `video_id` bigint unsigned NOT NULL,
+  `stat_date` date NOT NULL,
+  `views` int NOT NULL DEFAULT '0',
+  `likes` int NOT NULL DEFAULT '0',
+  `comments` int NOT NULL DEFAULT '0',
+  `shares` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `video_id` (`video_id`,`stat_date`)
+) ENGINE=InnoDB AUTO_INCREMENT=57 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+### 11.3 种子数据说明
+
+- 种子数据写在 `backend/ext-store.js` 的 `seed()` 中，仅在「表为空」时写入，重复启动不会重复插入。
+- 覆盖场景：稍后再看 4 条、收藏夹 9 个（含默认收藏夹）、收藏条目 12 条、合集 4 个、购物车 3 条、订单 8 单、商品评价 9 条、团购 8 个、团购订单 8 单、直播礼物 8 种、直播弹幕 10 条、送礼流水 3 条、字幕 2 条、模板 8 个、互动消息 8 条、群聊 4 个、群消息 12 条、用户设置 1 条、钱包 1 条、钱包流水 6 条、作品数据 56 条。
+
+### 11.4 个人资料与设置扩展（2026-12-13）
+
+编辑资料页需要持久化头像、封面、简介等字段，设置页新增字体大小、时间管理与第三方绑定。老库启动时由 `content-store.js` 的 `ensureUserColumns()` 与 `ext-store.js` 的 `migrateSettingsColumns()` 自动补列；手工重建时可执行：
+
+```sql
+ALTER TABLE `zyx_app_users`
+  ADD COLUMN `bio` VARCHAR(120) NOT NULL DEFAULT '',
+  ADD COLUMN `cover` VARCHAR(255) NOT NULL DEFAULT 'images/zyx_me_cover.png',
+  ADD COLUMN `douyin_id` VARCHAR(40) NOT NULL DEFAULT '',
+  ADD COLUMN `gender` VARCHAR(10) NOT NULL DEFAULT '',
+  ADD COLUMN `birthday` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN `location` VARCHAR(80) NOT NULL DEFAULT '',
+  ADD COLUMN `phone` VARCHAR(30) NOT NULL DEFAULT '';
+
+ALTER TABLE `zyx_user_settings`
+  ADD COLUMN `font_size` VARCHAR(10) NOT NULL DEFAULT 'standard',
+  ADD COLUMN `screen_time_limit` INT NOT NULL DEFAULT 0,
+  ADD COLUMN `bind_wechat` TINYINT NOT NULL DEFAULT 0,
+  ADD COLUMN `bind_qq` TINYINT NOT NULL DEFAULT 0,
+  ADD COLUMN `bind_weibo` TINYINT NOT NULL DEFAULT 0;
+
+-- 老账号补默认抖音号（邮箱 @ 前的部分）
+UPDATE `zyx_app_users`
+SET `douyin_id` = SUBSTRING_INDEX(`email`, '@', 1)
+WHERE `douyin_id` = '' OR `douyin_id` IS NULL;
+```
+
+- 资料更新接口：`PATCH /api/auth/me`，只允许修改当前登录用户；头像/封面可走 `POST /api/auth/upload` 上传到 `frontend/uploads/`。
+- 设置更新接口：`PATCH /api/me/settings`，新增字段会与原有开关一起保存。
+- 修改密码接口：`PATCH /api/auth/password`，校验当前密码后写入新的 scrypt 哈希。
+
+
+## 12. 2026-12-13 完整数据导出
+
+- 导出文件：`24001011029-赵雨欣-database.sql`（与 `backend/zyx_database.md` 同目录的 `24001011029-赵雨欣-database.md` 同步维护）。
+- 导出内容：MySQL 8.0 全库 **36 张表、396 行数据**，每张表均包含 `DROP TABLE IF EXISTS` + `CREATE TABLE` + `INSERT`，可直接执行重建。
+- 重建命令：
+
+```bash
+mysql -u root -p < 24001011029-赵雨欣-database.sql
+```
+
+- 当前运行模式：MySQL（`douyin_llm`）。若本机没有 MySQL，后端会按 `Supabase → MySQL → SQLite → 内存` 自动降级，SQLite 文件为 `backend/data/douyin.db`，启动时自动建表并写入同样的种子数据。
+- 扩展表种子数据由 `backend/ext-store.js` 在服务启动时写入，每表 ≥8 条；本导出文件已包含运行后的实际数据，因此不依赖启动脚本也能还原演示环境。
