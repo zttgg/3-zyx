@@ -65,5 +65,7 @@
   const initialQuery = new URLSearchParams(location.search).get('q') || '';
   state.q = initialQuery.trim();
   searchInput.value = state.q;
+  const zyxBaseTitle = location.pathname.endsWith('/list.html') ? '栏目 / 列表页 · 抖音' : '作品发现 · 抖音';
+  document.title = state.q ? `“${state.q}”的搜索结果 · 抖音` : zyxBaseTitle;
   loadCategories().then(load);
 })();

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-12 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>群聊 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="群聊列表与聊天窗口 · 抖音 App 界面复刻 · 高级网页设计I 三级项目 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_ext.css">
+</head>
+<body class="zyx_app zyx_24001011029" data-student="24001011029" data-author="赵雨欣" data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar">
+    <span>23:10</span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg>
+      <span class="zyx_battery">86</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+    <div class="zyx_x_page">
+
+      <!-- 网页元素：顶部导航（列表与聊天共用） -->
+      <div class="zyx_x_navbar">
+        <a class="zyx_x_back" href="zyx_message.html" aria-label="返回私信列表" data-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <span>返回</span>
+        </a>
+        <h1 class="zyx_x_title" data-title>群聊</h1>
+        <span class="zyx_x_nav_action" data-members>—</span>
+      </div>
+
+      <!-- 网页元素：群列表（数据来自 /api/me/groups） -->
+      <div data-list-view>
+        <div class="zyx_x_wrap">
+          <p class="zyx_x_muted" data-summary>正在读取群聊…</p>
+        </div>
+        <div class="zyx_x_wrap" data-groups></div>
+      </div>
+
+      <!-- 网页元素：聊天窗口（数据来自 /api/me/groups/:id） -->
+      <div data-chat-view hidden>
+        <div class="zyx_x_live_chat" data-messages style="max-height:none;padding-bottom:12px"></div>
+        <div class="zyx_x_live_bar">
+          <input type="text" maxlength="400" placeholder="说点什么…" aria-label="发送群消息" data-input>
+          <button class="zyx_x_btn zyx_x_btn_sm" type="button" data-send>发送</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="zyx_x_toast" data-ext-toast></div>
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
+<script src="js/zyx_ext-api.js"></script>
+<script src="js/zyx_group-chat.js"></script>
+</body>
+</html>

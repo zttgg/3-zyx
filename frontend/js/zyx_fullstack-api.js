@@ -1,6 +1,6 @@
 /**
  * 姓名：赵雨欣 | 学号：24001011029 |
- * 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+ * 时间：2026-12-13 | 大模型：DeepSeek-V4.1-Flash
  */
 /**
  * zyx_fullstack-api.js —— 账号、作品与后台接口封装
@@ -32,6 +32,9 @@
     tokenKey: TOKEN_KEY,
     request,
     me: () => request('/api/auth/me'),
+    updateMe: (body) => request('/api/auth/me', { method: 'PATCH', body }),
+    changePassword: (body) => request('/api/auth/password', { method: 'PATCH', body }),
+    uploadProfileImage: (type, dataUrl) => request('/api/auth/upload', { method: 'POST', body: { type, dataUrl } }),
     login: (body) => request('/api/auth/login', { method: 'POST', body }),
     register: (body) => request('/api/auth/register', { method: 'POST', body }),
     categories: () => request('/api/categories'),

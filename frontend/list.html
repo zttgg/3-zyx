@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-13 | 大模型：GPT-6 (Codex)
+-->
+<!-- 作者：赵雨欣，学号：24001011029，时间：2026-12-04 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="24001011029 赵雨欣">
+  <title>栏目 / 列表页 · 抖音</title>
+  <link rel="stylesheet" href="css/zyx_common.css">
+  <link rel="stylesheet" href="css/zyx_portal.css">
+</head>
+<body class="zyx_portal-body zyx_app">
+  <main class="zyx_portal-shell">
+    <header class="zyx_portal-header">
+      <a class="zyx_portal-brand" href="index.html"><span class="zyx_portal-brand-mark" aria-hidden="true">▶</span><span>抖音 · 作品列表</span></a>
+      <nav class="zyx_portal-actions" aria-label="主导航">
+        <a class="zyx_portal-link" href="zyx_discover.html">返回发现</a>
+        <a class="zyx_portal-link" href="search.html">搜索结果</a>
+        <a class="zyx_portal-link" href="index.html">回到首页</a>
+        <a class="zyx_portal-link" href="login.html">登录 / 注册</a>
+        <a class="zyx_portal-link" href="zyx_admin.html">内容后台</a>
+      </nav>
+    </header>
+    <section class="zyx_portal-hero">
+      <span class="zyx_portal-eyebrow">DISCOVER · CREATE · SHARE</span>
+      <h1>作品栏目</h1>
+      <p>按分类浏览校园、美食、旅行与创意作品；输入关键词筛选内容，点击作品卡片查看详情。</p>
+    </section>
+    <section class="zyx_portal-toolbar" aria-label="作品搜索和筛选">
+      <label class="zyx_portal-search"><span class="zyx_portal-muted">搜索作品</span><input class="zyx_portal-field" data-search-input type="search" placeholder="标题、作者或内容"></label>
+      <label><span class="zyx_portal-muted">分类</span><select class="zyx_portal-select" data-category-filter><option value="">全部分类</option></select></label>
+      <button class="zyx_portal-button zyx_portal-button--primary" type="button" data-search-button>搜索</button>
+    </section>
+    <p class="zyx_portal-muted" data-list-status aria-live="polite"></p>
+    <section class="zyx_portal-grid" data-video-grid aria-live="polite"></section>
+    <nav class="zyx_portal-pagination" aria-label="作品分页">
+      <button class="zyx_portal-button" type="button" data-page-prev>上一页</button>
+      <span class="zyx_portal-muted" data-page-label>第 1 页</span>
+      <button class="zyx_portal-button" type="button" data-page-next>下一页</button>
+    </nav>
+  </main>
+  <footer class="zyx_site-footer"><p>24001011029 赵雨欣 · 抖音栏目 / 列表页</p></footer>
+  <script src="js/zyx_fullstack-api.js"></script>
+  <script src="js/zyx_works.js"></script>
+</body>
+</html>

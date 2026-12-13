@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-13 | 大模型：GPT-6 (Codex)
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抖音商城 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="抖音商城 · 推荐商品、搜索和购物车 · 抖音 App 界面复刻">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_pages.css">
+<link rel="stylesheet" href="css/zyx_ext.css">
+<link rel="stylesheet" href="css/zyx_prototype.css">
+</head>
+<body class="zyx_app zyx_24001011029 zyx_shop_page" data-student="24001011029" data-author="赵雨欣" data-class="计算机24010班">
+
+<div class="zyx_phone">
+  <div class="zyx_status_bar zyx_mall_status">
+    <span>15:30</span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="14" width="3.4" height="6" rx="1"/><rect x="7.2" y="10" width="3.4" height="10" rx="1"/><rect x="12.4" y="6" width="3.4" height="14" rx="1"/><rect x="17.6" y="2.5" width="3.4" height="17.5" rx="1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>
+      <span class="zyx_battery">80</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body zyx_mall_body">
+    <main class="zyx_mall">
+      <header class="zyx_mall_header">
+        <a class="zyx_mall_menu" href="zyx_more.html" aria-label="全部功能">
+          <i>99+</i>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h13M3 17h18"/></svg>
+        </a>
+        <nav class="zyx_mall_channels" aria-label="首页频道">
+          <a href="index.html">热点</a>
+          <a href="zyx_live.html">直播</a>
+          <a href="zyx_experience.html">大连</a>
+          <a href="zyx_groupbuy.html">团购</a>
+          <a href="zyx_friends.html">关注</a>
+          <a class="is-active" href="zyx_shop.html">商城</a>
+          <a href="index.html">推荐</a>
+        </nav>
+        <a class="zyx_mall_search_link" href="zyx_discover.html" aria-label="搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.5 15.5L21 21"/></svg>
+        </a>
+      </header>
+
+      <section class="zyx_mall_searchrow" aria-label="商城搜索">
+        <div class="zyx_mall_searchbox" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7"/><path d="M16 16l5 5"/></svg>
+          <input type="search" placeholder="冬季裙子套装" aria-label="搜索商品" data-search>
+          <button class="zyx_mall_camera" type="button" aria-label="识图搜索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          </button>
+          <button class="zyx_mall_search_btn" type="button" data-search-submit>搜索</button>
+        </div>
+        <a class="zyx_mall_cart" href="zyx_cart.html" aria-label="购物车，5 件商品">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+          <i>5</i>
+        </a>
+      </section>
+
+      <section class="zyx_mall_shortcuts" aria-label="商城快捷入口">
+        <a href="zyx_orders.html"><span class="zyx_mall_shortcut_icon zyx_mall_icon_order"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 6h16a3 3 0 0 1 3 3v26H9V9a3 3 0 0 1 3-3Z"/><path d="M15 14h10M15 20h10M15 26h7"/></svg></span><b>我的订单</b></a>
+        <a href="zyx_wallet.html"><span class="zyx_mall_shortcut_icon zyx_mall_icon_wallet"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 11h24a3 3 0 0 1 3 3v19H8a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4h22v5"/><path d="M26 20h9v8h-9a4 4 0 0 1 0-8Z"/><circle cx="27" cy="24" r="1"/></svg></span><b>充值中心</b></a>
+        <a href="zyx_favorites.html"><span class="zyx_mall_shortcut_icon zyx_mall_icon_star"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m20 5 4.7 9.5 10.5 1.5-7.6 7.4 1.8 10.4L20 28.9l-9.4 4.9 1.8-10.4-7.6-7.4 10.5-1.5L20 5Z"/></svg></span><b>收藏</b></a>
+        <a href="zyx_groupbuy.html"><span class="zyx_mall_shortcut_icon zyx_mall_icon_clock"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35a13 13 0 1 0 0-26 13 13 0 0 0 0 26Z"/><path d="M20 14v7l5 3M14 4h12"/></svg></span><b>小时达</b></a>
+        <a href="zyx_discover.html"><span class="zyx_mall_shortcut_icon zyx_mall_icon_shop"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 17h26v17H7zM5 17l3-10h24l3 10"/><path d="M5 17a5 5 0 0 0 10 0 5 5 0 0 0 10 0 5 5 0 0 0 10 0M15 25h10v9H15z"/></svg></span><b>关注店铺</b></a>
+      </section>
+
+      <section class="zyx_mall_deals" aria-label="优惠服务">
+        <a href="zyx_wallet.html"><span>天天抽红包</span><i class="zyx_mall_coupon_art">🎁</i></a>
+        <a href="zyx_wallet.html"><span>领红包</span><i class="zyx_mall_coupon_art">🧧</i></a>
+        <a href="zyx_shop.html"><span>省钱严选</span><i class="zyx_mall_coupon_art">省</i></a>
+        <a href="zyx_shop.html"><span>全球购</span><i class="zyx_mall_coupon_art">✈</i></a>
+      </section>
+
+      <a class="zyx_mall_banner" href="zyx_wallet.html">
+        <span class="zyx_mall_banner_title">年终活动 · 双12好价拿下不费心 <b>›</b></span>
+        <span class="zyx_mall_banner_offer"><strong>600<small>元</small></strong><em>消费券</em><i>去领券</i></span>
+        <span class="zyx_mall_banner_product"><i>超值爆款</i><b>立即抢购　›</b></span>
+        <span class="zyx_mall_banner_product zyx_mall_banner_food"><i>食品特惠</i><b>马上囤货　›</b></span>
+      </a>
+
+      <section class="zyx_mall_recommend" aria-label="推荐商品">
+        <div class="zyx_mall_recommend_head">
+          <h1>猜你喜欢</h1>
+          <div class="zyx_mall_sorts" data-sorts aria-label="商品排序">
+            <button class="is-active" type="button" data-sort="hot">热销</button>
+            <button type="button" data-sort="new">最新</button>
+            <button type="button" data-sort="price">价格</button>
+          </div>
+        </div>
+        <p class="zyx_mall_summary" data-summary>正在读取商品…</p>
+        <div class="zyx_mall_grid" data-list></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="zyx_tabbar zyx_tabbar_real" aria-label="底部导航">
+    <a class="zyx_tabbar_item zyx_is_active" href="index.html"><span class="zyx_tb_label">首页<i class="zyx_tab_arrows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10l-3-3M17 16H7l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></a>
+    <a class="zyx_tabbar_item" href="zyx_friends.html"><span class="zyx_tb_label">朋友</span></a>
+    <span class="zyx_tabbar_plus"><a href="zyx_camera.html" aria-label="拍摄"><i class="zyx_plus_box zyx_plus_real"></i></a></span>
+    <a class="zyx_tabbar_item" href="zyx_message.html"><span class="zyx_tb_label">消息</span></a>
+    <a class="zyx_tabbar_item" href="profile.html"><span class="zyx_tb_label">我</span></a>
+  </nav>
+
+  <div class="zyx_x_toast" data-ext-toast></div>
+</div>
+
+<footer class="zyx_site_footer"><p>24001011029 赵雨欣 · 计算机24010班</p></footer>
+
+<script src="js/zyx_ext-api.js"></script>
+<script src="js/zyx_shop.js"></script>
+</body>
+</html>

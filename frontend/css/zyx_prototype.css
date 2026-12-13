@@ -1,0 +1,507 @@
+/*
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-13 | 大模型：GPT-6 (Codex)
+*/
+/* 商城页对照移动端原型图：白底信息区、抖音红色频道区、双列商品流。 */
+body.zyx_shop_page {
+  padding: 0;
+  color: #161823;
+  background: #f4f4f5;
+  background-image: none;
+}
+
+body.zyx_shop_page .zyx_phone {
+  border: 0;
+  border-radius: 0;
+  background: #f4f4f5;
+  box-shadow: none;
+}
+
+.zyx_shop_page .zyx_mall_status {
+  color: #fff;
+  background: linear-gradient(110deg, #f3444b, #fb344f 62%, #f92756);
+}
+
+.zyx_shop_page .zyx_mall_body {
+  background: #f4f4f5;
+  scrollbar-width: none;
+}
+
+.zyx_shop_page .zyx_mall_body::-webkit-scrollbar { display: none; }
+
+.zyx_shop_page .zyx_mall {
+  min-height: 100%;
+  padding-bottom: 20px;
+  background: #f4f4f5;
+}
+
+.zyx_shop_page .zyx_mall_header {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 9px;
+  color: #fff;
+  background: linear-gradient(110deg, #f3444b, #fb344f 62%, #f92756);
+}
+
+.zyx_shop_page .zyx_mall_menu,
+.zyx_shop_page .zyx_mall_search_link {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  color: #fff;
+}
+
+.zyx_shop_page .zyx_mall_menu svg,
+.zyx_shop_page .zyx_mall_search_link svg { width: 22px; height: 22px; }
+
+.zyx_shop_page .zyx_mall_menu i {
+  position: absolute;
+  top: -2px;
+  left: -3px;
+  padding: 0 4px;
+  border-radius: 9px;
+  color: #fff;
+  background: #ff2850;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.zyx_shop_page .zyx_mall_channels {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.zyx_shop_page .zyx_mall_channels::-webkit-scrollbar { display: none; }
+
+.zyx_shop_page .zyx_mall_channels a {
+  position: relative;
+  flex: none;
+  color: rgba(255,255,255,.84);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.zyx_shop_page .zyx_mall_channels a.is-active {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.zyx_shop_page .zyx_mall_channels a.is-active::after {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: #fff;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.zyx_shop_page .zyx_mall_searchrow {
+  position: sticky;
+  top: 42px;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 10px;
+  background: linear-gradient(110deg, #f3444b, #fb344f 62%, #f92756);
+}
+
+.zyx_shop_page .zyx_mall_searchbox {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 38px;
+  padding: 0 4px 0 11px;
+  overflow: hidden;
+  border: 1px solid rgba(254,44,85,.48);
+  border-radius: 22px;
+  color: #252630;
+  background: #fff;
+}
+
+.zyx_shop_page .zyx_mall_searchbox > svg { flex: none; width: 17px; height: 17px; }
+
+.zyx_shop_page .zyx_mall_searchbox input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 7px;
+  border: 0;
+  outline: 0;
+  color: #20212a;
+  background: transparent;
+  font-size: 13px;
+}
+
+.zyx_shop_page .zyx_mall_searchbox input::placeholder { color: #777b85; opacity: 1; }
+
+.zyx_shop_page .zyx_mall_camera {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: #92949b;
+}
+
+.zyx_shop_page .zyx_mall_camera svg { width: 21px; height: 21px; }
+
+.zyx_shop_page .zyx_mall_search_btn {
+  flex: none;
+  height: 31px;
+  padding: 0 13px;
+  border-radius: 18px;
+  color: #fff;
+  background: #f43957;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.zyx_shop_page .zyx_mall_cart {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 36px;
+  color: #fff;
+}
+
+.zyx_shop_page .zyx_mall_cart svg { width: 26px; height: 26px; }
+
+.zyx_shop_page .zyx_mall_cart i {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border: 1px solid #f33d55;
+  border-radius: 9px;
+  color: #fff;
+  background: #f33d55;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 13px;
+  text-align: center;
+}
+
+.zyx_shop_page .zyx_mall_shortcuts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: 3px;
+  padding: 12px 7px 11px;
+  background: #fff;
+}
+
+.zyx_shop_page .zyx_mall_shortcuts a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: #24252d;
+  font-size: 10px;
+  text-align: center;
+}
+
+.zyx_shop_page .zyx_mall_shortcuts b { font-weight: 550; white-space: nowrap; }
+
+.zyx_shop_page .zyx_mall_shortcut_icon {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  color: #22242d;
+}
+
+.zyx_shop_page .zyx_mall_shortcut_icon svg {
+  width: 31px;
+  height: 31px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zyx_shop_page .zyx_mall_icon_wallet { color: #326dc4; }
+.zyx_shop_page .zyx_mall_icon_star { color: #f1b52b; }
+.zyx_shop_page .zyx_mall_icon_clock { color: #3caf67; }
+.zyx_shop_page .zyx_mall_icon_shop { color: #ef765e; }
+
+.zyx_shop_page .zyx_mall_deals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  padding: 9px 9px 10px;
+  background: #fff;
+}
+
+.zyx_shop_page .zyx_mall_deals a {
+  display: flex;
+  min-width: 0;
+  min-height: 82px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 2px 5px;
+  border: 1px solid rgba(247,102,115,.08);
+  border-radius: 12px;
+  color: #171820;
+  background: linear-gradient(145deg, #fff6f3, #fff0f2 72%, #fff9e8);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.zyx_shop_page .zyx_mall_coupon_art {
+  display: grid;
+  width: 45px;
+  height: 39px;
+  place-items: center;
+  border-radius: 50%;
+  color: #f04455;
+  background: radial-gradient(circle, #fff 0 30%, #ffd5d5 31% 48%, #ff8192 49% 63%, #fff1d2 64%);
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 800;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.zyx_shop_page .zyx_mall_banner {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 1fr;
+  gap: 6px;
+  margin: 0 9px 10px;
+  padding: 9px;
+  overflow: hidden;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(112deg, #ff7837 0%, #ff483f 40%, #fb3153 100%);
+  box-shadow: 0 4px 12px rgba(243,54,78,.12);
+}
+
+.zyx_shop_page .zyx_mall_banner_title {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zyx_shop_page .zyx_mall_banner_title b { margin-left: 3px; }
+
+.zyx_shop_page .zyx_mall_banner_offer,
+.zyx_shop_page .zyx_mall_banner_product {
+  position: relative;
+  display: flex;
+  min-height: 57px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5px 7px;
+  border-radius: 9px;
+  color: #d8324b;
+  background: #fff6e9;
+}
+
+.zyx_shop_page .zyx_mall_banner_offer strong { font-size: 22px; line-height: 1; }
+.zyx_shop_page .zyx_mall_banner_offer small { margin-left: 2px; font-size: 12px; }
+.zyx_shop_page .zyx_mall_banner_offer em { font-size: 10px; font-style: normal; }
+.zyx_shop_page .zyx_mall_banner_offer i { position: absolute; right: 4px; top: 50%; padding: 3px 6px; border-radius: 10px; color: #fff; background: #fa4352; font-size: 9px; font-style: normal; transform: translateY(-50%); }
+.zyx_shop_page .zyx_mall_banner_product { align-items: center; background: #fff; text-align: center; }
+.zyx_shop_page .zyx_mall_banner_product i { font-size: 12px; font-style: normal; font-weight: 750; }
+.zyx_shop_page .zyx_mall_banner_product b { margin-top: 4px; color: #f13d50; font-size: 9px; }
+.zyx_shop_page .zyx_mall_banner_food { background: #fff7e8; }
+
+.zyx_shop_page .zyx_mall_recommend {
+  padding: 0 8px 12px;
+}
+
+.zyx_shop_page .zyx_mall_recommend_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 37px;
+  padding: 0 3px;
+}
+
+.zyx_shop_page .zyx_mall_recommend_head h1 {
+  color: #20212a;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.zyx_shop_page .zyx_mall_sorts { display: flex; align-items: center; gap: 5px; }
+
+.zyx_shop_page .zyx_mall_sorts button {
+  padding: 4px 8px;
+  border-radius: 12px;
+  color: #555964;
+  background: #ededf0;
+  font-size: 10px;
+}
+
+.zyx_shop_page .zyx_mall_sorts button.is-active {
+  color: #e8314e;
+  background: #ffe6eb;
+  font-weight: 700;
+}
+
+.zyx_shop_page .zyx_mall_summary {
+  min-height: 19px;
+  padding: 0 3px 6px;
+  color: #898b92;
+  font-size: 10px;
+}
+
+.zyx_shop_page .zyx_mall_grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+}
+
+.zyx_shop_page .zyx_mall_card {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 11px;
+  color: #20212a;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.035);
+}
+
+.zyx_shop_page .zyx_mall_card_link { display: block; color: inherit; }
+
+.zyx_shop_page .zyx_mall_photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.02;
+  overflow: hidden;
+  background: #f0f0f2;
+}
+
+.zyx_shop_page .zyx_mall_photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_shop_page .zyx_mall_photo_tag {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #fff;
+  background: rgba(238,55,79,.94);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.zyx_shop_page .zyx_mall_photo_live {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  padding: 3px 7px;
+  border-radius: 10px;
+  color: #fff;
+  background: rgba(18,20,26,.62);
+  font-size: 9px;
+}
+
+.zyx_shop_page .zyx_mall_card_info { padding: 7px 8px 9px; }
+
+.zyx_shop_page .zyx_mall_product_title {
+  min-height: 34px;
+  color: #262730;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.zyx_shop_page .zyx_mall_product_shop {
+  margin-top: 3px;
+  color: #9b9da3;
+  font-size: 9px;
+}
+
+.zyx_shop_page .zyx_mall_price_row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.zyx_shop_page .zyx_mall_price {
+  color: #e83550;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.zyx_shop_page .zyx_mall_price small { font-size: 10px; }
+.zyx_shop_page .zyx_mall_sales { color: #9b9da3; font-size: 9px; }
+
+.zyx_shop_page .zyx_mall_add {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin-top: 7px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(90deg, #ff3b68, #f72d55);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.zyx_shop_page .zyx_mall_add:disabled { opacity: .6; }
+
+.zyx_shop_page .zyx_mall_empty {
+  grid-column: 1 / -1;
+  padding: 36px 12px;
+  color: #7d8088;
+  background: #fff;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.zyx_shop_page .zyx_mall_empty strong { display: block; margin-bottom: 5px; color: #252630; }
+
+@media (max-width: 360px) {
+  .zyx_shop_page .zyx_mall_channels { gap: 9px; }
+  .zyx_shop_page .zyx_mall_channels a { font-size: 13px; }
+  .zyx_shop_page .zyx_mall_banner { gap: 4px; margin-right: 7px; margin-left: 7px; padding: 7px; }
+  .zyx_shop_page .zyx_mall_banner_product { padding-right: 3px; padding-left: 3px; }
+}

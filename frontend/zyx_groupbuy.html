@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-13 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>团购 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="团购频道 · 大连本地生活团购 · 抖音 App 界面复刻 · 高级网页设计I 三级项目 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_pages.css">
+</head>
+<body class="zyx_app zyx_24001011029" data-student="24001011029" data-author="赵雨欣" data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar zyx_gc_status">
+    <span>15:29
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-left:2px"><path d="M21 3 3 10.6l7.4 2.9 2.9 7.4L21 3z"/></svg>
+    </span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="14" width="3.4" height="6" rx="1"/><rect x="7.2" y="10" width="3.4" height="10" rx="1"/><rect x="12.4" y="6" width="3.4" height="14" rx="1"/><rect x="17.6" y="2.5" width="3.4" height="17.5" rx="1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>
+      <span class="zyx_battery">80</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+    <div class="zyx_gc">
+
+      <!-- 顶部频道栏 -->
+      <div class="zyx_gc_top">
+        <a class="zyx_gc_menu" href="zyx_more.html" aria-label="全部功能">
+          <i>99+</i>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h13M3 17h18"/></svg>
+        </a>
+        <nav class="zyx_gc_tabs" aria-label="频道">
+          <a href="index.html">热点</a>
+          <a href="zyx_live.html">直播</a>
+          <a href="javascript:void(0)">大连</a>
+          <a class="is-on" href="zyx_groupbuy.html">团购</a>
+          <a href="javascript:void(0)">关注<b></b></a>
+          <a href="zyx_shop.html">商城</a>
+          <a href="javascript:void(0)">推荐</a>
+        </nav>
+        <a class="zyx_gc_find" href="zyx_discover.html" aria-label="搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.5 15.5L21 21"/></svg>
+        </a>
+      </div>
+
+      <!-- 搜索行：定位 + 关键词 + 搜索 / 订单 / 扫码 -->
+      <div class="zyx_gc_searchrow">
+        <div class="zyx_gc_pill">
+          <a class="zyx_gc_city" href="javascript:void(0)">大连
+            <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1 3.5h10L6 9.2z"/></svg>
+          </a>
+          <input type="search" id="gcKeyword" placeholder="写真团购" aria-label="搜索团购">
+          <button class="zyx_gc_btn" type="button" id="gcSearch">搜索</button>
+        </div>
+        <a class="zyx_gc_mini" href="zyx_orders.html">
+          <i>2</i>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+          <span>订单</span>
+        </a>
+        <a class="zyx_gc_mini" href="javascript:void(0)" id="gcScan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M4 12h16"/></svg>
+          <span>扫码</span>
+        </a>
+      </div>
+
+      <!-- 金刚区：附近美食 / 休闲娱乐 / 酒店民宿 -->
+      <nav class="zyx_gc_king" aria-label="本地生活分类">
+        <a href="javascript:void(0)" data-gc-cat="附近美食">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <defs><linearGradient id="gcFork" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB347"/><stop offset="1" stop-color="#FF8A2B"/></linearGradient></defs>
+            <rect x="7" y="4" width="8" height="22" rx="4" fill="url(#gcFork)"/>
+            <rect x="9.5" y="24" width="3" height="20" rx="1.5" fill="#FF8A2B"/>
+            <ellipse cx="34" cy="12" rx="8" ry="9" fill="url(#gcFork)"/>
+            <rect x="32.5" y="20" width="3" height="24" rx="1.5" fill="#FF8A2B"/>
+          </svg>
+          <span>附近美食</span>
+        </a>
+        <a href="javascript:void(0)" data-gc-cat="休闲娱乐">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="3" y="3" width="19" height="19" rx="5" fill="#4FC3F7"/>
+            <rect x="26" y="3" width="19" height="19" rx="5" fill="#B388FF"/>
+            <rect x="3" y="26" width="19" height="19" rx="5" fill="#FF8A80"/>
+            <rect x="26" y="26" width="19" height="19" rx="5" fill="#FFD54F"/>
+            <circle cx="12.5" cy="12.5" r="4.6" fill="#fff" opacity=".92"/>
+            <path d="M31 12.5l4.5-5 4.5 5-4.5 5z" fill="#fff" opacity=".92"/>
+            <path d="M12.5 29.5l4 7h-8z" fill="#fff" opacity=".92"/>
+            <rect x="31" y="32" width="9" height="9" rx="2" fill="#fff" opacity=".92"/>
+          </svg>
+          <span>休闲娱乐</span>
+        </a>
+        <a href="javascript:void(0)" data-gc-cat="酒店民宿">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <defs><linearGradient id="gcHotel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD3F5"/><stop offset="1" stop-color="#59A8E0"/></linearGradient></defs>
+            <rect x="6" y="12" width="14" height="32" rx="3" fill="url(#gcHotel)"/>
+            <rect x="21" y="4" width="14" height="40" rx="3" fill="#7FBFEC"/>
+            <rect x="36" y="18" width="10" height="26" rx="3" fill="#A9D6F2"/>
+            <g fill="#fff" opacity=".85">
+              <rect x="9" y="16" width="3" height="3" rx="1"/><rect x="14.5" y="16" width="3" height="3" rx="1"/>
+              <rect x="9" y="22" width="3" height="3" rx="1"/><rect x="14.5" y="22" width="3" height="3" rx="1"/>
+              <rect x="24" y="9" width="3" height="3" rx="1"/><rect x="29.5" y="9" width="3" height="3" rx="1"/>
+              <rect x="24" y="15" width="3" height="3" rx="1"/><rect x="29.5" y="15" width="3" height="3" rx="1"/>
+              <rect x="24" y="21" width="3" height="3" rx="1"/><rect x="29.5" y="21" width="3" height="3" rx="1"/>
+              <rect x="39" y="23" width="3" height="3" rx="1"/><rect x="39" y="29" width="3" height="3" rx="1"/>
+            </g>
+          </svg>
+          <span>酒店民宿</span>
+        </a>
+      </nav>
+      <div class="zyx_gc_dots" aria-hidden="true"><i class="on"></i><i></i></div>
+
+      <!-- 订单提示浮层 -->
+      <div class="zyx_gc_tip" id="gcTip">
+        <p><i></i>团购订单可在这里查看</p>
+        <button type="button" id="gcTipOk">我知道了</button>
+      </div>
+
+      <!-- 双列瀑布流 -->
+      <div class="zyx_gc_list" id="gcList">
+
+        <div class="zyx_gc_col">
+          <!-- 写真团购 -->
+          <a class="zyx_gc_card" href="javascript:void(0)" data-gc-card="瞬境个人写真">
+            <div class="zyx_gc_pic" style="height:196px">
+              <img src="images/zyx_cn_01.png" alt="瞬境圣诞特惠个人写真">
+              <span class="zyx_gc_play">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+              </span>
+              <span class="zyx_gc_ribbon">高定</span>
+              <span class="zyx_gc_tags" style="bottom:34px">
+                <span class="is-price">40 底片全送</span>
+                <span>2枚2选1</span>
+                <span>精修8张</span>
+                <span class="is-dark">一价全包</span>
+              </span>
+              <span class="zyx_gc_dist" style="bottom:8px">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                5.6km
+              </span>
+            </div>
+            <div class="zyx_gc_body">
+              <p class="zyx_gc_title">瞬境 | 圣诞特惠【品质】个人写真 40 底片全送</p>
+              <p class="zyx_gc_note">秒杀中 · 仅剩 2 件</p>
+              <div class="zyx_gc_price"><b>¥489</b><s>¥3053</s><span class="zyx_gc_sold">已售500+</span></div>
+            </div>
+          </a>
+
+          <!-- 甜品团购 -->
+          <a class="zyx_gc_card" href="javascript:void(0)" data-gc-card="趁热集合甜品">
+            <div class="zyx_gc_pic" style="height:176px;background:#F7DCC6">
+              <img src="images/zyx-gb-cake.jpg" alt="趁热集合巧克力甜品" style="object-fit:cover">
+              <span class="zyx_gc_play">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+              </span>
+              <span class="zyx_gc_watermark" style="bottom:36px;color:#C2542B;background:none;font-weight:600">🔥 HOT CRUSH</span>
+              <span class="zyx_gc_dist" style="bottom:8px">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                3.2km
+              </span>
+            </div>
+            <div class="zyx_gc_body">
+              <p class="zyx_gc_title">趁热集合【再创经典】伊朗开心果榛巧冰马卡龙</p>
+              <p class="zyx_gc_note">秒杀中 · 仅剩 15 件</p>
+              <div class="zyx_gc_price"><b>¥39.9</b><s>¥68</s><span class="zyx_gc_sold">已售200+</span></div>
+            </div>
+          </a>
+        </div>
+
+        <div class="zyx_gc_col">
+          <!-- 自助烤肉 -->
+          <a class="zyx_gc_card" href="javascript:void(0)" data-gc-card="西赛德山野自助烤肉">
+            <div class="zyx_gc_pic" style="height:200px">
+              <img src="images/zyx-deal-01.png" alt="西赛德山野自助烤肉">
+              <span class="zyx_gc_play">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+              </span>
+              <span class="zyx_gc_watermark" style="bottom:34px;font-size:15px;color:#3F3A8C">西赛德</span>
+              <span class="zyx_gc_dist" style="bottom:8px">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                1.7km
+              </span>
+            </div>
+            <div class="zyx_gc_body">
+              <p class="zyx_gc_title">西赛德山野自助烤肉【基础档】单人无限量自助烤</p>
+              <p class="zyx_gc_note">享直播价 · 下单返112元</p>
+              <div class="zyx_gc_price"><b>¥67.9</b><s>¥108</s><span class="zyx_gc_sold">已售600+</span></div>
+            </div>
+          </a>
+
+          <!-- 酸奶碗 -->
+          <a class="zyx_gc_card" href="javascript:void(0)" data-gc-card="源麦甜饱饱碗">
+            <div class="zyx_gc_pic" style="height:196px;background:#EAF5FB">
+              <img src="images/zyx-gb-yogurt.jpg" alt="源麦甜饱饱碗">
+              <span class="zyx_gc_watermark" style="bottom:34px;font-size:14px;color:#2E6E9E">饱饱碗（戚风款）</span>
+              <span class="zyx_gc_dist" style="bottom:8px">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                1.2km
+              </span>
+            </div>
+            <div class="zyx_gc_body">
+              <p class="zyx_gc_title">源麦甜 | 饱饱碗 新西兰安佳奶油 冷链到家</p>
+              <p class="zyx_gc_note">享直播价 · 下单返 8 元</p>
+              <div class="zyx_gc_price"><b>¥19.9</b><s>¥32</s><span class="zyx_gc_sold">已售1.2万</span></div>
+            </div>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <nav class="zyx_tabbar zyx_tabbar_real" aria-label="底部导航">
+      <a class="zyx_tabbar_item zyx_is_active" href="index.html">
+        <span class="zyx_tb_label">首页<i class="zyx_tab_arrows"><svg viewBox="0 0 628 628" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"  ><path fill="currentColor" d="m384.438 72.75 2.525-.062c5.131-.033 8.549.539 13.037 3.312v2l5 1 1 3 1.875.375L410 83l3 5 2 .5 2 .5 1.438 2.438c1.331 2.76 1.331 2.76 4.062 3.562 3.251 1.3 3.762 3.053 5.5 6q1.99.544 4 1l2 4 1.875.375c3.335.98 4.252 3.815 6.125 6.625q1.99.544 4 1l3 5 2 .5 2 .5 3 5q1.99.544 4 1l.938 1.938L462 130l2.5 1 2.5 1 2 4 2.5 1 2.5 1 2 4 2.438.938c3.28 1.36 3.799 3.073 5.562 6.062l2 .5 2 .5 3 5 2 .5 2 .5 3 5 2 .5 2 .5 3 5 2 .5 2 .5 1.438 2.438c1.894 3.106 3.264 3.293 6.562 4.562l2 4 2.5 1 2.5 1q1.025 1.987 2 4l1.813.438c3.382.87 4.953 2.966 7.187 5.562q.516 1.995 1 4a273 273 0 0 0 2.938 6.25c4.732 10.181 6.623 19.176 3.875 30.25-2.413 7.982-5.776 14.901-11.481 21.027-1.552 1.643-1.552 1.643-3.332 4.473l-2.062.5-1.938.5-1 3-1.937.438L519 262a90 90 0 0 0-2 4l-3 1-2 3-2 .438-2 .562a90 90 0 0 0-2 4l-3 1-2 3-2.062.5-1.938.5-1 3-1.937.438L492 284a90 90 0 0 0-2 4l-3 1-1 2-1.937.375L482 292a90 90 0 0 0-2 4l-3 1-2 3-2.062.5-1.938.5-1 3-1.937.438L466 305l-1 2-1 2q-1.99.544-4 1l-1 3-4 1-1 3-1.937.438L450 318l-1 2-1 2q-1.99.544-4 1l-1 3-1.937.438L439 327a90 90 0 0 0-2 4l-3 1-2 3-2.062.5-1.938.5-1 3-1.937.438L423 340a90 90 0 0 0-2 4l-3 1-2 3-2.062.5-1.938.5-1 3c-4.49 1.861-9.283 2.861-14 4v2l107 1v2l2.852.586 3.773.789 3.727.773c3.334.779 6.477 1.56 9.648 2.852l2 3 3 1a75 75 0 0 1 2 4 161 161 0 0 0 3.375 4.125c3.661 4.615 5.83 9.288 7.625 14.875l.582 1.79c1.912 10.114 1.2 21.058-3.582 30.21-3.363 5.857-7.46 11.019-12 16l-2 2.313c-2.51 2.117-4.855 2.817-8 3.687l-3 1a85 85 0 0 1-7 2v1l-231 1 3 5q1.99.544 4 1l2 4 1.875.375c3.335.98 4.252 3.815 6.125 6.625q1.99.544 4 1l3 5 2 .5 2 .5 3 5q1.99.544 4 1c1 1.75 1 1.75 2 4l1.875 2.25c6.58 8.515 8.654 17.925 8.438 28.566-.94 9.57-4.427 17.666-10.313 25.184l-1.32 1.707c-1.182 1.468-2.43 2.883-3.68 4.293l-2.437 2.813c-2.928 2.499-4.774 2.923-8.563 3.187v2c-4.123 1.543-7.553 2.256-11.95 2.266l-3.318.007-3.42-.023-3.455.023-3.306-.007-3.01-.007C266 558 266 558 263 556a280 280 0 0 0-4-1 88 88 0 0 1-4-2v-2l-2.437-.375L250 550l-1-2-3-1-.937-2-1.063-2-1.875-.375c-3.335-.98-4.252-3.815-6.125-6.625a93 93 0 0 0-4-1l-3-5-2-.5-2-.5-1.437-2.437c-1.895-3.107-3.265-3.294-6.563-4.563l-2-4-2.5-1-2.5-1a179 179 0 0 1-2-4l-1.937-.437L204 511l-1.437-2.437c-1.895-3.107-3.265-3.294-6.563-4.563a179 179 0 0 1-2-4l-1.937-.437L190 499l-1.437-2.437c-1.332-2.76-1.332-2.76-4.063-3.563-3.251-1.3-3.762-3.053-5.5-6l-2-.5-2-.5-1.437-2.437c-1.332-2.76-1.332-2.76-4.063-3.563-3.251-1.3-3.762-3.053-5.5-6l-2-.5-2-.5-3-5-2-.5-2-.5-3-5-2-.5-2-.5-1.437-2.437c-1.895-3.107-3.265-3.294-6.563-4.563l-2-4-2.437-.937c-3.29-1.365-3.768-3.071-5.563-6.063l-2.437-.875c-3.143-1.38-3.933-3.079-5.461-6.066-1.237-2.312-2.67-4.406-4.165-6.559-6.743-10.012-7.597-19.643-6.937-31.5 1.084-6.706 3.924-12.02 7.598-17.676 1.432-2.375 2.397-4.745 3.402-7.324 1.643-2.09 2.446-2.882 5.063-3.437L127 369a90 90 0 0 0 2-4l3-1 1-2 3-1 1-2 3-1 2.438-2.437c2.25-2.25 3.76-3.262 6.562-4.563l1-2 3-1 1-2 3-1 1-2 2-.437 2-.563 1-3 3-1 1-2 3-1 2-3 3-1 1-2 3-1 1-2 3-1 2-3 3-1 1-2 3-1 1-2c2.063-.625 2.063-.625 4-1v-2l1.938-.312L201 312l1-3 3-1 2.438-2.437c2.25-2.25 3.76-3.262 6.562-4.563l1-2 3-1 2-3 3-1 1-2 3-1 1-2 2-.437 2-.563 1-3 3-1 2-3 3-1 1.379-1.492c2.11-1.964 3.736-2.166 6.559-2.633 3.512-.584 3.512-.584 6.968-1.418 10.26-2.24 23.462-.656 33.094 3.543l2 3 3 1c1.008 1.832 1.008 1.832 2 4a126 126 0 0 0 2.875 3.688c6.577 8.619 8.503 17.18 8.406 27.89-.688 8.372-4.169 14.928-9.281 21.422l-1 2-1.937.375L293 342a90 90 0 0 0-2 4l-3 1-1 2-2 .438-2 .562-1 3-4 1-1 3-3 1h103v-2l-2.937.313c-5.021.03-9.052-2.473-13.063-5.313l-1-2-3-1a77 77 0 0 1-2-4 171 171 0 0 0-3.375-4.062c-6.197-7.889-8.738-16.957-8.625-26.938.601-7.75 2.954-13.452 7-20l1.027-2.219L352 289a93 93 0 0 1 4-1l1-3 4-1 1-3 4-1 1-3 3-1 2-3 3-1v-1l-230-1v-2a819 819 0 0 0-4.687-1.937l-2.637-1.09c-2.628-1.048-2.628-1.048-5.32-1.414-2.742-.65-3.576-1.427-5.356-3.559l-1.395-1.508c-8.829-10.07-14.607-20.26-15.105-33.992.302-9.23 3.363-17.35 7.5-25.5l1-3 1.875-.875c2.797-1.48 3.542-3.44 5.125-6.125l3-1 1-2 2.813-.437c3.376-.596 4.577-1.475 7.187-3.563 2.812-.89 5.364-1.128 8.303-1.139l2.6-.016 2.841-.003 3.03-.015q5.04-.022 10.079-.032l7.213-.03q7.773-.032 15.545-.056 11.237-.035 22.475-.08 18.232-.071 36.464-.132 17.71-.058 35.422-.125l2.205-.008 10.953-.041q45.435-.17 90.87-.323c-2.052-2.248-3.007-3.002-6-4l-.875-1.937c-.985-2.319-.985-2.319-3.687-3.125L375 170l-1-3-1.875-.375L370 166l-3-5-2-.5-2-.5-3-5-2-.5-2-.5-3-5a93 93 0 0 0-4-1 78 78 0 0 1-2-4 601 601 0 0 0-2.937-4.687C338.067 129.197 336.77 119.658 338 108c2.196-10.246 8.332-18.19 15-26l1-2 3-1 1.383-1.492c2.095-1.954 3.688-2.164 6.492-2.633l2.555-.445L370 74l2.23-.54c4.068-.676 8.09-.685 12.207-.71M384 357v1h7v-1zM267 556l4 1Z"/><path fill="currentColor" d="m386 178 2 2H148v-1a112039 112039 0 0 1 101.575-.537l2.155-.01q17.292-.087 34.585-.19 17.734-.101 35.467-.182 9.965-.044 19.93-.107 9.369-.059 18.738-.094 3.449-.015 6.896-.041c3.126-.023 6.252-.034 9.378-.042l2.789-.029c2.163.001 4.327.106 6.487.232M544 396h1v18h-1z"/><path fill="currentColor" d="M336 108h1v17h-1z"/><path fill="currentColor" d="M271 558h16v1h-16z"/><path fill="currentColor" d="M107 398h1v16h-1z"/><path fill="currentColor" d="M258 272h14v1h-14z"/><path fill="currentColor" d="M109 217h1v14h-1z"/><path fill="currentColor" d="M308 308h1v13h-1z"/><path fill="currentColor" d="M324 508h1v12h-1z"/><path fill="currentColor" d="M545 216h1v10h-1z"/><path fill="currentColor" d="M375 71h10v1h-10z"/><path fill="currentColor" d="M342 317h1v7h-1z"/><path fill="currentColor" d="m139 267 6 1c-1.875.625-1.875.625-4 1z"/><path fill="currentColor" d="M504 360h6v1h-6z"/><path fill="currentColor" d="M342 306h1v6h-1z"/><path fill="currentColor" d="M385 72h6v1h-6z"/><path fill="currentColor" d="M323 503h1v5h-1z"/><path fill="currentColor" d="M108 393h1v5h-1z"/><path fill="currentColor" d="M307 303h1v5h-1z"/><path fill="currentColor" d="m133 264 4 2-4-1z"/><path fill="currentColor" d="M110 231h1v5h-1zM544 226h1v5h-1z"/><path fill="currentColor" d="M544 211h1v5h-1z"/><path fill="currentColor" d="M370 72h5v1h-5z"/><path fill="currentColor" d="m323 521 1 4Z"/><path fill="currentColor" d="m322 499 1 4Z"/><path fill="currentColor" d="m507 449 4 1Z"/><path fill="currentColor" d="m543 414 1 4Z"/><path fill="currentColor" d="m108 414 1 4Z"/><path fill="currentColor" d="m373 356 4 1Z"/><path fill="currentColor" d="m343 324 1 4Z"/><path fill="currentColor" d="m307 321 1 4Z"/><path fill="currentColor" d="m341 312 1 4Z"/><path fill="currentColor" d="m343 302 1 4Z"/><path fill="currentColor" d="m273 273 4 1Z"/><path fill="currentColor" d="m254 273 4 1Z"/><path fill="currentColor" d="m543 231 1 4ZM110 213l1 4Z"/><path fill="currentColor" d="m144 180 4 1Z"/><path fill="currentColor" d="m337 125 1 4Z"/><path fill="currentColor" d="m337 104 1 4Z"/><path fill="currentColor" d="m514 447 3 1Z"/><path fill="currentColor" d="m513 362 3 1Z"/><path fill="currentColor" d="m510 361 3 1Z"/><path fill="currentColor" d="m397 356 3 1Z"/><path fill="currentColor" d="m400 355 3 1Z"/><path fill="currentColor" d="m280 275 3 1Z"/><path fill="currentColor" d="m248 275 3 1Z"/><path fill="currentColor" d="m277 274 3 1Z"/><path fill="currentColor" d="m251 274 3 1Z"/><path fill="currentColor" d="m364 74 3 1Z"/><path fill="currentColor" d="m367 73 3 1Z"/><path fill="currentColor" d="m261 555 2 1Z"/><path fill="currentColor" d="m297 554 2 1Z"/><path fill="currentColor" d="m253 551 2 1Z"/><path fill="currentColor" d="m516 363 2 1Z"/><path fill="currentColor" d="m403 354 2 1Z"/><path fill="currentColor" d="m137 266 2 1Z"/><path fill="currentColor" d="m132 185 2 1Z"/><path fill="currentColor" d="m134 184 2 1Z"/><path fill="currentColor" d="m136 183 2 1Z"/><path fill="currentColor" d="m138 182 2 1Z"/><path fill="currentColor" d="m400 77 2 1Z"/></svg></i></span>
+      </a>
+      <a class="zyx_tabbar_item" href="zyx_friends.html">
+        <span class="zyx_tb_label">朋友</span>
+      </a>
+      <span class="zyx_tabbar_plus"><a href="zyx_camera.html" aria-label="拍摄"><i class="zyx_plus_box zyx_plus_real"></i></a></span>
+      <a class="zyx_tabbar_item" href="zyx_message.html">
+        <span class="zyx_tb_label">消息</span>
+      </a>
+      <a class="zyx_tabbar_item" href="profile.html">
+        <span class="zyx_tb_label">我</span>
+      </a>
+    </nav>
+
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
+<script>
+/**
+ * 团购频道页交互
+ * 作者：24001011029 赵雨欣；时间：2026-12-13
+ */
+(function () {
+  'use strict';
+  function toast(msg) {
+    var el = document.getElementById('zyxToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'zyxToast';
+      el.style.cssText = 'position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:11px 18px;border-radius:10px;background:rgba(0,0,0,.82);color:#fff;font-size:13.5px;z-index:99;pointer-events:none;opacity:0;transition:opacity .2s';
+      document.querySelector('.zyx_phone').appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.style.opacity = '0'; }, 1600);
+  }
+
+  document.getElementById('gcTipOk').addEventListener('click', function () {
+    document.getElementById('gcTip').classList.add('is-hidden');
+  });
+
+  document.getElementById('gcSearch').addEventListener('click', function () {
+    var kw = document.getElementById('gcKeyword').value.trim() || '写真团购';
+    toast('搜索「' + kw + '」的团购');
+  });
+
+  document.getElementById('gcScan').addEventListener('click', function () {
+    toast('演示环境：调起扫一扫');
+  });
+
+  document.querySelectorAll('.zyx_gc_king a').forEach(function (a) {
+    a.addEventListener('click', function () { toast('进入「' + a.dataset.gcCat + '」分类'); });
+  });
+
+  document.querySelectorAll('.zyx_gc_card').forEach(function (a) {
+    a.addEventListener('click', function () { toast('打开团购详情：' + a.dataset.gcCard); });
+  });
+
+  document.querySelectorAll('.zyx_gc_tabs a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (a.getAttribute('href') === 'javascript:void(0)') {
+        e.preventDefault();
+        toast('切换到「' + a.textContent.trim() + '」频道');
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

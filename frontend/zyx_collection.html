@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-12 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>合集连播 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="合集与连播 · 抖音 App 界面复刻 · 高级网页设计I 三级项目 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_ext.css">
+</head>
+<body class="zyx_app zyx_24001011029" data-student="24001011029" data-author="赵雨欣" data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar">
+    <span>23:10</span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg>
+      <span class="zyx_battery">86</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+    <div class="zyx_x_page">
+
+      <!-- 网页元素：顶部导航 -->
+      <div class="zyx_x_navbar">
+        <a class="zyx_x_back" href="index.html" aria-label="返回首页" data-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <span>返回</span>
+        </a>
+        <h1 class="zyx_x_title" data-title>合集</h1>
+        <span class="zyx_x_nav_action" data-count>加载中</span>
+      </div>
+
+      <!-- 网页元素：合集列表视图 -->
+      <div data-list-view>
+        <div class="zyx_x_tabs">
+          <label class="zyx_x_tab is_active" style="padding:4px 12px;display:flex;align-items:center;gap:6px">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+            <input type="search" placeholder="搜索合集" aria-label="搜索合集" data-search
+                   style="width:150px;background:transparent;border:0;outline:none;color:inherit;font-size:12px">
+          </label>
+        </div>
+        <div class="zyx_x_wrap" data-collections></div>
+        <div class="zyx_x_empty" data-list-empty hidden>
+          <strong>还没有匹配的合集</strong>
+          换个关键词试试，或到首页看看推荐
+        </div>
+      </div>
+
+      <!-- 网页元素：合集详情 / 连播视图 -->
+      <div data-detail-view hidden>
+        <div class="zyx_x_wrap">
+          <div class="zyx_x_card">
+            <div class="zyx_x_row">
+              <img class="zyx_x_thumb_wide" src="" alt="" data-detail-cover>
+              <div class="zyx_x_grow">
+                <p class="zyx_x_strong" data-detail-title></p>
+                <p class="zyx_x_muted" data-detail-desc></p>
+                <p class="zyx_x_muted" data-detail-meta></p>
+              </div>
+            </div>
+            <div class="zyx_x_actions">
+              <a class="zyx_x_btn" href="#" data-play-all>连播第 1 集</a>
+            </div>
+          </div>
+        </div>
+        <div class="zyx_x_wrap" data-episodes></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="zyx_x_toast" data-ext-toast></div>
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
+<script src="js/zyx_ext-api.js"></script>
+<script src="js/zyx_collection.js"></script>
+</body>
+</html>

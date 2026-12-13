@@ -83,10 +83,41 @@
   inset: 0;
 }
 
-.zyx_feed_media img {
+.zyx_feed_media img,
+.zyx_feed_media video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* 两条本地视频叠放播放，只有当前一条可见 */
+video[data-zyx-video] {
+  display: none;
+}
+
+video[data-zyx-video].zyx_is_active {
+  display: block;
+}
+
+.zyx_video_next {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  z-index: 30;
+  padding: 5px 12px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  background-color: rgba(0, 0, 0, .45);
+  cursor: pointer;
+}
+
+.zyx_video_next span {
+  margin-left: 6px;
+  opacity: .75;
 }
 
 /* 底部渐变遮罩：保证作者信息可读（同 App 效果） */
@@ -98,6 +129,27 @@
   left: 0;
   height: 260px;
   background: linear-gradient(transparent, rgba(0, 0, 0, .78));
+}
+
+/* 视频播放进度条：贴在视频画面底边，随播放实时推进 */
+.zyx_feed_progress {
+  position: absolute;
+  right: 0;
+  bottom: var(--tabbar-h);
+  left: 0;
+  z-index: 39;
+  height: 2px;
+  background-color: rgba(255, 255, 255, .2);
+  pointer-events: none;
+}
+
+.zyx_feed_progress_bar {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, var(--dy-cyan), var(--dy-red));
+  transition: width .25s linear;
 }
 
 /* 顶部：菜单（99+ 徽标）+ 频道 tabs（红点提示）+ 搜索 */
@@ -270,6 +322,19 @@
   height: 33px;
 }
 
+.zyx_feed_act.zyx_is_on {
+  color: #FE2C55;
+}
+
+.zyx_feed_act.zyx_is_on svg {
+  fill: #FE2C55;
+  stroke: #FE2C55;
+}
+
+.zyx_feed_act.zyx_is_on svg circle {
+  fill: #FE2C55;
+}
+
 .zyx_feed_act_share svg {
   width: 28px;
   height: 28px;
@@ -379,25 +444,6 @@
   flex: 0 0 auto;
 }
 
-/* 底部细进度条（app-body 已排除底部导航，故贴底即可） */
-.zyx_feed_progress {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 25;
-  height: 2px;
-  background-color: rgba(255, 255, 255, .28);
-}
-
-.zyx_feed_progress i {
-  display: block;
-  width: 32%;
-  height: 100%;
-  background-color: #fff;
-}
-
-
 /* ============================================================
    ② 发现 · 搜索
 ============================================================ */
@@ -436,6 +482,24 @@
 }
 
 .zyx_search_box input::placeholder {
+  color: var(--dy-text-dim);
+}
+
+/* iconfont 字体图标尺寸适配（字体文件本地，无 CDN） */
+.zyx_feed_act .zyx_icon {
+  font-size: 33px;
+  line-height: 1;
+  color: currentColor;
+}
+.zyx_feed_act_share .zyx_icon {
+  font-size: 28px;
+}
+.zyx_feed_act.zyx_is_on .zyx_icon {
+  color: #FE2C55;
+}
+.zyx_search_box .zyx_icon {
+  font-size: 16px;
+  line-height: 1;
   color: var(--dy-text-dim);
 }
 
@@ -1122,27 +1186,7 @@
   height: 12px;
 }
 
-/* 本页底部导航为白色（App「我」页风格） */
-.zyx_page_profile .zyx_tabbar {
-  background-color: #fff;
-  border-top-color: rgba(0, 0, 0, .08);
-}
-
-.zyx_page_profile .zyx_tabbar_item {
-  color: #9b9ea6;
-}
-
-
-
-.zyx_page_profile .zyx_tabbar_item.zyx_is_active {
-  color: #161823;
-}
-
-.zyx_page_profile .zyx_tabbar_plus a {
-  width: 52px;
-  height: 36px;
-  color: #161823;
-}
+/* 本页底部导航统一为黑色（真机首页风格，与其他页一致） */
 
 
 /* ============================================================
@@ -1157,7 +1201,8 @@
   background-color: var(--dy-panel-2);
 }
 
-.zyx_pub_preview img {
+.zyx_pub_preview img,
+.zyx_pub_preview video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1757,27 +1802,7 @@
   color: #3d3f47;
 }
 
-/* 本页底部导航同为白色 */
-.zyx_page_more .zyx_tabbar {
-  background-color: #fff;
-  border-top-color: rgba(0, 0, 0, .08);
-}
-
-.zyx_page_more .zyx_tabbar_item {
-  color: #9b9ea6;
-}
-
-
-
-.zyx_page_more .zyx_tabbar_item.zyx_is_active {
-  color: #161823;
-}
-
-.zyx_page_more .zyx_tabbar_plus a {
-  width: 52px;
-  height: 36px;
-  color: #161823;
-}
+/* 本页底部导航统一为黑色（真机首页风格，与其他页一致） */
 
 /* ============================================================
    ⑩ 观看历史（对照 App 截图：浅色顶栏 + 分类 tabs + 三列封面栅格）
@@ -4018,5 +4043,4922 @@
 @media (min-width: 521px) and (max-height: 900px) {
   :root {
     --phone-h: 740px;
+  }
+}
+
+
+/* ============================================================
+   我的预约（预约 / 开播通知）
+============================================================ */
+.zyx_page_appointment .zyx_status_bar {
+  color: #161823;
+  background-color: #fff;
+}
+
+.zyx_page_appointment .zyx_battery {
+  border-color: rgba(0, 0, 0, .65);
+}
+
+.zyx_page_appointment .zyx_app_body {
+  top: 0;
+  bottom: 0;
+  padding-top: var(--statusbar-h);
+  color: #161823;
+  background-color: #fff;
+}
+
+.zyx_apt_nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px;
+}
+
+.zyx_apt_back {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  color: #161823;
+  font-size: 13px;
+}
+
+.zyx_apt_back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.zyx_apt_nav h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.zyx_apt_link {
+  flex: 0 0 auto;
+  color: #8a8b99;
+  font-size: 13px;
+}
+
+.zyx_page_appointment .zyx_tabswitch_nav {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 16px;
+  border-bottom-color: #ececf1;
+}
+
+.zyx_page_appointment .zyx_tabswitch_nav label {
+  flex: 1;
+  justify-content: center;
+  color: #8a8b99;
+  font-size: 14px;
+}
+
+.zyx_page_appointment .zyx_tabswitch_nav label:has(input:checked) {
+  color: #161823;
+}
+
+.zyx_page_appointment .zyx_tabswitch_nav label:has(input:checked)::after {
+  right: 34%;
+  left: 34%;
+  background-color: #161823;
+}
+
+.zyx_apt_empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 460px;
+}
+
+.zyx_apt_empty_art {
+  width: 265px;
+  height: auto;
+}
+
+.zyx_apt_empty p {
+  margin: 12px 0 0;
+  color: #9a9ba6;
+  font-size: 13px;
+}
+
+.zyx_apt_history {
+  position: absolute;
+  right: 0;
+  bottom: 28px;
+  left: 0;
+  color: #8a8b99;
+  font-size: 13px;
+  text-align: center;
+}
+
+.zyx_apt_list_head {
+  margin: 0;
+  padding: 16px 16px 6px;
+  color: #9a9ba6;
+  font-size: 13px;
+}
+
+.zyx_apt_list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zyx_apt_row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+}
+
+.zyx_apt_avatar {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: #f1f2f6;
+}
+
+.zyx_apt_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_apt_name {
+  flex: 1;
+  overflow: hidden;
+  color: #161823;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zyx_apt_set {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 6px;
+  color: #8a8b99;
+  font-size: 12px;
+  background-color: #f4f4f6;
+  cursor: pointer;
+}
+
+
+/* ============================================================
+   私信聊天窗口
+============================================================ */
+.zyx_page_chat .zyx_app_body {
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: var(--statusbar-h);
+  color: #fff;
+  background-color: #161823;
+}
+
+.zyx_chat_nav {
+  display: flex;
+  flex: 0 0 46px;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--dy-border);
+}
+
+.zyx_chat_back {
+  display: flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #fff;
+}
+
+.zyx_chat_back svg {
+  width: 20px;
+  height: 20px;
+}
+
+.zyx_chat_title {
+  flex: 1;
+  text-align: center;
+}
+
+.zyx_chat_title b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zyx_chat_title span {
+  display: block;
+  margin-top: 1px;
+  color: #4ad48b;
+  font-size: 10px;
+}
+
+.zyx_chat_more {
+  display: flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--dy-text-dim);
+}
+
+.zyx_chat_more svg {
+  width: 20px;
+  height: 20px;
+}
+
+.zyx_chat_list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px 92px;
+}
+
+.zyx_chat_time {
+  margin: 0 0 14px;
+  color: var(--dy-text-dim);
+  font-size: 11px;
+  text-align: center;
+}
+
+.zyx_chat_row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.zyx_chat_row_right {
+  justify-content: flex-end;
+}
+
+.zyx_chat_avatar {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.zyx_chat_bubble {
+  max-width: 72%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-word;
+  background-color: var(--dy-panel-2);
+}
+
+.zyx_chat_row_right .zyx_chat_bubble {
+  background-color: #FE2C55;
+}
+
+.zyx_chat_me {
+  display: flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  background-color: #3a3c48;
+}
+
+.zyx_chat_bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--dy-border);
+  background-color: #1F212B;
+}
+
+.zyx_chat_tool {
+  display: flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 20px;
+  background-color: #2A2C38;
+  cursor: pointer;
+}
+
+.zyx_chat_input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 17px;
+  outline: none;
+  color: #fff;
+  font-size: 13px;
+  background-color: #2A2C38;
+}
+
+.zyx_chat_input::placeholder {
+  color: var(--dy-text-dim);
+}
+
+.zyx_chat_send {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  color: #fff;
+  font-size: 13px;
+  background-color: #FE2C55;
+  cursor: pointer;
+}
+
+
+/* 发现页搜索历史 */
+.zyx_search_history {
+  margin-top: 12px;
+}
+
+button.zyx_section_more {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+
+/* 个人中心：粉丝/关注列表与收藏/喜欢 */
+.zyx_prof_sheet [hidden] {
+  display: none !important;
+}
+
+.zyx_prof_panel {
+  margin-top: 10px;
+}
+
+.zyx_prof_panel_head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #eee;
+}
+
+.zyx_prof_panel_head button {
+  border: 0;
+  color: #555;
+  font-size: 13px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zyx_prof_panel_head b {
+  flex: 1;
+  text-align: center;
+}
+
+.zyx_prof_people_list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zyx_prof_person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f4f4f6;
+}
+
+.zyx_prof_person img {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.zyx_prof_person_body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.zyx_prof_person_body b {
+  color: #161823;
+  font-size: 14px;
+}
+
+.zyx_prof_person_body small {
+  margin-top: 2px;
+  color: #9a9ba6;
+  font-size: 11px;
+}
+
+.zyx_prof_follow {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  color: #FE2C55;
+  font-size: 12px;
+  background-color: #f4f4f6;
+  cursor: pointer;
+}
+
+.zyx_work_card {
+  position: relative;
+}
+
+.zyx_work_label {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 16px 8px 6px;
+  color: #fff;
+  font-size: 10px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .65));
+}
+
+.zyx_prof_empty {
+  padding: 40px 0;
+  color: #9a9ba6;
+  font-size: 13px;
+  text-align: center;
+}
+
+
+/* ============================================================
+   我的功能 / 服务挂件
+============================================================ */
+.zyx_fn_section {
+  margin-top: 18px;
+  padding: 0 18px;
+}
+
+.zyx_fn_section h2,
+.zyx_wd_out h2 {
+  margin: 0 0 18px;
+  color: #9a9ba6;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.zyx_fn_grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px 6px;
+}
+
+.zyx_fn_item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  color: #161823;
+  font-size: 11px;
+  text-align: center;
+}
+
+.zyx_fn_item svg {
+  width: 26px;
+  height: 26px;
+}
+
+.zyx_fn_tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  padding: 8px 10px;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 11px;
+  background-color: #2B2D38;
+}
+
+.zyx_fn_tip::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: #2B2D38;
+  content: '';
+}
+
+.zyx_wd_notice {
+  margin: 16px 0 14px;
+  color: #9a9ba6;
+  font-size: 12px;
+  text-align: center;
+}
+
+.zyx_wd_preview {
+  margin: 0 16px;
+  border: 1px solid #ededf2;
+  border-radius: 14px;
+  background-color: #fff;
+  overflow: hidden;
+}
+
+.zyx_wd_hero {
+  position: relative;
+  height: 108px;
+  padding: 52px 14px 0;
+  text-align: center;
+  background: linear-gradient(135deg, #d9e8d0, #e8d7b4);
+}
+
+.zyx_wd_hero .zyx_avatar {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 2px solid rgba(255, 255, 255, .85);
+}
+
+.zyx_wd_hero b {
+  display: block;
+  font-size: 13px;
+}
+
+.zyx_wd_hero small {
+  display: block;
+  margin-top: 2px;
+  color: #fff;
+  font-size: 9px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+
+.zyx_wd_stats {
+  display: flex;
+  gap: 18px;
+  padding: 10px 14px;
+  font-size: 10px;
+  color: #7a7d85;
+}
+
+.zyx_wd_stats b {
+  color: #161823;
+  font-size: 12px;
+}
+
+.zyx_wd_widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 10px;
+  padding: 9px;
+  border-radius: 8px;
+  background-color: #F6F6F8;
+}
+
+.zyx_wd_widget_icon {
+  display: flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  color: #fff;
+  background-color: #B8BAC3;
+}
+
+.zyx_wd_widget_icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.zyx_wd_widget_text {
+  display: flex;
+  flex-direction: column;
+}
+
+.zyx_wd_widget_text b {
+  font-size: 12px;
+}
+
+.zyx_wd_widget_text small {
+  color: #9a9ba6;
+  font-size: 9px;
+}
+
+.zyx_wd_actions {
+  display: flex;
+  gap: 2px;
+  padding: 0 12px 16px;
+}
+
+.zyx_wd_follow {
+  flex: 1;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  background-color: #F8AFC0;
+  cursor: pointer;
+}
+
+.zyx_wd_arrow {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px 0 0 6px;
+  color: #fff;
+  background-color: #F8AFC0;
+  cursor: pointer;
+}
+
+.zyx_wd_out {
+  margin-top: 20px;
+  padding: 0 16px;
+}
+
+.zyx_wd_card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background-color: #fff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .06);
+}
+
+
+/* 评论抽屉 */
+.zyx_comment_drawer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  height: 55%;
+  padding: 12px;
+  border-radius: 16px 16px 0 0;
+  background-color: #fff;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, .18);
+}
+
+.zyx_comment_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.zyx_comment_head b {
+  color: #161823;
+  font-size: 14px;
+}
+
+.zyx_comment_head button {
+  border: 0;
+  color: #8a8b99;
+  font-size: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zyx_comment_list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 0;
+}
+
+.zyx_comment_list p {
+  margin: 0 0 10px;
+  color: #161823;
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.zyx_comment_input {
+  flex: 0 0 34px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 17px;
+  outline: none;
+  color: #161823;
+  font-size: 12px;
+  background-color: #f4f4f6;
+}
+
+.zyx_comment_send {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 17px;
+  color: #fff;
+  font-size: 12px;
+  background-color: #FE2C55;
+  cursor: pointer;
+}
+
+.zyx_comment_drawer .zyx_comment_input + .zyx_comment_send {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.zyx_upload_input {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px dashed #cfd1d8;
+  border-radius: 8px;
+  color: #7a7d85;
+  font-size: 12px;
+  background-color: #f9f9fb;
+}
+
+.zyx_pub_msg {
+  margin: 8px 12px 0;
+  color: #FE2C55;
+  font-size: 12px;
+  text-align: center;
+  word-break: break-all;
+}
+
+.zyx_toast {
+  position: absolute;
+  bottom: 96px;
+  left: 50%;
+  z-index: 90;
+  padding: 8px 16px;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  background-color: rgba(0, 0, 0, .78);
+}
+
+/* ============================================================
+   2026-12-13 还原度修正：旋转唱片 / 评论细条与半屏面板 / 朋友页 / 经验页
+   作者：24001011029 赵雨欣
+   ============================================================ */
+
+/* ---------- 顶部频道：3 个频道，间距对齐真机 ---------- */
+.zyx_feed_tabs {
+  gap: 24px;
+  padding-left: 4px;
+}
+
+.zyx_feed_tabs a {
+  font-size: 16px;
+}
+
+/* ---------- 右侧互动栏最下方：旋转唱片 ---------- */
+.zyx_feed_disc {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background-color: #0b0b0b;
+  box-shadow: 0 0 0 7px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .4);
+  animation: zyx_disc_spin 6s linear infinite;
+}
+
+.zyx_feed_disc img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  opacity: .92;
+}
+
+.zyx_feed_disc::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 2.5px, rgba(0, 0, 0, .8) 3px);
+  transform: translate(-50%, -50%);
+}
+
+.zyx_feed_disc_note {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+.zyx_feed_disc_note svg {
+  width: 11px;
+  height: 11px;
+}
+
+@keyframes zyx_disc_spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- 文案下方：背景音乐名 ---------- */
+.zyx_feed_music {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, .92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+}
+
+.zyx_feed_music svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.zyx_feed_music span {
+  max-width: 210px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 评论区：底部细条 ---------- */
+.zyx_cmt_bar {
+  position: absolute;
+  right: 0;
+  bottom: var(--tabbar-h);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 12px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0));
+}
+
+.zyx_cmt_input {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, .68);
+  background-color: rgba(255, 255, 255, .16);
+}
+
+.zyx_cmt_icons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #fff;
+}
+
+.zyx_cmt_icons span {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.zyx_cmt_icons svg {
+  width: 24px;
+  height: 24px;
+}
+
+.zyx_cmt_icons b {
+  margin-left: 3px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ---------- 评论区：半屏面板 ---------- */
+.zyx_cmt_mask {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  background-color: rgba(0, 0, 0, .45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s ease;
+}
+
+.zyx_cmt_mask.is_open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.zyx_cmt_sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  height: 64%;
+  border-radius: 14px 14px 0 0;
+  background-color: #161823;
+  transform: translateY(100%);
+  transition: transform .28s cubic-bezier(.32, .72, 0, 1);
+}
+
+.zyx_cmt_sheet.is_open {
+  transform: translateY(0);
+}
+
+.zyx_cmt_head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.zyx_cmt_head::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, .28);
+  transform: translateX(-50%);
+}
+
+.zyx_cmt_close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  color: rgba(255, 255, 255, .78);
+}
+
+.zyx_cmt_list {
+  flex: 1;
+  padding: 2px 14px 12px;
+  overflow-y: auto;
+}
+
+.zyx_cmt_item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.zyx_cmt_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_cmt_name {
+  font-size: 12px;
+  color: rgba(255, 255, 255, .62);
+}
+
+.zyx_cmt_text {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #fff;
+  word-break: break-word;
+}
+
+.zyx_cmt_foot {
+  display: flex;
+  gap: 14px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, .45);
+}
+
+.zyx_cmt_write {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 12px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+}
+
+.zyx_cmt_write input {
+  flex: 1;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  font-size: 13px;
+  color: #fff;
+  background-color: rgba(255, 255, 255, .1);
+}
+
+.zyx_cmt_send {
+  flex: none;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 13px;
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+/* ---------- 朋友页 ---------- */
+.zyx_fr_nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 14px;
+}
+
+.zyx_fr_title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.zyx_fr_nav a {
+  display: flex;
+}
+
+.zyx_fr_nav svg {
+  width: 22px;
+  height: 22px;
+  color: #fff;
+}
+
+.zyx_fr_online {
+  display: flex;
+  gap: 12px;
+  padding: 4px 14px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zyx_fr_online::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_fr_person {
+  flex: 0 0 auto;
+  width: 58px;
+  text-align: center;
+}
+
+.zyx_fr_person img {
+  width: 52px;
+  height: 52px;
+  border: 2px solid rgba(37, 244, 238, .55);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.zyx_fr_person p {
+  margin-top: 5px;
+  overflow: hidden;
+  font-size: 11px;
+  color: rgba(255, 255, 255, .72);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.zyx_fr_feed {
+  padding: 0 12px 16px;
+}
+
+.zyx_fr_card {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 12px;
+  background-color: #1b1d26;
+}
+
+.zyx_fr_head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zyx_fr_head img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.zyx_fr_head strong {
+  font-size: 13px;
+  color: #fff;
+}
+
+.zyx_fr_head span {
+  margin-left: auto;
+  font-size: 11px;
+  color: rgba(255, 255, 255, .45);
+}
+
+.zyx_fr_text {
+  margin: 9px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, .86);
+}
+
+.zyx_fr_cover {
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+  aspect-ratio: 4 / 3;
+}
+
+.zyx_fr_cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zyx_fr_acts {
+  display: flex;
+  gap: 20px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, .55);
+}
+
+.zyx_fr_acts span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zyx_fr_acts svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- 经验页（图文攻略瀑布流） ---------- */
+.zyx_exp_tabs {
+  display: flex;
+  gap: 8px;
+  padding: 2px 14px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zyx_exp_tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.zyx_exp_tab {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 15px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, .7);
+  background-color: rgba(255, 255, 255, .08);
+}
+
+.zyx_exp_tab.is_active {
+  color: #fff;
+  background-color: var(--dy-red);
+}
+
+.zyx_exp_grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 12px 16px;
+}
+
+.zyx_exp_card {
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: #1b1d26;
+}
+
+.zyx_exp_card img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.zyx_exp_card p {
+  padding: 8px 9px 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #fff;
+}
+
+.zyx_exp_card span {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, .45);
+}
+
+/* 内容区让出底部导航与评论条 */
+.zyx_feed_side {
+  bottom: calc(var(--tabbar-h) + 44px);
+}
+
+/* ============================================================
+   2026-12-13 主页还原度微调（赵雨欣 24001011029）
+   ============================================================ */
+.zyx_prof_stats { gap: 20px; min-width: 0; }
+.zyx_prof_stats b { font-size: 18px; letter-spacing: -.2px; }
+.zyx_edit_home_btn { flex: none; padding: 8px 14px; font-size: 13px; border-radius: 6px; }
+.zyx_work_play {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+}
+.zyx_work_play::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 7px solid #fff;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+/* 顶部频道在浅色画面上可读性（真机带投影） */
+.zyx_feed_top { text-shadow: 0 1px 5px rgba(0, 0, 0, .55); }
+.zyx_feed_top .zyx_is_active { font-weight: 600; }
+
+/* 评论细条贴底（.zyx_feed 已在 app_body 内，无需再让出 tabbar） */
+.zyx_feed .zyx_cmt_bar { bottom: 0; }
+.zyx_feed .zyx_feed_info { bottom: 54px; }
+.zyx_feed .zyx_feed_side { right: 8px; bottom: 70px; }
+/* 直播广场卡片修正（2026-12-13）：卡片块级化 + 3:4 竖版封面，保证标题与主播行可见 */
+.zyx_live_card { display: block; }
+.zyx_live_thumb { display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 6px 6px 0 0; }
+.zyx_live_thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }.zyx_live_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.zyx_live_card { min-width: 0; }
+/* 抖音商城列表（2026-12-13）：双列商品卡 */
+.zyx_shop_grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 12px 12px; }
+.zyx_shop_card { min-width: 0; display: flex; flex-direction: column; padding-bottom: 10px; border-radius: var(--radius-sm); background-color: var(--dy-panel); overflow: hidden; }
+.zyx_shop_card a { display: block; color: inherit; text-decoration: none; }
+.zyx_shop_thumb { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #fff; }
+.zyx_shop_title { margin: 0; padding: 8px 8px 0; font-size: 13px; line-height: 1.35; }
+.zyx_shop_meta { display: flex; align-items: baseline; gap: 6px; padding: 6px 8px 0; }
+.zyx_shop_price { font-size: 16px; font-weight: 700; color: var(--dy-red); }
+.zyx_shop_sold { font-size: 11px; color: var(--dy-text-dim); }
+.zyx_shop_shop { margin: 0; padding: 2px 8px 0; font-size: 11px; color: var(--dy-text-dim); }
+.zyx_shop_add { height: 30px; margin: 8px 8px 0; border: 0; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background-color: var(--dy-red); cursor: pointer; }
+.zyx_feed_top .zyx_feed_menu { color: #fff; }
+
+/* 我页对齐真机（2026-12-13）：功能宫格 + 草稿箱角标位置 */
+.zyx_prof_quick { display: flex; align-items: flex-start; gap: 2px; padding: 14px 8px 6px; }
+.zyx_prof_quick a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #161823; font-size: 12px; text-decoration: none; }
+.zyx_prof_quick svg { width: 24px; height: 24px; color: #161823; }
+.zyx_prof_quick a span { white-space: nowrap; }
+.zyx_work_card .zyx_draft_tag { top: 6px; left: 6px; right: auto; bottom: auto; }
+/* ===== 消息页 · 浅色主题（2026-12-13 对齐真机） ===== */
+body.zyx_page_message .zyx_phone,
+body.zyx_page_message .zyx_app_body { background: #fff; color: #161823; }
+body.zyx_page_message .zyx_status_bar { color: #161823; }
+
+.zyx_msg2_head { position: relative; display: flex; align-items: center; gap: 12px; padding: 6px 14px 10px; background: #fff; }
+.zyx_msg2_menu { position: relative; display: flex; color: #161823; }
+.zyx_msg2_menu svg { width: 24px; height: 24px; }
+.zyx_msg2_badge { position: absolute; left: -7px; top: -9px; padding: 0 5px; height: 15px; line-height: 15px; border-radius: 8px; background: #FE2C55; color: #fff; font-size: 10px; font-style: normal; font-weight: 600; }
+.zyx_msg2_icon { display: flex; color: #161823; }
+.zyx_msg2_icon svg { width: 23px; height: 23px; }
+.zyx_msg2_title { flex: 1; text-align: center; font-size: 17px; font-weight: 600; letter-spacing: .5px; }
+
+.zyx_msg2_tip { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 14px; background: #F7F8FA; color: #5b5f68; font-size: 12px; }
+.zyx_msg2_tip svg { flex: none; width: 15px; height: 15px; }
+.zyx_msg2_tip a { margin-left: 2px; color: #161823; font-weight: 600; text-decoration: none; }
+
+.zyx_msg2_stories { display: flex; gap: 12px; padding: 14px 12px 12px; overflow-x: auto; }
+.zyx_msg2_story { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 62px; color: #161823; font-size: 12px; text-decoration: none; }
+.zyx_msg2_story > span:last-child { max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zyx_msg2_ring { position: relative; display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; padding: 2px; border-radius: 50%; background: linear-gradient(135deg,#25D4EE,#FE2C55); }
+.zyx_msg2_ring img { display: block; width: 100%; height: 100%; border: 2px solid #fff; border-radius: 50%; object-fit: cover; }
+.zyx_msg2_ring_me { background: #F0F1F4; }
+.zyx_msg2_ring_year { background: #FE2C55; }
+.zyx_msg2_ring_year svg { width: 30px; height: 30px; }
+.zyx_msg2_plus { position: absolute; right: -3px; bottom: -3px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; background: #2ECC71; color: #fff; font-size: 14px; font-style: normal; font-weight: 700; }
+
+.zyx_msg2_list { margin: 0; padding: 0 0 8px; list-style: none; }
+.zyx_msg2_row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; color: #161823; text-decoration: none; }
+.zyx_msg2_ava { position: relative; flex: none; width: 48px; height: 48px; }
+.zyx_msg2_ava img { display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.zyx_msg2_ava_int { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #FE2C55; }
+.zyx_msg2_ava_int svg { width: 26px; height: 26px; }
+.zyx_msg2_online { position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #2ECC71; }
+.zyx_msg2_body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.zyx_msg2_name { display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; font-size: 15px; font-weight: 500; }
+.zyx_msg2_desc { font-size: 13px; color: #8a8d96; }
+.zyx_msg2_meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-size: 11px; color: #a8abb3; }
+.zyx_msg2_mute { width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
+.zyx_msg2_dot { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #FE2C55; color: #fff; font-size: 11px; font-style: normal; font-weight: 600; }
+.zyx_msg2_flame { display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: 4px; background: #F2F3F5; color: #8a8d96; font-size: 10px; font-style: normal; font-weight: 400; }
+.zyx_msg2_flame::before { content: "\1F525"; font-size: 9px; }
+.zyx_msg2_fire { color: #8a8d96; font-size: 11px; font-style: normal; }
+.zyx_msg2_fire::before { content: "\1F4A7"; font-size: 10px; }
+.zyx_msg2_owner { color: #3b6ef5; font-style: normal; }
+
+/* 消息页底部导航统一为黑色（真机首页风格，与其他页一致） */
+body.zyx_page_message .zyx_status_bar { background: #fff; }
+body.zyx_page_message .zyx_app_body { padding-bottom: 8px; }
+body.zyx_page_message .zyx_msg2_list { padding-bottom: 92px; }
+.zyx_msg2_ava_int svg { display: block; }
+/* 我页底部导航统一为黑色（真机首页风格，与其他页一致） */
+
+/* ============================================================
+   首页补齐（真机对照）：7 频道 / 金币浮窗 / 音符任务条 / 拍同款 / 首页下拉箭头
+   姓名：赵雨欣｜学号：24001011029｜2026-12-13｜大模型：DeepSeek-V4.1-Flash
+   ============================================================ */
+.zyx_feed_tabs a.zyx_has_live::before {
+  content: "直播";
+  position: absolute;
+  top: -8px;
+  right: 0;
+  white-space: nowrap;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--dy-red);
+  color: #fff;
+  font-size: 8px;
+  line-height: 11px;
+  transform: scale(.9);
+  transform-origin: left bottom;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* 首屏 7 频道排布（真机横向一行） */
+.zyx_feed .zyx_feed_tabs,
+.zyx_feed_tabs {
+  gap: 11px;
+  padding-left: 2px;
+  justify-content: flex-start;
+}
+.zyx_feed_tabs a {
+  font-size: 15px;
+}
+.zyx_feed_tabs a.zyx_is_active {
+  font-size: 15.5px;
+}
+
+/* 金币浮窗 */
+.zyx_feed_coin {
+  position: absolute;
+  left: 10px;
+  top: 104px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 70px;
+  color: #fff;
+  pointer-events: none;
+}
+.zyx_feed_coin_num {
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .75);
+}
+.zyx_feed_coin_pile {
+  display: flex;
+  gap: 0;
+  margin: 3px 0 4px;
+}
+.zyx_feed_coin_pile i {
+  width: 15px;
+  height: 11px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #FFE9A8, #E8A21C 72%);
+  box-shadow: inset 0 -1px 1px rgba(120, 70, 0, .45), 0 1px 2px rgba(0, 0, 0, .5);
+}
+.zyx_feed_coin_pile i:first-child { margin-left: 0; }
+.zyx_feed_coin_btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFD870, #FFB020);
+  color: #5A3800;
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
+
+/* 音符任务条 */
+.zyx_feed_task {
+  position: absolute;
+  left: 10px;
+  top: 176px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 262px;
+  padding: 7px 12px 7px 9px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .46);
+  color: #fff;
+  backdrop-filter: blur(2px);
+}
+.zyx_feed_task_clock {
+  display: flex;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: #FFD36E;
+}
+.zyx_feed_task_clock svg { width: 100%; height: 100%; }
+.zyx_feed_task_txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.32;
+  min-width: 0;
+}
+.zyx_feed_task_txt b {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.zyx_feed_task_txt em {
+  font-size: 11px;
+  font-style: normal;
+  color: rgba(255, 255, 255, .6);
+  white-space: nowrap;
+}
+
+/* 右侧「拍同款」 */
+.zyx_feed_same {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  font-size: 11px;
+  text-decoration: none;
+}
+.zyx_feed_same img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: zyx_disc_spin 10s linear infinite;
+}
+
+/* 底部「首页」右侧上下切换箭头小图标（一比一） */
+.zyx_tab_arrows {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 3px;
+}
+.zyx_tab_arrows svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+/* 首页左上菜单 99+ 角标 */
+.zyx_feed_menu {
+  position: relative;
+}
+.zyx_feed_menu_badge {
+  position: absolute;
+  top: -5px;
+  right: -15px;
+  padding: 0 2.5px;
+  border-radius: 7px;
+  background: var(--dy-red);
+  color: #fff;
+  font-size: 8px;
+  font-style: normal;
+  line-height: 12px;
+  font-weight: 600;
+}
+/* 底部「朋友」：好友头像 + 更新人数角标（真机行为） */
+.zyx_tabbar_item {
+  position: relative;
+}
+.zyx_tabbar_avatar {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, .9);
+}
+.zyx_tabbar_badge {
+  position: absolute;
+  top: -3px;
+  right: -12px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--dy-red);
+  color: #fff;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 13px;
+  font-weight: 600;
+}
+/* 首页顶部遮罩：亮色画面上保证频道栏可读 */
+.zyx_feed_scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 160px;
+  z-index: 15;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .3) 52%, rgba(0, 0, 0, 0));
+}
+/* ============================================================
+   私信聊天页（浅色，真机对照）
+   姓名：赵雨欣｜学号：24001011029｜2026-12-13｜DeepSeek-V4.1-Flash
+   ============================================================ */
+body.zyx_page_chat {
+  background: #F5F5F5;
+  color: #161823;
+}
+
+.zyx_c3_body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #F5F5F5;
+  padding-bottom: 0;
+}
+
+.zyx_c3_head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #fff;
+}
+.zyx_c3_back {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  color: #161823;
+}
+.zyx_c3_back svg { width: 100%; height: 100%; }
+.zyx_c3_badge {
+  padding: 1px 7px;
+  border: 1px solid #E6E6E6;
+  border-radius: 999px;
+  font-size: 10px;
+  color: #666;
+}
+.zyx_c3_ava {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.zyx_c3_who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.zyx_c3_who b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.zyx_c3_flame {
+  font-size: 10px;
+  color: #9A9A9A;
+}
+.zyx_c3_who em {
+  font-size: 10px;
+  font-style: normal;
+  color: #B0B0B0;
+}
+.zyx_c3_who { margin-right: auto; }
+.zyx_c3_act {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  color: #161823;
+}
+.zyx_c3_act svg { width: 100%; height: 100%; }
+
+.zyx_c3_notice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 10px 0;
+  padding: 10px 12px;
+  background: #fff;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #333;
+}
+.zyx_c3_notice svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.zyx_c3_notice span { flex: 1; min-width: 0; }
+.zyx_c3_notice b {
+  color: var(--dy-red);
+  font-weight: 500;
+  font-size: 12px;
+}
+.zyx_c3_close {
+  border: 0;
+  background: transparent;
+  color: #aaa;
+  font-size: 14px;
+  padding: 0 2px;
+}
+
+.zyx_c3_stream {
+  flex: 1;
+  background: #F5F5F5;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 10px 10px;
+}
+
+.zyx_c3_stream::-webkit-scrollbar { display: none; }
+
+.zyx_c3_row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.zyx_c3_left .zyx_c3_row_ava {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+.zyx_c3_stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 258px;
+}
+.zyx_c3_right { justify-content: flex-end; }
+
+.zyx_c3_quote {
+  position: relative;
+  padding: 10px 10px 28px;
+  border-radius: 10px;
+  background: #3C7A33;
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.zyx_c3_quote p { margin: 2px 0; }
+.zyx_c3_quote_shade {
+  display: block;
+  height: 9px;
+  margin: 7px -10px;
+  background: #262626;
+}
+.zyx_c3_tag {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  border: 1px solid #fff;
+  background: #EFE4F7;
+  color: #7A5AA0;
+  font-size: 9px;
+}
+
+.zyx_c3_react { display: flex; gap: 6px; margin-top: 3px; }
+.zyx_c3_react span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 1.1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+.zyx_c3_react em {
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 9px;
+  color: #555;
+}
+
+.zyx_c3_newmsg {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #333;
+  font-size: 11.5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .07);
+}
+.zyx_c3_newmsg svg { width: 11px; height: 11px; }
+
+.zyx_c3_sticker { font-size: 40px; line-height: 1; }
+
+.zyx_c3_shot {
+  padding: 10px;
+  border-radius: 10px;
+  background: #fff;
+  color: #333;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.zyx_c3_shot p { margin: 3px 0; }
+.zyx_c3_shot .zyx_c3_me { color: #0B7A3C; text-align: right; }
+.zyx_c3_shot .zyx_c3_dim { color: #9A9A9A; }
+
+.zyx_c3_bubble {
+  max-width: 240px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #95EC69;
+  color: #111;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.zyx_c3_quick {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  background: #F5F5F5;
+}
+.zyx_c3_quick::-webkit-scrollbar { display: none; }
+.zyx_c3_quick button {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #333;
+  font-size: 12px;
+}
+
+.zyx_c3_bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px 16px;
+  background: #fff;
+}
+.zyx_c3_bar button {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: #444;
+  padding: 0;
+}
+.zyx_c3_bar button svg { width: 100%; height: 100%; }
+.zyx_c3_input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #F2F2F2;
+  color: #333;
+  font-size: 13px;
+}
+.zyx_c3_input::placeholder { color: #999; }
+.zyx_c3_plus {
+  border-radius: 50%;
+  background: #F2F2F2 !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  color: #333 !important;
+}
+/* ============================================================
+   拍摄页（全屏取景，真机对照）
+   姓名：赵雨欣｜学号：24001011029｜2026-12-13｜DeepSeek-V4.1-Flash
+   ============================================================ */
+body.zyx_page_camera { background: #000; }
+
+.zyx_cam2_body {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+.zyx_cam2_status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  color: #fff;
+}
+.zyx_cam2_view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.zyx_cam2_flash {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s linear;
+}
+.zyx_cam2_flash.zyx_is_fire { opacity: 1; }
+
+.zyx_cam2_top {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+}
+.zyx_cam2_close {
+  position: absolute;
+  left: 14px;
+  top: 2px;
+  width: 26px;
+  height: 26px;
+  color: #fff;
+}
+.zyx_cam2_close svg { width: 100%; height: 100%; }
+.zyx_cam2_music {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 8px;
+  background: rgba(58, 58, 58, .78);
+  color: #fff;
+  font-size: 14px;
+  text-decoration: none;
+}
+.zyx_cam2_music svg { width: 16px; height: 16px; }
+
+.zyx_cam2_still {
+  position: absolute;
+  top: 112px;
+  left: 14px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(40, 40, 40, .55);
+  color: #fff;
+  font-size: 11px;
+}
+.zyx_cam2_still svg { width: 13px; height: 13px; }
+
+.zyx_cam2_tools {
+  position: absolute;
+  right: 8px;
+  top: 104px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  color: #fff;
+}
+.zyx_cam2_tools button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.zyx_cam2_tools svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5));
+}
+.zyx_cam2_tools em {
+  font-style: normal;
+  font-size: 10px;
+  line-height: 1.2;
+}
+.zyx_cam2_hr {
+  display: block;
+  width: 18px;
+  height: 1px;
+  margin: 1px 0;
+  background: rgba(255, 255, 255, .45);
+}
+.zyx_cam2_more svg {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .18);
+}
+
+.zyx_cam2_modes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 196px;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+.zyx_cam2_modes button {
+  padding: 4px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, .85);
+  font-size: 14px;
+}
+.zyx_cam2_modes button.zyx_is_on {
+  background: #fff;
+  color: #111;
+  font-weight: 600;
+}
+
+.zyx_cam2_shoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 104px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 44px;
+}
+.zyx_cam2_side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+  font-size: 11px;
+  text-decoration: none;
+}
+.zyx_cam2_side img {
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 11px;
+  object-fit: cover;
+}
+.zyx_cam2_btn { padding: 0; border: 0; background: transparent; }
+.zyx_cam2_ring {
+  display: flex;
+  width: 76px;
+  height: 76px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+}
+.zyx_cam2_core {
+  display: block;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .12s ease;
+}
+.zyx_cam2_btn:active .zyx_cam2_core { transform: scale(.93); }
+
+.zyx_cam2_tabs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 90px;
+  padding: 15px 20px 0;
+  background: #0B0B0B;
+}
+.zyx_cam2_tabs a {
+  color: #767676;
+  font-size: 13.5px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.zyx_cam2_tabs a.zyx_is_on {
+  color: #fff;
+  font-weight: 600;
+}
+/* 会话标签：只保留水滴一个图标，避免火焰+水滴挤在一起 */
+.zyx_msg2_flame.zyx_msg2_flame_water::before { content: none; }
+.zyx_msg2_flame.zyx_msg2_flame_water { gap: 3px; letter-spacing: .1px; }
+/* 会话标签：灰底水滴（真机样式） */
+.zyx_msg2_flame.zyx_msg2_flame_drop::before {
+  content: "💧";
+  font-size: 9px;
+}
+
+/* ============================================================
+   朋友页（真机 1:1 复刻） zyx_fr2_*
+   作者：24001011029 赵雨欣 2026-12-13
+   ============================================================ */
+.zyx_fr2 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+.zyx_fr2_bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 状态栏时间与电池 */
+.zyx_fr2_time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.zyx_fr2_time svg { width: 15px; height: 15px; }
+.zyx_fr2_bat { color: #fff; }
+
+/* 顶部三件套 */
+.zyx_fr2_top {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  color: #fff;
+}
+.zyx_fr2_my {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.zyx_fr2_my img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.zyx_fr2_my_add {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #21C55D;
+  color: #fff;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.zyx_fr2_group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+  text-decoration: none;
+}
+.zyx_fr2_group_ring {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #25F4EE, #34D399 55%, #3B82F6);
+}
+.zyx_fr2_group_ring img {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #111;
+}
+.zyx_fr2_group_ring img.a { left: 1px; top: 5px; z-index: 1; }
+.zyx_fr2_group_ring img.b { right: 1px; bottom: 5px; z-index: 2; }
+.zyx_fr2_group_txt {
+  font-size: 15px;
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+}
+.zyx_fr2_caret { width: 14px; height: 14px; }
+.zyx_fr2_contacts {
+  color: #fff;
+  text-decoration: none;
+}
+.zyx_fr2_contacts svg { width: 29px; height: 29px; }
+
+/* 金币宝箱浮窗 */
+.zyx_fr2_coin { top: 92px; }
+.zyx_fr2_chest {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 29px;
+  margin: 3px 0 4px;
+  border-radius: 7px 7px 5px 5px;
+  background: linear-gradient(180deg, #FFD870, #E8A21C);
+  box-shadow: inset 0 -2px 2px rgba(120, 70, 0, .5), 0 1px 3px rgba(0, 0, 0, .5);
+}
+.zyx_fr2_chest::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 12px;
+  height: 9px;
+  margin-left: -6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #FFE9A8, #F0B429);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+.zyx_fr2_chest i {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #8A5A00;
+}
+
+/* 右侧互动栏 */
+.zyx_fr2_side {
+  position: absolute;
+  right: 9px;
+  bottom: 98px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: #fff;
+}
+.zyx_fr2_author {
+  position: relative;
+  display: block;
+  margin-bottom: 2px;
+}
+.zyx_fr2_author img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.zyx_fr2_plane {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: #FE2C55;
+}
+.zyx_fr2_plane svg { width: 13px; height: 13px; }
+.zyx_fr2_act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #fff;
+  font-size: 12px;
+  text-decoration: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .65);
+}
+.zyx_fr2_act svg { width: 34px; height: 34px; }
+.zyx_fr2_act[data-fr-like].on { color: #FE2C55; }
+.zyx_fr2_act[data-fr-like].on svg { fill: #FE2C55; }
+.zyx_fr2_act[data-fr-fav].on { color: #FACC15; }
+.zyx_fr2_act[data-fr-fav].on svg { fill: #FACC15; }
+.zyx_fr2_same {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+.zyx_fr2_same img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* 互相关注胶囊 */
+.zyx_fr2_mutual {
+  position: absolute;
+  left: 12px;
+  bottom: 236px;
+  z-index: 40;
+  padding: 4px 11px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .96);
+  color: #161823;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+/* 底部信息区 */
+.zyx_fr2_bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 42;
+  padding: 26px 12px 14px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .78) 42%, rgba(0, 0, 0, .86));
+  color: #fff;
+}
+.zyx_fr2_meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.zyx_fr2_meta b { font-size: 17px; font-weight: 700; }
+.zyx_fr2_pic {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 5px;
+  font-size: 11px;
+}
+.zyx_fr2_pic svg { width: 13px; height: 13px; }
+.zyx_fr2_meta em {
+  font-style: normal;
+  font-size: 14px;
+  color: rgba(255, 255, 255, .72);
+}
+.zyx_fr2_caption {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.zyx_fr2_expand { color: rgba(255, 255, 255, .85); }
+.zyx_fr2_dm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.zyx_fr2_dm_pill {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  font-size: 15px;
+  text-decoration: none;
+}
+.zyx_fr2_dm_pill svg { width: 19px; height: 19px; flex: none; }
+.zyx_fr2_emojis {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.zyx_fr2_emojis button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 26px;
+  line-height: 1;
+  opacity: .92;
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+.zyx_fr2_emojis button.on {
+  transform: scale(1.28);
+  opacity: 1;
+}
+
+/* ============================================================
+   编辑资料页 · 真机对齐覆盖（2026-12-13 赵雨欣）
+   ============================================================ */
+.zyx_ep_hero { height: 212px; }
+.zyx_ep_sheet { padding-top: 80px; }
+.zyx_ep_avatar {
+  top: -56px;
+  width: 112px;
+  height: 112px;
+  border-width: 2px;
+  overflow: hidden;
+}
+.zyx_ep_cam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+  font-style: normal;
+}
+.zyx_ep_cam svg { width: 21px; height: 21px; }
+.zyx_ep_avatar_txt {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #6A6D76;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.zyx_ep_cover {
+  background: rgba(22, 24, 35, .55);
+  color: #fff;
+}
+.zyx_ep_back {
+  background: rgba(22, 24, 35, .45);
+  color: #fff;
+}
+
+/* ============================================================
+   直播间（真机 1:1 复刻） zyx_lr_*
+   作者：24001011029 赵雨欣 2026-12-13
+   ============================================================ */
+.zyx_lr_status { background: transparent; color: #fff; z-index: 60; }
+.zyx_lr {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0b0b;
+}
+.zyx_lr_bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.zyx_lr_scrim {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 190px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .25) 55%, rgba(0, 0, 0, 0));
+}
+
+/* 顶部主播卡 */
+.zyx_lr_top {
+  position: absolute;
+  top: 52px;
+  left: 10px;
+  right: 10px;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.zyx_lr_anchor {
+  display: flex;
+  align-items: center;
+  padding: 5px 10px 5px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .38);
+  color: #fff;
+}
+.zyx_lr_anchor_ava {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid rgba(255, 255, 255, .85);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.zyx_lr_anchor_info { margin: 0 9px 0 7px; }
+.zyx_lr_anchor_name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}
+.zyx_lr_anchor_name b { font-size: 14px; }
+.zyx_lr_anchor_name i {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #FE2C55;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+}
+.zyx_lr_anchor_sub {
+  margin: 2px 0 0;
+  font-size: 10px;
+  color: rgba(255, 255, 255, .78);
+}
+.zyx_lr_anchor_sub em { font-style: normal; margin: 0 3px; }
+.zyx_lr_follow {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #FE2C55;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.zyx_lr_follow.on { background: rgba(255, 255, 255, .25); }
+.zyx_lr_top_right { display: flex; align-items: center; gap: 10px; }
+.zyx_lr_rank_ring {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 38px;
+}
+.zyx_lr_rank_ring img {
+  position: absolute;
+  top: 2px;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.zyx_lr_rank_ring img:nth-child(1) { left: 0; z-index: 3; }
+.zyx_lr_rank_ring img:nth-child(2) { left: 9px; z-index: 2; }
+.zyx_lr_rank_ring img:nth-child(3) { left: 18px; z-index: 1; }
+.zyx_lr_rank_ring i {
+  position: absolute;
+  top: 28px;
+  left: 6px;
+  font-style: normal;
+  font-size: 9px;
+  color: #fff;
+}
+.zyx_lr_close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .38);
+  color: #fff;
+  text-decoration: none;
+}
+.zyx_lr_close svg { width: 16px; height: 16px; }
+
+/* 券与人气榜 */
+.zyx_lr_coupon,
+.zyx_lr_hot {
+  position: absolute;
+  left: 10px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  color: #fff;
+}
+.zyx_lr_coupon { top: 112px; background: rgba(254, 44, 85, .9); }
+.zyx_lr_coupon svg { width: 14px; height: 14px; }
+.zyx_lr_hot { top: 146px; background: rgba(0, 0, 0, .38); }
+.zyx_lr_hot svg { width: 13px; height: 13px; color: #FACC15; }
+
+/* 弹幕 */
+.zyx_lr_chat {
+  position: absolute;
+  left: 10px;
+  bottom: 150px;
+  z-index: 40;
+  width: 268px;
+  max-height: 300px;
+  overflow: hidden;
+}
+.zyx_lr_chat p {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .34);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.zyx_lr_chat b { font-weight: 600; }
+.zyx_lr_chat .zyx_lr_me { color: #7DD3FC; }
+.zyx_lr_lv {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #38BDF8, #2563EB);
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+}
+.zyx_lr_lv.zyx_lr_vip { background: linear-gradient(135deg, #FBBF24, #F59E0B); }
+.zyx_lr_vipname { color: #FCD34D; }
+.zyx_lr_sys {
+  background: rgba(255, 255, 255, .16) !important;
+  font-size: 11px !important;
+}
+.zyx_lr_enter {
+  background: rgba(255, 255, 255, .14) !important;
+  color: rgba(255, 255, 255, .85) !important;
+}
+.zyx_lr_giftmsg { background: rgba(245, 158, 11, .35) !important; }
+.zyx_lr_giftnum { color: #FCD34D; }
+
+/* 商品讲解条 */
+.zyx_lr_product {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 104px;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .45);
+  color: #fff;
+  text-decoration: none;
+}
+.zyx_lr_product img {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.zyx_lr_product_info { flex: 1; margin-left: 9px; min-width: 0; }
+.zyx_lr_product_info b {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zyx_lr_product_info em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 11px;
+  color: #FCD34D;
+}
+.zyx_lr_product_btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #161823;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 右侧图标 */
+.zyx_lr_right {
+  position: absolute;
+  right: 10px;
+  bottom: 200px;
+  z-index: 43;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.zyx_lr_right a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .34);
+  color: #fff;
+}
+.zyx_lr_right svg { width: 19px; height: 19px; }
+
+/* 底部栏 */
+.zyx_lr_bottom {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 14px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zyx_lr_bottom input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .4);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .38);
+  color: #fff;
+  font-size: 13px;
+}
+.zyx_lr_bottom input::placeholder { color: rgba(255, 255, 255, .7); }
+.zyx_lr_ic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 21px;
+  cursor: pointer;
+}
+.zyx_lr_ic svg { width: 27px; height: 27px; color: #FE2C55; }
+.zyx_lr_ic > i {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #FE2C55;
+  font-style: normal;
+  font-size: 9px;
+  line-height: 15px;
+  color: #fff;
+  text-align: center;
+}
+a.zyx_lr_ic { text-decoration: none; }
+
+/* 飘心动画 */
+.zyx_lr_float_heart {
+  position: absolute;
+  bottom: 30px;
+  font-size: 20px;
+  color: #FE2C55;
+  pointer-events: none;
+  animation: zyxLrFloatUp 1.6s ease-out forwards;
+}
+@keyframes zyxLrFloatUp {
+  0% { opacity: 0; transform: translateY(10px) scale(.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-170px) scale(1.15); }
+}
+
+/* 礼物面板 */
+.zyx_lr_mask {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  visibility: hidden;
+  background: rgba(0, 0, 0, .45);
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.zyx_lr_mask.on { visibility: visible; opacity: 1; }
+.zyx_lr_gift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 71;
+  padding: 14px 14px 20px;
+  border-radius: 18px 18px 0 0;
+  background: #fff;
+  transform: translateY(110%);
+  transition: transform .28s ease;
+}
+.zyx_lr_gift.on { transform: translateY(0); }
+.zyx_lr_gift_head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.zyx_lr_gift_head b { font-size: 16px; }
+.zyx_lr_coins {
+  flex: 1;
+  font-size: 12px;
+  color: #6a6d76;
+}
+.zyx_lr_coins a { color: #FE2C55; text-decoration: none; }
+.zyx_lr_gift_head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f2f5;
+  color: #4a4d56;
+  cursor: pointer;
+}
+.zyx_lr_gift_head button svg { width: 15px; height: 15px; }
+.zyx_lr_gift_grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.zyx_lr_gift_grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 4px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: #f7f8fa;
+  cursor: pointer;
+}
+.zyx_lr_gift_grid button i { font-size: 32px; font-style: normal; }
+.zyx_lr_gift_grid button b { font-size: 11px; color: #161823; }
+.zyx_lr_gift_grid button em { font-size: 10px; font-style: normal; color: #8a8d96; }
+.zyx_lr_gift_grid button.on {
+  border-color: #FE2C55;
+  background: #fff0f3;
+}
+.zyx_lr_gift_foot { margin-top: 16px; }
+.zyx_lr_send {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FE2C55, #ff5a7c);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ============================================================
+   商品详情（真机 1:1 复刻） zyx_gd_*
+   作者：24001011029 赵雨欣 2026-12-13
+   ============================================================ */
+.zyx_gd_status { background: #fff; color: #161823; }
+.zyx_gd {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding-bottom: 72px;
+  background: #f4f5f7;
+}
+.zyx_gd::-webkit-scrollbar { display: none; }
+
+/* 主图轮播 */
+.zyx_gd_gallery {
+  position: relative;
+  width: 100%;
+  height: 375px;
+  background: #fff;
+}
+.zyx_gd_slides {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.zyx_gd_slides::-webkit-scrollbar { display: none; }
+.zyx_gd_slides img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: center;
+}
+.zyx_gd_back {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .42);
+  color: #fff;
+}
+.zyx_gd_back svg { width: 18px; height: 18px; }
+.zyx_gd_page {
+  position: absolute;
+  right: 12px;
+  bottom: 34px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .45);
+  color: #fff;
+  font-size: 11px;
+}
+.zyx_gd_dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.zyx_gd_dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .25);
+}
+.zyx_gd_dots i.on { background: #161823; }
+
+/* 卡片 */
+.zyx_gd_card {
+  margin-top: 8px;
+  padding: 13px 14px;
+  background: #fff;
+}
+.zyx_gd_price_row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.zyx_gd_price {
+  color: #FE2C55;
+  font-size: 27px;
+  font-weight: 800;
+}
+.zyx_gd_origin {
+  color: #9a9da6;
+  font-size: 13px;
+  text-decoration: line-through;
+}
+.zyx_gd_sold {
+  margin-left: auto;
+  color: #8a8d96;
+  font-size: 12px;
+}
+.zyx_gd_title {
+  margin: 9px 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #161823;
+}
+.zyx_gd_services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: #5a5d66;
+  font-size: 12px;
+}
+.zyx_gd_services i { font-style: normal; margin-right: 3px; color: #FE2C55; }
+
+/* 优惠券 */
+.zyx_gd_coupon_row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.zyx_gd_coupon {
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: #FE2C55;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.zyx_gd_coupon_txt { flex: 1; font-size: 13px; color: #3a3d46; }
+.zyx_gd_arrow { color: #b4b7bf; font-size: 18px; }
+
+/* 规格配送行 */
+.zyx_gd_lines { padding-top: 0; padding-bottom: 4px; }
+.zyx_gd_line {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  text-decoration: none;
+  border-bottom: 1px solid #f0f1f4;
+}
+.zyx_gd_line:last-child { border-bottom: 0; }
+.zyx_gd_line .k {
+  flex: 0 0 44px;
+  color: #8a8d96;
+  font-size: 13px;
+}
+.zyx_gd_line .v { flex: 1; color: #161823; font-size: 13px; }
+.zyx_gd_line .arr { color: #b4b7bf; font-size: 17px; }
+
+/* 评价 */
+.zyx_gd_review_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.zyx_gd_review_head b { font-size: 15px; }
+.zyx_gd_praise { color: #FE2C55; font-size: 12px; }
+.zyx_gd_review_tags {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.zyx_gd_review_tags button {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f5f7;
+  color: #5a5d66;
+  font-size: 11px;
+}
+.zyx_gd_review {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #f0f1f4;
+}
+.zyx_gd_review .ava {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.zyx_gd_review .body { flex: 1; min-width: 0; }
+.zyx_gd_review .name { margin: 0 0 4px; font-size: 12px; color: #8a8d96; }
+.zyx_gd_review .txt { margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #2a2d36; }
+.zyx_gd_review .pic {
+  width: 76px;
+  height: 76px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* 店铺 */
+.zyx_gd_shop {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.zyx_gd_shop_ava {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.zyx_gd_shop_info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.zyx_gd_shop_info b { font-size: 14px; }
+.zyx_gd_shop_info span { font-size: 11px; color: #8a8d96; }
+.zyx_gd_shop_btn {
+  padding: 6px 14px;
+  border: 1px solid #d9dbe0;
+  border-radius: 999px;
+  color: #3a3d46;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+/* 图文详情 */
+.zyx_gd_detail_title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+.zyx_gd_detail_img {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  border-radius: 8px;
+}
+
+/* 底部购买栏 */
+.zyx_gd_tabbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  height: 58px;
+  padding: 0 10px;
+  background: #fff;
+  box-shadow: 0 -1px 6px rgba(0, 0, 0, .06);
+}
+.zyx_gd_tabbar .ic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 46px;
+  color: #3a3d46;
+  font-size: 10px;
+  text-decoration: none;
+}
+.zyx_gd_tabbar .ic svg { width: 22px; height: 22px; }
+.zyx_gd_add,
+.zyx_gd_buy {
+  flex: 1;
+  height: 40px;
+  margin-left: 8px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.zyx_gd_add {
+  background: linear-gradient(90deg, #FFB020, #FF8A00);
+}
+.zyx_gd_buy {
+  background: linear-gradient(90deg, #FE2C55, #ff5a7c);
+}
+
+/* ============================================================
+   团购到店（真机 1:1 复刻） zyx_gb_*
+   作者：24001011029 赵雨欣 2026-12-13
+   ============================================================ */
+.zyx_gb_status { background: #fff; color: #161823; }
+.zyx_gb {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  background: #f4f5f7;
+}
+.zyx_gb::-webkit-scrollbar { display: none; }
+
+/* 顶部 */
+.zyx_gb_header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 10px;
+  background: #fff;
+}
+.zyx_gb_city {
+  display: flex;
+  align-items: center;
+  color: #161823;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.zyx_gb_city svg { width: 14px; height: 14px; }
+.zyx_gb_search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #f2f3f6;
+}
+.zyx_gb_search svg { width: 16px; height: 16px; color: #8a8d96; flex: none; }
+.zyx_gb_search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  outline: none;
+}
+
+/* 金刚区 */
+.zyx_gb_king {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 0;
+  padding: 16px 8px 14px;
+  background: #fff;
+}
+.zyx_gb_king a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #3a3d46;
+  font-size: 11px;
+  text-decoration: none;
+}
+.zyx_gb_king i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  font-style: normal;
+  font-size: 23px;
+}
+.zyx_gb_king .c1 { background: #fff1e8; }
+.zyx_gb_king .c2 { background: #f3e8ff; }
+.zyx_gb_king .c3 { background: #fce8f0; }
+.zyx_gb_king .c4 { background: #e8f4ff; }
+.zyx_gb_king .c5 { background: #e8fbef; }
+.zyx_gb_king .c6 { background: #e8f7ff; }
+.zyx_gb_king .c7 { background: #fff8e0; }
+.zyx_gb_king .c8 { background: #fdeef2; }
+
+/* banner */
+.zyx_gb_banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #ff7a45, #fe2c55);
+  color: #fff;
+  text-decoration: none;
+}
+.zyx_gb_banner .b-icon { font-size: 26px; }
+.zyx_gb_banner .b-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.zyx_gb_banner .b-txt b { font-size: 14px; }
+.zyx_gb_banner .b-txt em { font-style: normal; font-size: 11px; opacity: .9; }
+.zyx_gb_banner .b-go { font-size: 11px; white-space: nowrap; }
+
+/* 分类 tabs */
+.zyx_gb_tabs {
+  display: flex;
+  gap: 20px;
+  padding: 10px 14px 6px;
+  background: #fff;
+  overflow-x: auto;
+}
+.zyx_gb_tabs::-webkit-scrollbar { display: none; }
+.zyx_gb_tabs a {
+  position: relative;
+  color: #6a6d76;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.zyx_gb_tabs a.on {
+  color: #161823;
+  font-weight: 700;
+}
+.zyx_gb_tabs a.on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 18px;
+  height: 3px;
+  margin-left: -9px;
+  border-radius: 2px;
+  background: #161823;
+}
+
+/* 筛选行 */
+.zyx_gb_filter {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 14px;
+  background: #fff;
+  color: #5a5d66;
+  font-size: 12px;
+}
+.zyx_gb_filter button {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #5a5d66;
+  font-size: 12px;
+  cursor: pointer;
+}
+.zyx_gb_filter button svg { width: 12px; height: 12px; }
+.zyx_gb_filter button.on { color: #161823; font-weight: 700; }
+
+/* 团购卡片 */
+.zyx_gb_list { padding: 8px 10px 16px; }
+.zyx_gb_card {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #fff;
+  text-decoration: none;
+}
+.zyx_gb_card .pic {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.zyx_gb_card .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.zyx_gb_card .shop {
+  margin: 0 0 4px;
+  color: #161823;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zyx_gb_card .meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 5px;
+  font-size: 11px;
+  color: #8a8d96;
+}
+.zyx_gb_card .star { color: #ff8a00; font-weight: 600; }
+.zyx_gb_card .title {
+  margin: 0 0 5px;
+  color: #3a3d46;
+  font-size: 13px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.zyx_gb_card .tags {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.zyx_gb_card .tags span {
+  color: #6a6d76;
+  font-size: 10px;
+}
+.zyx_gb_card .price {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: auto 0 0;
+}
+.zyx_gb_card .price b {
+  color: #fe2c55;
+  font-size: 18px;
+  font-weight: 800;
+}
+.zyx_gb_card .price i {
+  color: #a4a7af;
+  font-size: 11px;
+  font-style: normal;
+  text-decoration: line-through;
+}
+.zyx_gb_card .price .buy {
+  margin-left: auto;
+  color: #8a8d96;
+  font-size: 10px;
+}
+
+/* ============================================================
+   登录/注册页（移动端） zyx_lg_*
+   作者：24001011029 赵雨欣 2026-12-13
+   ============================================================ */
+.zyx_lg_status { background: #fff; color: #161823; }
+.zyx_lg {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding-bottom: 20px;
+  background: #fff;
+}
+.zyx_lg_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+}
+.zyx_lg_back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #161823;
+}
+.zyx_lg_back svg { width: 20px; height: 20px; }
+.zyx_lg_help {
+  color: #8a8d96;
+  font-size: 13px;
+  text-decoration: none;
+}
+.zyx_lg_title {
+  padding: 20px 24px 30px;
+}
+.zyx_lg_title h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 800;
+  color: #161823;
+}
+.zyx_lg_title p {
+  margin: 0;
+  font-size: 14px;
+  color: #8a8d96;
+}
+.zyx_lg_form {
+  padding: 0 24px;
+}
+.zyx_lg_field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid #e4e6eb;
+  border-radius: 12px;
+  background: #f7f8fa;
+}
+.zyx_lg_prefix {
+  color: #161823;
+  font-size: 15px;
+  font-weight: 600;
+  flex: none;
+}
+.zyx_lg_field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  outline: none;
+  color: #161823;
+}
+.zyx_lg_field input::placeholder { color: #b4b7bf; }
+.zyx_lg_eye {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8a8d96;
+  cursor: pointer;
+}
+.zyx_lg_eye svg { width: 18px; height: 18px; }
+.zyx_lg_submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FE2C55, #ff5a7c);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.zyx_lg_switch {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+.zyx_lg_switch a {
+  color: #8a8d96;
+  font-size: 13px;
+  text-decoration: none;
+}
+.zyx_lg_switch a:last-child { color: #FE2C55; }
+.zyx_lg_agree {
+  margin-top: 16px;
+  font-size: 11px;
+  color: #8a8d96;
+  line-height: 1.5;
+}
+.zyx_lg_agree input {
+  margin: 0 4px 0 0;
+  vertical-align: -1px;
+}
+.zyx_lg_agree a {
+  color: #4a6baf;
+  text-decoration: none;
+}
+.zyx_lg_third {
+  margin-top: 40px;
+  padding: 0 24px;
+}
+.zyx_lg_divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #b4b7bf;
+  font-size: 12px;
+}
+.zyx_lg_divider::before,
+.zyx_lg_divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e4e6eb;
+}
+.zyx_lg_icons {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 20px;
+}
+.zyx_lg_icons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e4e6eb;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+.zyx_lg_icons svg { width: 24px; height: 24px; }
+.zyx_lg_note {
+  margin-top: 30px;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 11px;
+  color: #b4b7bf;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   登录页（真机 1:1：手机号验证 + 数字键盘）
+   作者：24001011029 赵雨欣 2026-12-13
+   ============================================================ */
+.zyx_lgn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.zyx_lgn_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  padding: 0 18px;
+  flex: none;
+}
+.zyx_lgn_close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #161823;
+  cursor: pointer;
+}
+.zyx_lgn_close svg { width: 24px; height: 24px; }
+.zyx_lgn_help {
+  font-size: 15px;
+  color: #161823;
+  text-decoration: none;
+}
+.zyx_lgn_main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 22px;
+}
+.zyx_lgn_h1 {
+  margin: 10px 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.3px;
+  color: #161823;
+}
+.zyx_lgn_sub {
+  margin: 0 0 26px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #8A8D96;
+}
+.zyx_lgn_field {
+  display: flex;
+  align-items: center;
+  height: 54px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #F4F5F7;
+}
+.zyx_lgn_field.is-hidden { display: none; }
+.zyx_lgn_cc {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 10px;
+  padding-right: 10px;
+  border-right: 1.5px solid #DDE0E5;
+  font-size: 16px;
+  color: #161823;
+}
+.zyx_lgn_cc svg { width: 9px; height: 9px; }
+.zyx_lgn_field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  color: #161823;
+  outline: none;
+}
+.zyx_lgn_field input::placeholder { color: #B4B7BF; }
+.zyx_lgn_eye {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  color: #9BA0A8;
+  cursor: pointer;
+}
+.zyx_lgn_eye svg { width: 19px; height: 19px; }
+.zyx_lgn_mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  color: #1B62D4;
+  cursor: pointer;
+}
+.zyx_lgn_mode svg { width: 17px; height: 17px; }
+.zyx_lgn_btn {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin-top: 26px;
+  border: 0;
+  border-radius: 10px;
+  background: #F8C6D3;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  cursor: not-allowed;
+  transition: background .18s ease;
+}
+.zyx_lgn_btn.is-on {
+  background: #FE2C55;
+  cursor: pointer;
+}
+.zyx_lgn_agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 18px;
+  padding-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: #6B6E76;
+}
+.zyx_lgn_circle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 4px;
+  border: 1.2px solid #B9BCC4;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.zyx_lgn_circle.is-on {
+  border-color: #FE2C55;
+  background: #FE2C55;
+  color: #fff;
+}
+.zyx_lgn_circle svg { display: none; width: 9px; height: 9px; }
+.zyx_lgn_circle.is-on svg { display: block; }
+.zyx_lgn_agree a {
+  color: #4C7BB8;
+  text-decoration: none;
+}
+.zyx_lgn_bottom {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 22px 24px;
+}
+.zyx_lgn_round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #EDEFF2;
+  border-radius: 50%;
+  background: #fff;
+  color: #161823;
+  cursor: pointer;
+}
+.zyx_lgn_round svg { width: 22px; height: 22px; }
+.zyx_lgn_dots {
+  display: flex;
+  gap: 3px;
+}
+.zyx_lgn_dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #6B6E76;
+}
+.zyx_lgn_find {
+  height: 46px;
+  padding: 0 20px;
+  border: 1px solid #EDEFF2;
+  border-radius: 23px;
+  background: #fff;
+  font-size: 15px;
+  color: #161823;
+  cursor: pointer;
+}
+/* iOS 风格数字键盘（本页模拟，非系统键盘） */
+.zyx_lgn_kb {
+  flex: none;
+  padding: 8px 6px 10px;
+  background: #D2D5DB;
+}
+.zyx_lgn_kb.is-hidden { display: none; }
+.zyx_lgn_kb_row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.zyx_lgn_kb_row:last-child { margin-bottom: 0; }
+.zyx_lgn_key {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .3);
+  font-size: 23px;
+  line-height: 1;
+  color: #000;
+  cursor: pointer;
+}
+.zyx_lgn_key small {
+  margin-top: 3px;
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: .8px;
+  color: #000;
+}
+.zyx_lgn_key.is-del {
+  background: transparent;
+  box-shadow: none;
+}
+.zyx_lgn_key.is-del svg { width: 24px; height: 18px; }
+.zyx_lgn_key.is-blank {
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+/* 验证码步骤 */
+.zyx_lgn_code {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  background: #fff;
+  z-index: 60;
+}
+.zyx_lgn_code.is-on { display: flex; }
+.zyx_lgn_codes {
+  display: flex;
+  gap: 10px;
+  margin-top: 26px;
+}
+.zyx_lgn_codes span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: 10px;
+  background: #F4F5F7;
+  font-size: 22px;
+  font-weight: 600;
+  color: #161823;
+}
+.zyx_lgn_codes span.is-focus { box-shadow: inset 0 0 0 1.5px #FE2C55; }
+.zyx_lgn_resend {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #8A8D96;
+}
+.zyx_lgn_resend b { color: #FE2C55; font-weight: 500; }
+
+/* 登录页占满整屏（无底部导航，取消预留高度） */
+body.zyx_page_login .zyx_app_body { bottom: 0; }
+body.zyx_page_login .zyx_lgn_bottom { padding-bottom: 26px; }
+
+/* ============================================================
+   切换账号页（真机 1:1）
+   作者：24001011029 赵雨欣 2026-12-13
+   ============================================================ */
+.zyx_sw {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.zyx_sw_nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 50px;
+  padding: 0 12px;
+}
+.zyx_sw_nav h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #161823;
+}
+.zyx_sw_back,
+.zyx_sw_manage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #161823;
+  font-size: 15px;
+  cursor: pointer;
+}
+.zyx_sw_back svg { width: 22px; height: 22px; }
+.zyx_sw_list {
+  padding: 8px 18px 0;
+}
+.zyx_sw_row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.zyx_sw_avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #F2F3F5;
+}
+.zyx_sw_info { flex: 1; min-width: 0; }
+.zyx_sw_name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #161823;
+}
+.zyx_sw_name svg { width: 15px; height: 15px; }
+.zyx_sw_num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #FE2C55;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 500;
+  font-style: normal;
+}
+.zyx_sw_meta {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #8A8D96;
+}
+.zyx_sw_radio {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #D9DCE1;
+  border-radius: 50%;
+  color: #fff;
+}
+.zyx_sw_radio svg { display: none; width: 14px; height: 14px; }
+.zyx_sw_row.is-on .zyx_sw_radio {
+  border-color: #FE2C55;
+  background: #FE2C55;
+}
+.zyx_sw_row.is-on .zyx_sw_radio svg { display: block; }
+.zyx_sw_add {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.zyx_sw_plus {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F2F3F5;
+  color: #8A8D96;
+}
+.zyx_sw_plus svg { width: 26px; height: 26px; }
+.zyx_sw_add span { font-size: 16px; color: #161823; }
+
+/* 密码登录：手机号与密码两栏之间留白 */
+.zyx_lgn_field + .zyx_lgn_field { margin-top: 12px; }
+
+/* ============================================================
+   团购频道（真机 1:1）
+   作者：24001011029 赵雨欣 2026-12-13
+   ============================================================ */
+.zyx_gc {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #161823;
+}
+.zyx_gc_status { background: #fff; color: #161823; }
+/* 顶部频道栏 */
+.zyx_gc_top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 10px 0 8px;
+}
+.zyx_gc_menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: #161823;
+  text-decoration: none;
+}
+.zyx_gc_menu svg { width: 22px; height: 22px; }
+.zyx_gc_menu i {
+  position: absolute;
+  top: -7px;
+  left: -6px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: #FE2C55;
+  color: #fff;
+  font-size: 8px;
+  font-style: normal;
+  line-height: 13px;
+  font-weight: 600;
+}
+.zyx_gc_tabs {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.zyx_gc_tabs::-webkit-scrollbar { display: none; }
+.zyx_gc_tabs a {
+  position: relative;
+  flex: none;
+  font-size: 16px;
+  color: #161823;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.zyx_gc_tabs a.is-on { font-size: 17px; font-weight: 700; }
+.zyx_gc_tabs a.is-on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: #FE2C55;
+  transform: translateX(-50%);
+}
+.zyx_gc_tabs a b {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #FE2C55;
+}
+.zyx_gc_find {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: #161823;
+  text-decoration: none;
+}
+.zyx_gc_find svg { width: 22px; height: 22px; }
+/* 搜索行 */
+.zyx_gc_searchrow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px 8px;
+}
+.zyx_gc_pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 38px;
+  padding: 0 4px 0 12px;
+  border: 1px solid #FE2C55;
+  border-radius: 8px;
+  background: #fff;
+}
+.zyx_gc_city {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 9px;
+  border-right: 1px solid #EDEFF2;
+  font-size: 15px;
+  color: #161823;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.zyx_gc_city svg { width: 11px; height: 11px; color: #161823; }
+.zyx_gc_pill input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  color: #161823;
+  outline: none;
+}
+.zyx_gc_pill input::placeholder { color: #7D8187; }
+.zyx_gc_btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #FE2C55;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.zyx_gc_mini {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 38px;
+  color: #161823;
+  text-decoration: none;
+  font-size: 10.5px;
+}
+.zyx_gc_mini svg { width: 21px; height: 21px; }
+.zyx_gc_mini i {
+  position: absolute;
+  top: -1px;
+  right: 3px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: #FE2C55;
+  color: #fff;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 14px;
+  text-align: center;
+}
+/* 金刚区 */
+.zyx_gc_king {
+  position: relative;
+  flex: none;
+  display: flex;
+  padding: 4px 6px 2px;
+}
+.zyx_gc_king a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  color: #161823;
+  font-size: 13px;
+}
+.zyx_gc_king svg { width: 46px; height: 46px; }
+.zyx_gc_dots {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 0 8px;
+}
+.zyx_gc_dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #E2E4E8;
+}
+.zyx_gc_dots i.on { width: 10px; border-radius: 2px; background: #FE2C55; }
+/* 订单浮层 */
+.zyx_gc_tip {
+  position: absolute;
+  top: 104px;
+  right: 10px;
+  z-index: 20;
+  width: 214px;
+  padding: 12px 12px 10px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .14);
+}
+.zyx_gc_tip.is-hidden { display: none; }
+.zyx_gc_tip p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #161823;
+}
+.zyx_gc_tip p i {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #F5F6F8, #E9EBEF);
+}
+.zyx_gc_tip button {
+  width: 100%;
+  height: 30px;
+  border: 1px solid #FE2C55;
+  border-radius: 6px;
+  background: #FFF3F5;
+  color: #FE2C55;
+  font-size: 13px;
+  cursor: pointer;
+}
+/* 瀑布流 */
+.zyx_gc_list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 8px;
+  padding: 0 10px 12px;
+  overflow-y: auto;
+  align-items: flex-start;
+  scrollbar-width: none;
+}
+.zyx_gc_list::-webkit-scrollbar { display: none; }
+.zyx_gc_col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zyx_gc_card {
+  position: relative;
+  display: block;
+  border-radius: 8px;
+  background: #fff;
+  text-decoration: none;
+  color: #161823;
+  overflow: hidden;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .06);
+}
+.zyx_gc_pic {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  background: #F2F3F5;
+}
+.zyx_gc_pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.zyx_gc_play {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #FE2C55;
+  color: #fff;
+}
+.zyx_gc_play svg { width: 12px; height: 12px; }
+.zyx_gc_dist {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+}
+.zyx_gc_dist svg { width: 9px; height: 9px; }
+.zyx_gc_body { padding: 8px 8px 10px; }
+.zyx_gc_title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.zyx_gc_note {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #FE2C55;
+}
+.zyx_gc_price {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 6px;
+}
+.zyx_gc_price b {
+  font-size: 19px;
+  font-weight: 700;
+  color: #FE2C55;
+  letter-spacing: -.3px;
+}
+.zyx_gc_price s {
+  font-size: 11.5px;
+  color: #9BA0A8;
+}
+.zyx_gc_sold {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: #8A8D96;
+}
+/* 卡片上的营销标（写真卡） */
+.zyx_gc_ribbon {
+  position: absolute;
+  top: 12px;
+  right: -24px;
+  width: 92px;
+  padding: 2px 0;
+  background: linear-gradient(90deg, #FFF4D6, #F3D48C);
+  color: #8A5A00;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  transform: rotate(45deg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+}
+.zyx_gc_tags {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.zyx_gc_tags span {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .92);
+  color: #161823;
+  font-size: 10.5px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+.zyx_gc_tags span.is-dark {
+  background: rgba(0, 0, 0, .72);
+  color: #fff;
+}
+.zyx_gc_tags span.is-price {
+  font-weight: 700;
+}
+.zyx_gc_tags .zyx_gc_dist { position: static; }
+.zyx_gc_watermark {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .88);
+  color: #161823;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 团购频道：频道栏与金刚区尺寸校正（对照真机） */
+.zyx_gc_tabs { gap: 12px; }
+.zyx_gc_tabs a { font-size: 15px; }
+.zyx_gc_tabs a.is-on { font-size: 16px; }
+.zyx_gc_menu i { top: -8px; left: -2px; }
+.zyx_gc_king { justify-content: flex-start; padding-left: 10px; }
+.zyx_gc_king a { flex: 0 0 66px; width: 66px; }
+.zyx_gc_king svg { width: 40px; height: 40px; }
+.zyx_gc_king a span { font-size: 12.5px; }
+
+/* 团购频道：金刚区三列宽度、订单浮层位置与分页点 */
+.zyx_gc_king { padding-left: 8px; }
+.zyx_gc_king a { flex: 0 0 58px; width: 58px; }
+.zyx_gc_king svg { width: 36px; height: 36px; }
+.zyx_gc_king a span { font-size: 12px; }
+.zyx_gc_tip { width: 190px; top: 100px; right: 8px; }
+.zyx_gc_dots { justify-content: flex-start; padding-left: 76px; }
+
+/* 团购频道：金刚区列宽与订单浮层单行排版 */
+.zyx_gc_king { padding-left: 6px; }
+.zyx_gc_king a { flex: 0 0 56px; width: 56px; }
+.zyx_gc_king a span { font-size: 11.5px; }
+.zyx_gc_tip { width: 204px; right: 6px; top: 100px; padding: 11px 10px 9px; }
+.zyx_gc_tip p { gap: 6px; font-size: 14.5px; white-space: nowrap; }
+.zyx_gc_tip p i { width: 24px; height: 24px; }
+
+/* 团购频道：金刚区微调（第三列文字完整可见） */
+.zyx_gc_king { padding-left: 2px; }
+.zyx_gc_king a { flex: 0 0 54px; width: 54px; }
+.zyx_gc_king a span { font-size: 11px; }
+.zyx_gc_tip p { font-size: 14px; }
+
+/* ============================================================
+   底部导航（真机 1:1 版）
+   首页+双横线 / 朋友+角标 / 白色描边加号方框 / 消息 99+ / 我
+   作者：24001011029 赵雨欣 2026-12-13
+   ============================================================ */
+.zyx_tabbar_real {
+  height: 60px;
+  padding-bottom: 20px;
+  background: #000;
+  border-top: 0;
+  align-items: flex-end;
+  justify-content: space-around;
+}
+.zyx_tabbar_real .zyx_tabbar_item {
+  justify-content: flex-end;
+  gap: 1px;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .6);
+  letter-spacing: 0;
+}
+.zyx_tabbar_real .zyx_tabbar_item.zyx_is_active {
+  color: #fff;
+  font-weight: 700;
+}
+.zyx_tabbar_real .zyx_tb_label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 20px;
+}
+.zyx_tabbar_real .zyx_tb_ava {
+  position: relative;
+  display: block;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 1px;
+}
+.zyx_tabbar_real .zyx_tb_ava img {
+  display: block;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #333;
+}
+.zyx_tabbar_real .zyx_tb_ava i {
+  position: absolute;
+  top: -7px;
+  right: -12px;
+  min-width: 24px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #FE2C55;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 17px;
+  text-align: center;
+}
+.zyx_tabbar_real .zyx_tb_badge {
+  position: absolute;
+  top: -15px;
+  right: -26px;
+  min-width: 26px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #FE2C55;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+.zyx_tabbar_real .zyx_tb_me svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.zyx_tabbar_real .zyx_tabbar_plus { flex: 0 0 72px; align-self: flex-end; }
+.zyx_tabbar_real .zyx_tabbar_plus a {
+  width: 100%;
+  height: 40px;
+  align-items: flex-end;
+  padding-bottom: 2px;
+}
+.zyx_plus_real {
+  width: 46px;
+  height: 30px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: transparent;
+}
+.zyx_plus_real::before,
+.zyx_plus_real::after {
+  background: #fff !important;
+}
+.zyx_plus_real::before { width: 17px !important; height: 2.4px !important; }
+.zyx_plus_real::after { width: 2.4px !important; height: 17px !important; }
+
+/* 底栏细节：双横线随色、消息角标收紧 */
+.zyx_tabbar_real .zyx_tb_badge { right: -18px; top: -16px; }
+
+/* 底栏：按真机二版微调（朋友为文字+角标，标签更大） */
+.zyx_tabbar_real { height: 64px; padding-bottom: 22px; }
+.zyx_tabbar_real .zyx_tabbar_item { font-size: 16px; }
+.zyx_tabbar_real .zyx_tb_label { line-height: 22px; }
+.zyx_tabbar_real .zyx_tb_me svg { width: 21px; height: 21px; margin-bottom: 1px; }
+.zyx_tabbar_real .zyx_tb_badge { top: -15px; right: -20px; height: 17px; min-width: 22px; font-size: 11px; }
+.zyx_tabbar_real .zyx_tabbar_plus a { padding-bottom: 4px; transform: translateY(10px); }
+
+/* 首页主视频交互与浮层 */
+body.zyx_page_index .zyx_feed_play_state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 42;
+  display: grid;
+  width: 68px;
+  height: 68px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, .42);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.88);
+  transition: opacity .16s ease, transform .16s ease;
+}
+body.zyx_page_index .zyx_feed_play_state.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+body.zyx_page_index .zyx_feed_play_state svg { width: 30px; height: 30px; margin-left: 3px; }
+body.zyx_page_index .zyx_feed_tap_heart {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 43;
+  color: #ff2d55;
+  font-size: 88px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, .3);
+  transform: translate(-50%, -50%) scale(.25) rotate(-14deg);
+}
+body.zyx_page_index .zyx_feed_tap_heart.is-show { animation: zyx_feed_heart_pop .72s ease-out both; }
+@keyframes zyx_feed_heart_pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(-14deg); }
+  26% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(7deg); }
+  68% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+  100% { opacity: 0; transform: translate(-50%, -58%) scale(.92); }
+}
+body.zyx_page_index .zyx_feed_disc.is-paused { animation-play-state: paused; }
+
+body.zyx_page_index .zyx_feed_coin {
+  width: 68px;
+  height: 72px;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  pointer-events: auto;
+}
+body.zyx_page_index .zyx_feed_coin::before {
+  position: absolute;
+  inset: 0 2px 2px;
+  border: 1px solid rgba(255, 220, 137, .78);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 227, 163, .2), rgba(20, 20, 24, .78) 68%);
+  box-shadow: 0 0 12px rgba(255, 206, 99, .5), inset 0 0 14px rgba(255, 216, 125, .16);
+  content: "";
+}
+body.zyx_page_index .zyx_feed_coin_num {
+  position: absolute;
+  top: 8px;
+  z-index: 1;
+  color: #ffe19a;
+  font-size: 13px;
+}
+body.zyx_page_index .zyx_feed_coin svg {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  z-index: 1;
+  width: 43px;
+  height: 43px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .42));
+  transform: translateX(-50%);
+}
+body.zyx_page_index .zyx_feed_nearby {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(270px, calc(100% - 48px));
+  margin-bottom: 9px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  color: #fff;
+  background: rgba(22, 24, 28, .62);
+  text-decoration: none;
+  backdrop-filter: blur(5px);
+}
+body.zyx_page_index .zyx_feed_nearby svg {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  color: #27d17f;
+}
+body.zyx_page_index .zyx_feed_nearby span {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.zyx_page_index .zyx_feed_nearby b { font-weight: 600; }
+body.zyx_page_index .zyx_feed_nearby i { font-size: 18px; font-style: normal; opacity: .8; }
+body.zyx_page_index .zyx_feed_text.is-expanded {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+body.zyx_page_index .zyx_feed_more { cursor: pointer; }
+
+/* 关注流没有作品时，保留频道导航并显示明确空状态。 */
+body.zyx_page_index .zyx_feed_empty_state {
+  position: absolute;
+  inset: 104px 24px 96px;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 16px;
+  color: #fff;
+  background: rgba(0, 0, 0, .2);
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .65);
+}
+body.zyx_page_index .zyx_feed_empty_state[hidden] { display: none !important; }
+body.zyx_page_index .zyx_feed_empty_state strong { font-size: 18px; }
+body.zyx_page_index .zyx_feed_empty_state span { font-size: 13px; opacity: .82; }
+body.zyx_page_index .zyx_feed_empty_state a {
+  margin-top: 4px;
+  padding: 8px 16px;
+  border-radius: 18px;
+  color: #fff;
+  background: #fe2c55;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+/* 首页适配不同尺寸手机：统一互动栏与信息区的相对留白。 */
+body.zyx_page_index .zyx_feed_top {
+  top: clamp(3px, .7vh, 7px);
+  right: clamp(8px, 2.7vw, 12px);
+  left: clamp(8px, 2.7vw, 12px);
+  gap: clamp(7px, 2.4vw, 10px);
+}
+body.zyx_page_index .zyx_feed_tabs {
+  gap: clamp(8px, 2.8vw, 11px);
+  padding-left: 0;
+}
+body.zyx_page_index .zyx_feed_tabs a,
+body.zyx_page_index .zyx_feed_tabs a.zyx_is_active {
+  font-size: clamp(13px, 4vw, 15.5px);
+}
+body.zyx_page_index .zyx_feed_side {
+  right: clamp(7px, 2vw, 10px) !important;
+  bottom: clamp(72px, 11.3vh, 92px) !important;
+  gap: clamp(10px, 1.8vh, 15px) !important;
+}
+body.zyx_page_index .zyx_feed_author {
+  display: block !important;
+  margin-bottom: 2px !important;
+}
+body.zyx_page_index .zyx_feed_author .zyx_avatar {
+  display: block !important;
+  width: clamp(42px, 12.3vw, 46px) !important;
+  height: clamp(42px, 12.3vw, 46px) !important;
+  border: 2px solid #fff !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+}
+body.zyx_page_index .zyx_feed_author .zyx_avatar img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+body.zyx_page_index .zyx_feed_side .zyx_feed_follow {
+  left: 50% !important;
+  bottom: -8px !important;
+  display: flex !important;
+  width: 21px !important;
+  height: 21px !important;
+  margin-left: -10px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  background: #fe2c55 !important;
+}
+body.zyx_page_index .zyx_feed_side .zyx_feed_act {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 3px !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  text-decoration: none !important;
+}
+body.zyx_page_index .zyx_feed_side .zyx_feed_act svg {
+  width: clamp(29px, 8.8vw, 33px) !important;
+  height: clamp(29px, 8.8vw, 33px) !important;
+}
+body.zyx_page_index .zyx_feed_side .zyx_feed_act b {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6) !important;
+}
+body.zyx_page_index .zyx_feed_info {
+  right: clamp(78px, 22vw, 86px);
+  bottom: 0;
+  left: clamp(12px, 3vw, 16px);
+}
+body.zyx_page_index .zyx_tabbar_real { height: 64px; }
+body.zyx_page_index .zyx_tabbar_real .zyx_tabbar_item {
+  font-size: clamp(14px, 4vw, 16px);
+}
+body.zyx_page_index .zyx_tabbar_real .zyx_tabbar_plus {
+  flex-basis: clamp(60px, 19vw, 72px);
+}
+
+/* 我页按用户提供的个人主页参考图重新校准纵向比例。 */
+.zyx_page_profile .zyx_phone::before { display: none; }
+.zyx_page_profile .zyx_status_bar { z-index: 60; font-size: 16px; }
+.zyx_profile_status_left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.zyx_profile_status_left svg { width: 20px; height: 20px; }
+.zyx_page_profile .zyx_prof_hero { height: 217px; }
+.zyx_page_profile .zyx_prof_hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.06), rgba(0,0,0,.04) 56%, rgba(0,0,0,.22));
+  content: "";
+  pointer-events: none;
+}
+.zyx_page_profile .zyx_prof_top {
+  top: 55px;
+  right: 10px;
+  left: 12px;
+  z-index: 1;
+  gap: 7px;
+}
+.zyx_page_profile .zyx_prof_top > * { flex: 0 0 auto; }
+.zyx_page_profile .zyx_prof_top .zyx_ov_spacer { flex: 1 1 auto; min-width: 2px; }
+.zyx_page_profile .zyx_ov_pill {
+  gap: 5px;
+  padding: 4px 8px;
+  font-size: 14px;
+  background: rgba(0,0,0,.38);
+  backdrop-filter: blur(5px);
+}
+.zyx_page_profile .zyx_ov_pill svg { width: 17px; height: 17px; }
+.zyx_page_profile .zyx_ov_circle { width: 30px; height: 30px; background: rgba(0,0,0,.38); }
+.zyx_page_profile .zyx_ov_circle svg { width: 18px; height: 18px; }
+.zyx_page_profile .zyx_prof_id_row {
+  right: 12px;
+  bottom: 29px;
+  left: 14px;
+  z-index: 1;
+  gap: 12px;
+}
+.zyx_page_profile .zyx_prof_avatar { width: 90px; height: 90px; }
+.zyx_page_profile .zyx_prof_plus { width: 22px; height: 22px; }
+.zyx_page_profile .zyx_prof_plus svg { width: 12px; height: 12px; }
+.zyx_page_profile .zyx_prof_names { padding-bottom: 6px; }
+.zyx_page_profile .zyx_prof_nick { font-size: 22px; }
+.zyx_page_profile .zyx_prof_uid { margin-top: 4px; font-size: 11px; }
+.zyx_page_profile .zyx_prof_uid svg { width: 12px; height: 12px; }
+.zyx_page_profile .zyx_prof_sheet {
+  margin-top: -16px;
+  padding: 12px 14px 8px;
+  border-radius: 12px 12px 0 0;
+}
+.zyx_page_profile .zyx_edit_home_btn { padding: 8px 16px; font-size: 14px; }
+.zyx_page_profile .zyx_prof_emoji { margin-top: 0; font-size: 18px; line-height: 1; }
+.zyx_page_profile .zyx_prof_tags { gap: 7px; margin-top: 4px; }
+.zyx_page_profile .zyx_prof_tags span {
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #555761;
+  font-size: 11px;
+  line-height: 1.4;
+  background: #f2f2f4;
+}
+.zyx_page_profile .zyx_prof_quick { padding: 18px 8px 6px; }
+.zyx_page_profile .zyx_prof_quick a { gap: 5px; font-size: 12px; }
+.zyx_page_profile .zyx_prof_quick svg { width: 22px; height: 22px; }
+.zyx_page_profile .zyx_prof_banner {
+  min-height: 35px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 14px;
+  background:
+    radial-gradient(circle at 12% 35%, rgba(255,255,255,.42) 0 3px, transparent 4px),
+    radial-gradient(circle at 18% 88%, rgba(255,222,157,.68) 0 12px, transparent 34px),
+    radial-gradient(circle at 72% 48%, rgba(255,255,255,.22) 0 28px, transparent 50px),
+    linear-gradient(105deg, #ed496c, #f3728e);
+  box-shadow: inset 0 1px rgba(255,255,255,.22);
+}
+.zyx_page_profile .zyx_prof_banner .zyx_go {
+  padding: 3px 9px;
+  border: 1px solid #e9cb63;
+  color: #99752b;
+  font-size: 10px;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #fff8d0, #ffe68a);
+}
+.zyx_page_profile .zyx_prof_tabs {
+  gap: clamp(42px, 13vw, 48px);
+  margin-top: 4px;
+  padding: 8px 6px;
+}
+.zyx_page_profile .zyx_prof_tabs [data-zyx-work-count] { display: none; }
+.zyx_page_profile .zyx_prof_tabs a { font-size: 15px; }
+.zyx_page_profile .zyx_prof_tabs a.zyx_is_active::after {
+  bottom: -9px;
+  width: clamp(54px, 18vw, 68px);
+  height: 3px;
+}
+.zyx_page_profile .zyx_private_row {
+  gap: 8px;
+  margin: 8px 0;
+  padding: 4px 8px;
+  border: 1px solid #e5e5e8;
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+}
+.zyx_page_profile .zyx_private_lock {
+  position: relative;
+  display: block;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 24px;
+  overflow: visible;
+  background: transparent;
+}
+.zyx_page_profile .zyx_private_lock img {
+  position: absolute;
+  top: 0;
+  width: 20px;
+  height: 24px;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.zyx_page_profile .zyx_private_lock img:first-child { left: 0; }
+.zyx_page_profile .zyx_private_lock img:nth-child(2) { left: 8px; }
+.zyx_page_profile .zyx_private_lock svg {
+  position: absolute;
+  top: 4px;
+  left: 7px;
+  z-index: 2;
+  width: 15px;
+  height: 15px;
+  padding: 2px;
+  border-radius: 3px;
+  color: #fff;
+  background: rgba(0,0,0,.62);
+}
+.zyx_page_profile .zyx_tabbar_real .zyx_plus_real { width: 38px; height: 28px; }
+.zyx_page_profile .zyx_tabbar_real .zyx_tabbar_plus a { transform: translateY(4px); }
+
+@supports (height: 100dvh) {
+  @media (max-width: 520px) {
+    .zyx_page_profile .zyx_phone { height: 100dvh; }
+  }
+}
+
+@supports (height: 100dvh) {
+  @media (max-width: 520px) {
+    body { min-height: 100dvh; }
+    .zyx_phone { height: 100dvh; }
   }
 }

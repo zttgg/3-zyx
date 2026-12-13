@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的预约 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="我的预约 · 预约与开播通知 · 高级网页设计I 四级项目《网页元素设计》 · 抖音 App 界面复刻 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_pages.css">
+</head>
+<body class="zyx_page_appointment zyx_app zyx_24001011029"
+      data-student="24001011029"
+      data-author="赵雨欣"
+      data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar">
+    <span style="display:flex;align-items:center;gap:6px">13:42 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.8 3.8 8.5 8.5 0 1 0 20.5 14.5z"/></svg></span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a12 12 0 0 1 16 0M7.5 12.5a7.5 7.5 0 0 1 9 0M11 16a3 3 0 0 1 2 0"/></svg><span class="zyx_battery">55</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+
+    <div class="zyx_apt_nav">
+      <a class="zyx_apt_back" href="profile.html" aria-label="返回个人页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>返回</span>
+      </a>
+      <h1>我的预约</h1>
+      <a class="zyx_apt_link" href="zyx_live.html">活动中心</a>
+    </div>
+
+    <div class="zyx_tabswitch">
+      <div class="zyx_tabswitch_nav" role="tablist" aria-label="预约分类">
+        <label><input type="radio" name="zyx_appointment_tab" value="预约" checked>预约</label>
+        <label><input type="radio" name="zyx_appointment_tab" value="开播通知">开播通知</label>
+      </div>
+
+      <!-- 网页元素1：预约空状态 -->
+      <div class="zyx_panel zyx_panel_1">
+        <div class="zyx_apt_empty">
+          <img class="zyx_apt_empty_art" src="images/zyx_apt_empty.png" alt="暂无预约插画">
+          <p>暂无预约的主播</p>
+        </div>
+        <a class="zyx_apt_history" href="zyx_watch-history.html">查看历史预约 &rsaquo;</a>
+      </div>
+
+      <!-- 网页元素2：开播通知列表 -->
+      <div class="zyx_panel zyx_panel_2">
+        <p class="zyx_apt_list_head">更多</p>
+        <ul class="zyx_apt_list">
+          <li class="zyx_apt_row">
+            <span class="zyx_apt_avatar"><img src="images/zyx_apt_avatar01.png" alt="司马文硕头像"></span>
+            <span class="zyx_apt_name">司马文硕.</span>
+            <button class="zyx_apt_set" type="button" data-zyx-appointment-toggle="1" data-zyx-appointment-name="司马文硕.">已设置</button>
+          </li>
+          <li class="zyx_apt_row">
+            <span class="zyx_apt_avatar"><img src="images/zyx_apt_avatar02.png" alt="单一桐头像"></span>
+            <span class="zyx_apt_name">单一桐.</span>
+            <button class="zyx_apt_set" type="button" data-zyx-appointment-toggle="1" data-zyx-appointment-name="单一桐.">已设置</button>
+          </li>
+          <li class="zyx_apt_row">
+            <span class="zyx_apt_avatar"><img src="images/zyx_apt_avatar03.png" alt="贾乃亮头像"></span>
+            <span class="zyx_apt_name">贾乃亮12.12早9点箭牌双12首秀大场</span>
+            <button class="zyx_apt_set" type="button" data-zyx-appointment-toggle="1" data-zyx-appointment-name="贾乃亮首秀">已设置</button>
+          </li>
+          <li class="zyx_apt_row">
+            <span class="zyx_apt_avatar"><img src="images/zyx_apt_avatar04.png" alt="吴悦头像"></span>
+            <span class="zyx_apt_name">吴悦</span>
+            <button class="zyx_apt_set" type="button" data-zyx-appointment-toggle="1" data-zyx-appointment-name="吴悦">已设置</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+<script src="js/zyx_appointment.js"></script>
+</body>
+</html>

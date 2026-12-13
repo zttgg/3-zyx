@@ -170,7 +170,7 @@
   align-items: center;
   justify-content: center;
   height: var(--tabbar-h);
-  padding-bottom: 6px;
+  padding-bottom: 26px;
   background-color: #000;
   border-top: 1px solid rgba(255, 255, 255, .08);
 }
@@ -182,16 +182,17 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  font-size: 17px;
+  gap: 3px;
+  font-size: 12px;
+  letter-spacing: .2px;
   color: rgba(255, 255, 255, .5);
 }
 
 /* 一比一还原：SVG 填充图标（抖音风格） */
 .zyx_tabbar_item > svg {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   fill: currentColor;
   stroke: none;
 }
@@ -611,3 +612,9 @@
   text-align: center;
   color: var(--dy-text-dim);
 }
+
+/* 底部导航：中间拍摄按钮（白描边圆角矩形 + 加号），2026-12-13 */
+.zyx_plus_box { display: block; width: 44px; height: 28px; border: 2px solid #fff; border-radius: 8px; position: relative; }
+.zyx_plus_box::before, .zyx_plus_box::after { content: ""; position: absolute; left: 50%; top: 50%; background: #fff; transform: translate(-50%, -50%); border-radius: 1px; }
+.zyx_plus_box::before { width: 16px; height: 2px; }
+.zyx_plus_box::after { width: 2px; height: 16px; }

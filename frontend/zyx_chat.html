@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-13 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>私信聊天 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="私信聊天窗口 · 抖音 App 界面复刻 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_pages.css">
+</head>
+<body class="zyx_page_chat zyx_app zyx_24001011029"
+      data-student="24001011029"
+      data-author="赵雨欣"
+      data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar">
+    <span style="display:flex;align-items:center;gap:6px">16:16 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.8 3.8 8.5 8.5 0 1 0 20.5 14.5z"/></svg></span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a12 12 0 0 1 16 0M7.5 12.5a7.5 7.5 0 0 1 9 0M11 16a3 3 0 0 1 2 0"/></svg><span class="zyx_battery">34</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body zyx_c3_body">
+
+    <!-- 网页元素：聊天顶栏（返回 / 99+ / 对方头像与状态 / 通话 / 更多） -->
+    <header class="zyx_c3_head">
+      <a class="zyx_c3_back" href="zyx_message.html" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <span class="zyx_c3_badge">99+</span>
+      <img class="zyx_c3_ava" src="images/zyx_avatar_wu.png" alt="吴欢" data-zyx-chat-avatar>
+      <div class="zyx_c3_who">
+        <b data-zyx-chat-title>吴欢</b>
+        <span class="zyx_c3_flame">💧 6天后消失</span>
+        <em>1小时内在发</em>
+      </div>
+      <a class="zyx_c3_act" href="tel:10086" aria-label="语音通话">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l1.6 4-2 1.4a12 12 0 0 0 6 6L15 13l4 1.6V18a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2A2 2 0 0 1 5 4z"/></svg>
+      </a>
+      <a class="zyx_c3_act" href="zyx_more.html" aria-label="更多">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+      </a>
+    </header>
+
+    <!-- 网页元素：朋友通知提示条 -->
+    <div class="zyx_c3_notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      <span>打开朋友通知，及时接收通知</span>
+      <b>打开</b>
+      <button class="zyx_c3_close" type="button" aria-label="关闭">✕</button>
+    </div>
+
+    <!-- 网页元素：消息流 -->
+    <div class="zyx_c3_stream" data-zyx-chat-list>
+
+      <div class="zyx_c3_row zyx_c3_left">
+        <img class="zyx_c3_row_ava" src="images/zyx_avatar_wu.png" alt="吴欢" data-zyx-chat-avatar>
+        <div class="zyx_c3_stack">
+          <div class="zyx_c3_quote">
+            <span class="zyx_c3_quote_shade"></span>
+            <p>当年 Emily 是被月老给牵</p>
+            <p>以才会在暴雪天找男友</p>
+            <span class="zyx_c3_quote_shade"></span>
+            <p>夫妇来救助 Emily 是一方</p>
+            <p>支援</p>
+            <span class="zyx_c3_quote_shade"></span>
+            <p>成功见到男友是三个臭</p>
+            <p>披葛亮</p>
+            <span class="zyx_c3_tag">四号维生素</span>
+          </div>
+          <div class="zyx_c3_react">
+            <span>😭<em>流泪</em></span>
+            <span>🤭<em>捂脸</em></span>
+            <span>👍<em>赞</em></span>
+          </div>
+        </div>
+      </div>
+
+      <button class="zyx_c3_newmsg" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+        新消息 (4)
+      </button>
+
+      <div class="zyx_c3_row zyx_c3_right">
+        <span class="zyx_c3_sticker">🍊</span>
+      </div>
+
+      <div class="zyx_c3_row zyx_c3_left">
+        <img class="zyx_c3_row_ava" src="images/zyx_avatar_wu.png" alt="吴欢" data-zyx-chat-avatar>
+        <div class="zyx_c3_stack">
+          <div class="zyx_c3_shot">
+            <p>我发现作文全是三字开头的</p>
+            <p>三人行则必有我师</p>
+            <p>三个臭皮匠顶个诸葛亮</p>
+            <p>三百六十行行行出状元</p>
+            <p class="zyx_c3_me">笑死了</p>
+            <p>出题人是不是被小三给搞了</p>
+            <p class="zyx_c3_me">翻译是月老和算盘</p>
+            <p class="zyx_c3_me">是不是被算计了</p>
+            <p class="zyx_c3_dim">还有一方有难八方支援</p>
+          </div>
+          <div class="zyx_c3_react">
+            <span>😭<em>捂脸</em></span>
+            <span>😮<em>OMG</em></span>
+            <span>😉<em>宕机</em></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 网页元素：快捷语 -->
+    <div class="zyx_c3_quick zyx_hide_scrollbar">
+      <button type="button">打招呼</button>
+      <button type="button">🔥 续火花</button>
+      <button type="button">👍 赞</button>
+      <button type="button">😍 舔屏</button>
+      <button type="button">👏 鼓掌</button>
+    </div>
+
+    <!-- 网页元素：输入栏 -->
+    <div class="zyx_c3_bar">
+      <button class="zyx_c3_grid" type="button" aria-label="表情包面板">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+      </button>
+      <input class="zyx_c3_input" type="text" data-zyx-chat-input placeholder="发消息或按住说话…" aria-label="消息输入框">
+      <button class="zyx_c3_voice" type="button" aria-label="语音">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      </button>
+      <button class="zyx_c3_emoji" type="button" aria-label="表情">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/></svg>
+      </button>
+      <button class="zyx_c3_plus" type="button" data-zyx-chat-send aria-label="发送">+</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+/* 姓名：赵雨欣 | 学号：24001011029 | 2026-12-13 | GPT-6 (Codex)
+   根据会话参数显示对应联系人与演示消息；支持发送消息和快捷语。 */
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var chatUser = params.get('user') || '吴欢';
+  var chatAvatar = params.get('avatar') || 'images/zyx_avatar_wu.png';
+  if (!/^images\/[\w.-]+$/.test(chatAvatar)) chatAvatar = 'images/avatar01.png';
+
+  var title = document.querySelector('[data-zyx-chat-title]');
+  var avatarNodes = document.querySelectorAll('[data-zyx-chat-avatar]');
+  var stream = document.querySelector('[data-zyx-chat-list]');
+  if (title) title.textContent = chatUser;
+  document.title = chatUser + ' · 私信 - 抖音';
+  avatarNodes.forEach(function (avatar) {
+    avatar.src = chatAvatar;
+    avatar.alt = chatUser;
+  });
+
+  var sampleMessages = {
+    '阎婷': ['你发的动图也太好笑了，刚刚又看了一遍。', '哈哈，我还存了几个，一会儿发你。'],
+    '0119': ['我把今天的图文整理好了，发你看看。', '看到了，排版很清楚！'],
+    '杨景': ['不用等，现在去多闪互聊，火花当天重燃。', '好呀，晚点我来找你。'],
+    '二哥 12.15': ['浅灰色薄绒款我收到了，穿着挺舒服。', '好哒，谢谢你告诉我～']
+  };
+
+  if (stream && chatUser !== '吴欢') {
+    var messages = sampleMessages[chatUser] || ['嗨，最近怎么样？', '还不错，刚好想找你聊聊。'];
+    stream.replaceChildren();
+    messages.forEach(function (text, index) {
+      var mine = index % 2 === 1;
+      var row = document.createElement('div');
+      row.className = 'zyx_c3_row ' + (mine ? 'zyx_c3_right' : 'zyx_c3_left');
+      if (!mine) {
+        var avatar = document.createElement('img');
+        avatar.className = 'zyx_c3_row_ava';
+        avatar.src = chatAvatar;
+        avatar.alt = chatUser;
+        row.appendChild(avatar);
+      }
+      var stack = document.createElement('div');
+      stack.className = 'zyx_c3_stack';
+      var bubble = document.createElement('div');
+      bubble.className = 'zyx_c3_bubble';
+      bubble.textContent = text;
+      stack.appendChild(bubble);
+      row.appendChild(stack);
+      stream.appendChild(row);
+    });
+  }
+
+  var input = document.querySelector('[data-zyx-chat-input]');
+  var send = document.querySelector('[data-zyx-chat-send]');
+  var list = document.querySelector('[data-zyx-chat-list]');
+  if (!input || !send || !list) return;
+
+  function push(text) {
+    var t = String(text || '').trim();
+    if (!t) return;
+    var row = document.createElement('div');
+    row.className = 'zyx_c3_row zyx_c3_right';
+    var b = document.createElement('div');
+    b.className = 'zyx_c3_bubble';
+    b.textContent = t;
+    row.appendChild(b);
+    list.appendChild(row);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  send.addEventListener('click', function () { push(input.value); input.value = ''; });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { push(input.value); input.value = ''; } });
+  document.querySelectorAll('.zyx_c3_quick button').forEach(function (b) {
+    b.addEventListener('click', function () { input.value = b.textContent.replace(/^\S+\s*/, ''); input.focus(); });
+  });
+})();
+</script>
+</body>
+</html>

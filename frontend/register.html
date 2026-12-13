@@ -1,38 +1,115 @@
 <!DOCTYPE html>
 <!--
 姓名：赵雨欣 | 学号：24001011029 |
-时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+时间：2026-12-13 | 大模型：DeepSeek-V4.1-Flash
 -->
-<!-- 作者：赵雨欣，学号：24001011029，时间：2026-12-04 -->
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="author" content="24001011029 赵雨欣">
-  <title>注册 · 抖音</title>
-  <link rel="stylesheet" href="css/zyx_common.css">
-  <link rel="stylesheet" href="css/zyx_portal.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>注册 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="手机号注册 · 抖音 App 界面复刻 · 高级网页设计I 三级项目 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_pages.css">
 </head>
-<body class="zyx_portal-body zyx_app">
-  <main class="zyx_portal-shell">
-    <nav class="zyx_portal-actions"><a class="zyx_portal-link" href="index.html">回到抖音首页</a><a class="zyx_portal-link" href="works.html">作品发现</a></nav>
-    <section class="zyx_portal-form-card">
-      <span class="zyx_portal-eyebrow">JOIN THE COMMUNITY</span>
-      <h1>创建抖音账号</h1>
-      <p class="zyx_portal-muted">注册后可使用个人账号，密码会在服务端进行加盐哈希存储。</p>
-      <form data-auth-form="register" novalidate>
-        <div class="zyx_portal-form-row"><label for="register-name">昵称</label><input class="zyx_portal-field" id="register-name" name="name" autocomplete="nickname" required minlength="2" maxlength="30" placeholder="2–30 个字符"></div>
-        <div class="zyx_portal-form-row"><label for="register-email">邮箱</label><input class="zyx_portal-field" id="register-email" name="email" type="email" autocomplete="email" required maxlength="190" placeholder="name@example.com"></div>
-        <div class="zyx_portal-form-row"><label for="register-password">密码</label><input class="zyx_portal-field" id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="至少 8 个字符"></div>
-        <div class="zyx_portal-form-row"><label for="register-confirm">确认密码</label><input class="zyx_portal-field" id="register-confirm" name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="再次输入密码"></div>
-        <p class="zyx_portal-form-status" data-auth-status aria-live="polite"></p>
-        <button class="zyx_portal-button zyx_portal-button--primary" type="submit">创建账号</button>
+<body class="zyx_app zyx_24001011029" data-student="24001011029" data-author="赵雨欣" data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar zyx_lg_status">
+    <span>23:10</span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="14" width="3.4" height="6" rx="1"/><rect x="7.2" y="10" width="3.4" height="10" rx="1"/><rect x="12.4" y="6" width="3.4" height="14" rx="1"/><rect x="17.6" y="2.5" width="3.4" height="17.5" rx="1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>
+      <span class="zyx_battery">86</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+    <div class="zyx_lg">
+
+      <!-- 顶部导航 -->
+      <header class="zyx_lg_header">
+        <a class="zyx_lg_back" href="login.html" aria-label="返回登录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <a class="zyx_lg_help" href="zyx_customer-service.html">帮助</a>
+      </header>
+
+      <!-- 标题 -->
+      <div class="zyx_lg_title">
+        <h1>注册抖音</h1>
+        <p>创建账号，发现更多美好</p>
+      </div>
+
+      <!-- 表单 -->
+      <form class="zyx_lg_form" data-auth-form="register" novalidate>
+        <div class="zyx_lg_field">
+          <span class="zyx_lg_prefix">+86</span>
+          <input type="tel" id="register-phone" name="phone" placeholder="请输入手机号" autocomplete="tel" maxlength="11" required>
+        </div>
+        <div class="zyx_lg_field">
+          <input type="text" id="register-name" name="name" placeholder="设置昵称（2-30个字符）" autocomplete="nickname" required minlength="2" maxlength="30">
+        </div>
+        <div class="zyx_lg_field">
+          <input type="password" id="register-password" name="password" placeholder="设置密码（至少8位）" autocomplete="new-password" required minlength="8" maxlength="72">
+          <button type="button" class="zyx_lg_eye" id="togglePwd" aria-label="显示密码">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="zyx_lg_field">
+          <input type="password" id="register-confirm" name="confirmPassword" placeholder="确认密码" autocomplete="new-password" required minlength="8" maxlength="72">
+        </div>
+
+        <button type="submit" class="zyx_lg_submit">注册</button>
+
+        <div class="zyx_lg_switch">
+          <a href="login.html">已有账号？去登录</a>
+        </div>
+
+        <p class="zyx_lg_agree">
+          <label><input type="checkbox" checked> 我已阅读并同意<a href="javascript:void(0)">《抖音用户协议》</a>和<a href="javascript:void(0)">《隐私政策》</a></label>
+        </p>
       </form>
-      <p class="zyx_portal-muted" style="margin-top:18px">已有账号？<a href="login.html" style="color:#ff8299">返回登录</a></p>
-    </section>
-  </main>
-  <footer class="zyx_site-footer"><p>24001011029 赵雨欣 · 抖音账号注册</p></footer>
-  <script src="js/zyx_fullstack-api.js"></script>
-  <script src="js/zyx_auth.js"></script>
+
+      <!-- 第三方注册 -->
+      <div class="zyx_lg_third">
+        <span class="zyx_lg_divider">其他注册方式</span>
+        <div class="zyx_lg_icons">
+          <button type="button" aria-label="微信注册">
+            <svg viewBox="0 0 24 24" fill="#07C160" aria-hidden="true"><path d="M8.7 4C4.4 4 1 6.9 1 10.5c0 2 1.2 3.8 3 4.9l-.8 2.6 2.9-1.5c.5.1 1 .2 1.6.2h.7c-.2-.7-.4-1.4-.4-2.1 0-3.5 3.3-6.3 7.3-6.3h.6C15.3 5.7 12.3 4 8.7 4zM5.5 9.2c-.6 0-1-.5-1-1s.4-1 1-1 1 .5 1 1-.4 1-1 1zm6.4 0c-.6 0-1-.5-1-1s.4-1 1-1 1 .5 1 1-.4 1-1 1z"/><path d="M16.4 9.3c-3.8 0-6.9 2.5-6.9 5.7s3.1 5.7 6.9 5.7c.6 0 1.2-.1 1.8-.2l2.4 1.3-.7-2.2c1.6-.9 2.6-2.5 2.6-4.2 0-3.5-2.7-6.1-6.1-6.1zm-2.3 3.5c-.5 0-.9-.4-.9-.9s.4-.9.9-.9.9.4.9.9-.4.9-.9.9zm4.6 0c-.5 0-.9-.4-.9-.9s.4-.9.9-.9.9.4.9.9-.4.9-.9.9z"/></svg>
+          </button>
+          <button type="button" aria-label="QQ注册">
+            <svg viewBox="0 0 24 24" fill="#12B7F5" aria-hidden="true"><path d="M12 2C7 2 3 6 3 11c0 2.5 1 4.8 2.7 6.4l-1.4 4.4 4.8-2.4c.9.2 1.9.4 2.9.4s2-.2 2.9-.4l4.8 2.4-1.4-4.4C20 15.8 21 13.5 21 11c0-5-4-9-9-9zM8 9.5c-.6 0-1-.5-1-1s.4-1 1-1 1 .5 1 1-.4 1-1 1zm8 0c-.6 0-1-.5-1-1s.4-1 1-1 1 .5 1 1-.4 1-1 1z"/></svg>
+          </button>
+          <button type="button" aria-label="微博注册">
+            <svg viewBox="0 0 24 24" fill="#E6162D" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8z"/><path d="M15.5 8.5c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5zm0 4c-.8 0-1.5-.7-1.5-1.5s.7-1.5 1.5-1.5 1.5.7 1.5 1.5-.7 1.5-1.5 1.5z"/><path d="M8 16c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3-1.3 3-3 3z"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
+<script src="js/zyx_fullstack-api.js"></script>
+<script src="js/zyx_auth.js"></script>
+<script>
+(function () {
+  var pwd = document.getElementById('register-password');
+  var btn = document.getElementById('togglePwd');
+  btn.addEventListener('click', function () {
+    pwd.type = pwd.type === 'password' ? 'text' : 'password';
+    btn.style.color = pwd.type === 'text' ? '#FE2C55' : '#8a8d96';
+  });
+})();
+</script>
 </body>
 </html>

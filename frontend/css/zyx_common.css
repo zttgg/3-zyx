@@ -9,6 +9,9 @@
    作者：24001011029 赵雨欣
 ============================================================ */
 
+/* 引入本地自定义图标字体 iconfont（字体文件本地，无 CDN） */
+@import url("zyx_iconfont.css");
+
 /* ---------- 1. 设计变量（品牌色沿用抖音配色） ---------- */
 :root {
   /* 品牌色 */
@@ -34,7 +37,7 @@
   --phone-h: 812px;
   --radius: 12px;
   --radius-sm: 8px;
-  --tabbar-h: 52px;
+  --tabbar-h: 83px;
   --statusbar-h: 44px;
   --nav-h: 44px;
 }
@@ -193,16 +196,15 @@ button {
 .zyx_mt_16 { margin-top: 16px; }
 
 /* ---------- 6. 桌面端预览放大 ---------- */
-/* 手机外壳固定 375×812，在高分屏 / 大显示器上显得过小。
-   按视口高度分档整体缩放，内部布局与字号比例保持不变（Chrome / Edge）。 */
+/* 手机外壳固定 375×812，在高分屏上轻微等比放大；避免高屏突然放大过头。 */
 @media (min-width: 900px) and (min-height: 950px) {
   .zyx_phone {
-    zoom: 1.2;
+    zoom: 1.1;
   }
 }
 
 @media (min-width: 1280px) and (min-height: 1150px) {
   .zyx_phone {
-    zoom: 1.45;
+    zoom: 1.2;
   }
 }

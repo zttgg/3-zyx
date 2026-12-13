@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-13 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>切换账号 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="切换账号 · 抖音 App 界面复刻 · 高级网页设计I 三级项目 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_pages.css">
+</head>
+<body class="zyx_app zyx_page_login zyx_24001011029" data-student="24001011029" data-author="赵雨欣" data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar zyx_lg_status">
+    <span>16:10
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-left:2px"><path d="M21 3 3 10.6l7.4 2.9 2.9 7.4L21 3z"/></svg>
+    </span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="14" width="3.4" height="6" rx="1"/><rect x="7.2" y="10" width="3.4" height="10" rx="1"/><rect x="12.4" y="6" width="3.4" height="14" rx="1"/><rect x="17.6" y="2.5" width="3.4" height="17.5" rx="1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>
+      <span class="zyx_battery">75</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+    <div class="zyx_sw">
+
+      <div class="zyx_sw_nav">
+        <button class="zyx_sw_back" type="button" id="backBtn" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h1>切换账号</h1>
+        <button class="zyx_sw_manage" type="button" id="manageBtn">管理</button>
+      </div>
+
+      <!-- 网页元素：账号列表（单选切换） -->
+      <div class="zyx_sw_list" id="accountList">
+
+        <button class="zyx_sw_row is-on" type="button" data-account="0119">
+          <img class="zyx_sw_avatar" src="images/zyx_me_avatar.png" alt="0119 的头像">
+          <span class="zyx_sw_info">
+            <span class="zyx_sw_name">
+              <svg viewBox="0 0 24 24" fill="#F5A623" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1" stroke="#F5A623" stroke-width="2" stroke-linecap="round"/></svg>
+              0119
+            </span>
+            <span class="zyx_sw_meta">粉丝指数 121</span>
+          </span>
+          <span class="zyx_sw_radio">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.4l3.2 3.2L12 3.6"/></svg>
+          </span>
+        </button>
+
+        <button class="zyx_sw_row" type="button" data-account="ioo">
+          <img class="zyx_sw_avatar" src="images/zyx_avatar_wu.png" alt="ioo 的头像">
+          <span class="zyx_sw_info">
+            <span class="zyx_sw_name">ioo <i class="zyx_sw_num">2</i></span>
+            <span class="zyx_sw_meta">粉丝指数 1</span>
+          </span>
+          <span class="zyx_sw_radio">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.4l3.2 3.2L12 3.6"/></svg>
+          </span>
+        </button>
+
+        <button class="zyx_sw_add" type="button" id="addBtn">
+          <span class="zyx_sw_plus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+          </span>
+          <span>添加或注册新账号</span>
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
+<script>
+/**
+ * 切换账号页交互
+ * 作者：24001011029 赵雨欣；时间：2026-12-13
+ */
+(function () {
+  'use strict';
+  function toast(msg) {
+    var el = document.getElementById('zyxToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'zyxToast';
+      el.style.cssText = 'position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:11px 18px;border-radius:10px;background:rgba(0,0,0,.82);color:#fff;font-size:13.5px;z-index:99;pointer-events:none;opacity:0;transition:opacity .2s';
+      document.querySelector('.zyx_phone').appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.style.opacity = '0'; }, 1600);
+  }
+
+  var rows = document.querySelectorAll('.zyx_sw_row');
+  Array.prototype.forEach.call(rows, function (row) {
+    row.addEventListener('click', function () {
+      Array.prototype.forEach.call(rows, function (r) { r.classList.remove('is-on'); });
+      row.classList.add('is-on');
+      localStorage.setItem('zyx_active_account', row.dataset.account);
+      toast('已切换到账号 ' + row.dataset.account);
+    });
+  });
+
+  document.getElementById('addBtn').addEventListener('click', function () {
+    location.href = 'register.html';
+  });
+  document.getElementById('manageBtn').addEventListener('click', function () {
+    toast('演示环境：长按账号可移除');
+  });
+  document.getElementById('backBtn').addEventListener('click', function () {
+    if (history.length > 1) history.back(); else location.href = 'login.html';
+  });
+})();
+</script>
+</body>
+</html>

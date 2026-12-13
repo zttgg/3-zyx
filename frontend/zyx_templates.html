@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-12 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模板跟拍 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="模板跟拍 · 一键使用同款模板与音乐 · 抖音 App 界面复刻 · 高级网页设计I 三级项目 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_ext.css">
+</head>
+<body class="zyx_app zyx_24001011029" data-student="24001011029" data-author="赵雨欣" data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar">
+    <span>23:10</span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg>
+      <span class="zyx_battery">86</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+    <div class="zyx_x_page">
+
+      <div class="zyx_x_navbar">
+        <a class="zyx_x_back" href="zyx_publish.html" aria-label="返回发布页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <span>返回</span>
+        </a>
+        <h1 class="zyx_x_title">模板跟拍</h1>
+        <a class="zyx_x_nav_action" href="zyx_camera.html">去拍摄</a>
+      </div>
+
+      <!-- 网页元素：搜索与分类 -->
+      <div class="zyx_x_wrap">
+        <label class="zyx_x_field" style="margin-bottom:0">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+          <input type="search" placeholder="搜索模板或配乐" aria-label="搜索模板" data-search>
+        </label>
+      </div>
+
+      <div class="zyx_x_tabs" data-categories></div>
+
+      <div class="zyx_x_wrap">
+        <p class="zyx_x_muted" data-summary>正在读取模板…</p>
+      </div>
+
+      <!-- 网页元素：模板网格（数据来自 /api/creator/templates） -->
+      <div class="zyx_x_wrap">
+        <div class="zyx_x_grid2" data-list></div>
+      </div>
+
+      <div class="zyx_x_empty" data-empty hidden>
+        <strong>没有匹配的模板</strong>
+        换个关键词试试
+      </div>
+
+    </div>
+  </div>
+
+  <div class="zyx_x_toast" data-ext-toast></div>
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
+<script src="js/zyx_ext-api.js"></script>
+<script src="js/zyx_templates.js"></script>
+</body>
+</html>

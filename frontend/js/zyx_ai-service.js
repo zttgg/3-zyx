@@ -18,7 +18,7 @@
   const state = {
     sessionId: null,
     sending: false,
-    platform: 'ark',
+    platform: 'qiniu',
     platforms: []
   };
 
@@ -34,7 +34,7 @@
       const h = await API.get('/api/health');
       if (h.mock) {
         banner.hidden = false;
-        banner.textContent = `本地模拟模式：当前未调用真实大模型（模型名 ${h.model}）。在 backend/.env 填入 LLM_API_KEY 并把 LLM_MOCK 改为 0 即可切换。`;
+        banner.textContent = `本地模拟模式：当前未调用真实大模型（模型名 ${h.model}）。在 backend/.env 填入对应平台的 Key 并把 LLM_MOCK 改为 0 即可切换。`;
       }
     } catch (e) {
       banner.hidden = false;
@@ -47,19 +47,24 @@
     try {
       state.platforms = await API.get('/api/ai/platforms');
       platformSelect.innerHTML = '';
+      const zyxHasQiniu = state.platforms.some((p) => p.id === 'qiniu');
+      const zyxSelected = zyxHasQiniu ? 'qiniu' : (state.platforms[0] || {}).id || '';
       state.platforms.forEach((p) => {
         const opt = document.createElement('option');
         opt.value = p.id;
         opt.textContent = `${p.name} (${p.model})`;
-        if (p.id === 'ark') opt.selected = true;
+        if (p.id === zyxSelected) opt.selected = true;
         platformSelect.appendChild(opt);
       });
+      platformSelect.value = zyxSelected;
+      state.platform = zyxSelected;
       if (state.platforms.length === 0) {
         platformSelect.innerHTML = '<option value="">未配置任何平台</option>';
       }
     } catch (e) {
       console.error('加载平台列表失败：', e);
       platformSelect.innerHTML = '<option value="ark">火山引擎方舟</option>';
+      state.platform = 'ark';
     }
   }
 

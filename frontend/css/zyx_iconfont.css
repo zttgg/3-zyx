@@ -1,0 +1,33 @@
+/*
+ * zyx_iconfont.css —— 本地自定义图标字体（iconfont）
+ * 作者: 赵雨欣 学号: 24001011029 时间: 2026  大模型: 无
+ * 说明: 字体文件 frontend/fonts/zyx_iconfont.ttf 由本地 fontTools 生成，
+ *       全部资源本地，未使用任何 CDN 或在线字体。
+ */
+@font-face {
+  font-family: "zyxiconfont";
+  src: url("../fonts/zyx_iconfont.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.zyx_icon {
+  font-family: "zyxiconfont" !important;
+  font-style: normal;
+  display: inline-block;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.zyx_icon-home::before    { content: "\E000"; }
+.zyx_icon-search::before  { content: "\E001"; }
+.zyx_icon-message::before { content: "\E002"; }
+.zyx_icon-user::before    { content: "\E003"; }
+.zyx_icon-plus::before    { content: "\E004"; }
+.zyx_icon-heart::before   { content: "\E005"; }
+.zyx_icon-star::before    { content: "\E006"; }
+.zyx_icon-share::before   { content: "\E007"; }
+.zyx_icon-music::before   { content: "\E008"; }
+.zyx_icon-video::before   { content: "\E009"; }

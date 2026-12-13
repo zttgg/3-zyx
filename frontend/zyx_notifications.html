@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 |
+时间：2026-12-12 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>互动消息 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
+<meta name="author" content="24001011029 赵雨欣">
+<meta name="description" content="互动消息中心 · 抖音 App 界面复刻 · 高级网页设计I 三级项目 · 24001011029 赵雨欣">
+<link rel="stylesheet" href="css/zyx_common.css">
+<link rel="stylesheet" href="css/zyx_app.css">
+<link rel="stylesheet" href="css/zyx_ext.css">
+</head>
+<body class="zyx_app zyx_24001011029" data-student="24001011029" data-author="赵雨欣" data-class="计算机24010班">
+
+<div class="zyx_phone">
+
+  <div class="zyx_status_bar">
+    <span>23:10</span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg>
+      <span class="zyx_battery">86</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+    <div class="zyx_x_page">
+
+      <div class="zyx_x_navbar">
+        <a class="zyx_x_back" href="profile.html" aria-label="返回个人中心">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <span>返回</span>
+        </a>
+        <h1 class="zyx_x_title">互动消息</h1>
+        <button class="zyx_x_nav_action" type="button" data-read-all>全部已读</button>
+      </div>
+
+      <!-- 网页元素：消息分类标签（含未读数） -->
+      <div class="zyx_x_tabs" data-tabs></div>
+
+      <div class="zyx_x_wrap">
+        <p class="zyx_x_muted" data-summary>正在读取消息…</p>
+      </div>
+
+      <!-- 网页元素：消息列表（数据来自 /api/me/notifications） -->
+      <div class="zyx_x_wrap" data-list></div>
+
+      <div class="zyx_x_empty" data-empty hidden>
+        <strong>暂时没有新消息</strong>
+        别人点赞、评论、@你或关注你时会出现在这里
+      </div>
+
+    </div>
+  </div>
+
+  <div class="zyx_x_toast" data-ext-toast></div>
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
+<script src="js/zyx_ext-api.js"></script>
+<script src="js/zyx_notifications.js"></script>
+</body>
+</html>

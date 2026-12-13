@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 姓名：赵雨欣 | 学号：24001011029 |
-时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+时间：2026-12-13 | 大模型：DeepSeek-V4.1-Flash
 -->
 <html lang="zh-CN">
 <head>
@@ -9,10 +9,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>编辑资料 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
 <meta name="author" content="24001011029 赵雨欣">
-<meta name="description" content="编辑资料 · 高级网页设计I 四级项目《网页元素设计》· 抖音 App 界面复刻 · 24001011029 赵雨欣">
+<meta name="description" content="编辑资料 · 头像 / 封面 / 名字 / 简介 / 性别 / 生日 / 所在地 / 抖音号 · 抖音 App 界面复刻 · 24001011029 赵雨欣">
 <link rel="stylesheet" href="css/zyx_common.css">
 <link rel="stylesheet" href="css/zyx_app.css">
 <link rel="stylesheet" href="css/zyx_pages.css">
+<style>
+  /* 编辑资料表单控件（zyx_ 前缀） */
+  .zyx_ep_row { cursor: text; }
+  .zyx_ep_row:focus-within { background: #f7f7fa; }
+  .zyx_ep_input,
+  .zyx_ep_select,
+  .zyx_ep_textarea {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    color: #161823;
+    text-align: right;
+  }
+  .zyx_ep_textarea { text-align: left; resize: none; line-height: 1.5; max-height: 84px; }
+  .zyx_ep_select { appearance: none; -webkit-appearance: none; }
+  .zyx_ep_input::placeholder,
+  .zyx_ep_textarea::placeholder { color: #C4C6CC; }
+  .zyx_ep_status { min-height: 18px; padding: 10px 16px 0; font-size: 12px; color: #8A8D96; }
+  .zyx_ep_status.is_error { color: #FE2C55; }
+  .zyx_ep_actions { display: flex; gap: 10px; padding: 14px 16px 22px; }
+  .zyx_ep_save {
+    flex: 1; height: 44px; border: 0; border-radius: 10px;
+    background: #FE2C55; color: #fff; font-size: 15px; font-weight: 600;
+  }
+  .zyx_ep_save:disabled { opacity: .55; }
+  .zyx_ep_cancel {
+    flex: 1; height: 44px; border: 1px solid #e6e7eb; border-radius: 10px;
+    background: #fff; color: #161823; font-size: 15px; line-height: 42px;
+    text-align: center; text-decoration: none;
+  }
+</style>
 </head>
 <body class="zyx_page_editprofile zyx_app zyx_24001011029"
       data-student="24001011029"
@@ -24,76 +60,88 @@
   <div class="zyx_status_bar">
     <span style="display:flex;align-items:center;gap:6px">14:23 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.8 3.8 8.5 8.5 0 1 0 20.5 14.5z"/></svg></span>
     <span class="zyx_status_right">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a12 12 0 0 1 16 0M7.5 12.5a7.5 7.5 0 0 1 9 0M11 16a3 3 0 0 1 2 0"/></svg><span class="zyx_battery">86</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 9a12 12 0 0 1 16 0M7.5 12.5a7.5 7.5 0 0 1 9 0M11 16a3 3 0 0 1 2 0"/></svg><span class="zyx_battery">86</span>
     </span>
   </div>
 
   <div class="zyx_app_body">
 
-    <!-- 网页元素：头图 + 更换封面 -->
+    <!-- 头图 + 更换封面 -->
     <div class="zyx_ep_hero">
-      <img src="images/cover03.png" alt="个人主页封面">
+      <img id="zyxCoverPreview" src="images/zyx_me_cover.png" alt="个人主页封面">
       <a class="zyx_ep_back" href="profile.html" aria-label="返回">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       </a>
-      <span class="zyx_ep_cover">
+      <label class="zyx_ep_cover" for="zyxCoverFile">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
         更换封面
-      </span>
+      </label>
+      <input id="zyxCoverFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
     </div>
 
-    <!-- 网页元素：白色资料面板（头像 + 完成度 + 资料行） -->
+    <!-- 资料面板：头像 + 可编辑字段 -->
     <div class="zyx_ep_sheet">
-      <span class="zyx_ep_avatar">
-        <img src="images/avatar06.png" alt="我的头像">
-        <span class="zyx_ep_avatar_mask">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/></svg>
-          更换头像
-        </span>
-      </span>
+      <label class="zyx_ep_avatar" for="zyxAvatarFile" aria-label="更换头像">
+        <img id="zyxAvatarPreview" src="images/zyx_me_avatar.png" alt="我的头像">
+        <i class="zyx_ep_cam">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#5A5D66" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        </i>
+      </label>
+      <input id="zyxAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <span class="zyx_ep_avatar_txt">更换头像</span>
 
       <span class="zyx_ep_done">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4 10-10"/></svg>资料完成度</span>
-        <b>100%</b>
+        <b id="zyxDone">0%</b>
       </span>
 
       <div class="zyx_ep_rows">
-        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+        <label class="zyx_ep_row">
           <span class="zyx_ep_label">名字</span>
-          <span class="zyx_ep_value"></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </a>
+          <input class="zyx_ep_input" id="zyxName" name="name" maxlength="30" placeholder="请输入名字" autocomplete="nickname">
+        </label>
 
-        <a class="zyx_ep_row" href="zyx_edit-profile.html">
-          <span class="zyx_ep_tip">简介支持@功能，快来试试吧</span>
+        <label class="zyx_ep_row">
           <span class="zyx_ep_label">简介</span>
-          <span class="zyx_ep_value">✌️</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </a>
+          <textarea class="zyx_ep_textarea" id="zyxBio" name="bio" maxlength="120" rows="1" placeholder="介绍一下自己"></textarea>
+        </label>
 
-        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+        <label class="zyx_ep_row">
           <span class="zyx_ep_label">性别</span>
-          <span class="zyx_ep_value">女</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </a>
+          <select class="zyx_ep_select" id="zyxGender" name="gender">
+            <option value="">保密</option>
+            <option value="female">女</option>
+            <option value="male">男</option>
+            <option value="secret">保密</option>
+          </select>
+        </label>
 
-        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+        <label class="zyx_ep_row">
           <span class="zyx_ep_label">生日</span>
-          <span class="zyx_ep_value">2006-01-19</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </a>
+          <input class="zyx_ep_input" id="zyxBirthday" name="birthday" type="date">
+        </label>
 
-        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+        <label class="zyx_ep_row">
           <span class="zyx_ep_label">所在地</span>
-          <span class="zyx_ep_value">中国·辽宁·阜新</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </a>
+          <input class="zyx_ep_input" id="zyxLocation" name="location" maxlength="80" placeholder="如：中国·辽宁·大连">
+        </label>
 
-        <a class="zyx_ep_row" href="zyx_edit-profile.html">
+        <label class="zyx_ep_row">
           <span class="zyx_ep_label">抖音号</span>
-          <span class="zyx_ep_value">zooo060119</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </a>
+          <input class="zyx_ep_input" id="zyxDouyinId" name="douyin_id" maxlength="30" placeholder="字母、数字、下划线或点">
+        </label>
+
+        <label class="zyx_ep_row">
+          <span class="zyx_ep_label">手机号</span>
+          <input class="zyx_ep_input" id="zyxPhone" name="phone" maxlength="11" inputmode="numeric" placeholder="选填">
+        </label>
+      </div>
+
+      <p class="zyx_ep_status" data-profile-status aria-live="polite"></p>
+
+      <div class="zyx_ep_actions">
+        <button class="zyx_ep_save" type="button" id="zyxSaveProfile">保存</button>
+        <a class="zyx_ep_cancel" href="profile.html">取消</a>
       </div>
     </div>
 
@@ -105,5 +153,7 @@
   <p>24001011029 赵雨欣 · 计算机24010班</p>
 </footer>
 
+<script src="js/zyx_fullstack-api.js"></script>
+<script src="js/zyx_edit-profile.js"></script>
 </body>
 </html>
