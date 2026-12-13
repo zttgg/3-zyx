@@ -30,8 +30,39 @@ router.get('/videos/search', async (req, res) => {
 });
 
 router.get('/videos', async (req, res) => {
-  try { res.json(ok(await store.listVideos({ ...paging(req.query), q: req.query.q, categoryId: req.query.categoryId, status: 'published' }))); }
+  try { res.json(ok(await store.listVideos({ ...paging(req.query), q: req.query.q, categoryId: req.query.categoryId, status: 'published', location: req.query.location }))); }
   catch (e) { res.status(500).json(fail(5000, '读取作品列表失败：' + e.message)); }
+});
+
+/* 用户列表：供搜索页与评论 @好友 自动补全 */
+router.get('/users', async (req, res) => {
+  try { res.json(ok(await store.listUsers({ ...paging(req.query), q: req.query.q }))); }
+  catch (e) { res.status(500).json(fail(5000, '读取用户列表失败：' + e.message)); }
+});
+
+/* 聚合搜索：视频 / 用户 / 话题 / 音乐 / 商品 / 直播 */
+router.get('/search', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  const type = String(req.query.type || 'all').trim();
+  if (!q) return res.status(400).json(fail(4001, 'q 搜索词不能为空'));
+  try { res.json(ok(await store.searchAll({ q, type, pageSize: req.query.pageSize }))); }
+  catch (e) { res.status(500).json(fail(5000, '搜索失败：' + e.message)); }
+});
+
+/* 音乐 / 商品 / 直播：独立列表（搜索结果与拍摄页配乐选择使用） */
+router.get('/music', async (req, res) => {
+  try { res.json(ok(await store.listMusic({ ...paging(req.query), q: req.query.q }))); }
+  catch (e) { res.status(500).json(fail(5000, '读取音乐失败：' + e.message)); }
+});
+
+router.get('/products', async (req, res) => {
+  try { res.json(ok(await store.listProducts({ ...paging(req.query), q: req.query.q }))); }
+  catch (e) { res.status(500).json(fail(5000, '读取商品失败：' + e.message)); }
+});
+
+router.get('/lives', async (req, res) => {
+  try { res.json(ok(await store.listLives({ ...paging(req.query), q: req.query.q }))); }
+  catch (e) { res.status(500).json(fail(5000, '读取直播失败：' + e.message)); }
 });
 
 router.get('/videos/:id', async (req, res) => {

@@ -1,5 +1,5 @@
 -- 抖音全栈项目 Supabase 初始化脚本（在 Supabase SQL Editor 执行）
--- 学号：24001011029 姓名：赵雨欣 时间：2026-12-04
+-- 学号：24001011029 姓名：赵雨欣 时间：2026-12-13 大模型：DeepSeek-V4.1-Flash
 -- 服务端使用 SUPABASE_SECRET_KEY（兼容 SUPABASE_SERVICE_ROLE_KEY）访问；私密 key 只允许放在 backend/.env。
 
 CREATE TABLE IF NOT EXISTS public.zyx_sessions (
@@ -39,6 +39,13 @@ CREATE TABLE IF NOT EXISTS public.zyx_app_users (
   role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin','user')),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),
   avatar VARCHAR(255) NOT NULL DEFAULT 'images/avatar01.png',
+  bio VARCHAR(120) NOT NULL DEFAULT '',
+  cover VARCHAR(255) NOT NULL DEFAULT 'images/zyx_me_cover.png',
+  douyin_id VARCHAR(40) NOT NULL DEFAULT '',
+  gender VARCHAR(10) NOT NULL DEFAULT '',
+  birthday VARCHAR(20) NOT NULL DEFAULT '',
+  location VARCHAR(80) NOT NULL DEFAULT '',
+  phone VARCHAR(30) NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

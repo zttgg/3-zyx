@@ -15,6 +15,7 @@ const express = require('express');
 const cors = require('cors');
 const db = require('./db');
 const contentStore = require('./content-store');
+const communityStore = require('./community-store');
 const llm = require('./llm');
 const aiRoutes = require('./routes/ai');
 const sessionRoutes = require('./routes/sessions');
@@ -22,6 +23,13 @@ const authRoutes = require('./routes/auth');
 const contentRoutes = require('./routes/content');
 const adminRoutes = require('./routes/admin');
 const chatRoutes = require('./routes/chat');
+const communityRoutes = require('./routes/community');
+const watchRoutes = require('./routes/watch');
+const shopRoutes = require('./routes/shop');
+const liveRoutes = require('./routes/live');
+const creatorRoutes = require('./routes/creator');
+const meRoutes = require('./routes/me');
+const extStore = require('./ext-store');
 
 const app = express();
 const PORT = Number(process.env.PORT || 8029);
@@ -29,7 +37,7 @@ const ROOT = path.resolve(__dirname, '..', 'frontend'); // 前端页面所在目
 
 app.disable('x-powered-by');
 app.use(cors({ origin: '*' }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '80mb' }));
 
 /* 请求日志：方法、路径、状态码、耗时 */
 app.use((req, res, next) => {
@@ -79,6 +87,13 @@ app.use('/api/sessions', sessionRoutes);
 app.use('/api', chatRoutes);
 /* 前台内容接口：/api/categories、/api/videos、/api/videos/search、/api/videos/:id */
 app.use('/api', contentRoutes);
+app.use('/api/community', communityRoutes);
+/* 扩展功能：观看体验、电商链路、直播间、创作侧、个人侧 */
+app.use('/api', watchRoutes);
+app.use('/api', shopRoutes);
+app.use('/api/live', liveRoutes);
+app.use('/api/creator', creatorRoutes);
+app.use('/api/me', meRoutes);
 
 /* 未匹配的接口统一返回 JSON，避免前端拿到 HTML */
 app.use('/api', (req, res) => {
@@ -97,7 +112,9 @@ app.use((err, req, res, next) => {
 
 (async () => {
   await db.init();
+  await extStore.init();
   await contentStore.init(db.mode);
+  communityStore.load();
   app.listen(PORT, () => {
     console.log('──────────────────────────────────────────────');
     console.log(`  抖音 LLM 应用已启动：http://localhost:${PORT}/zyx_ai-chat.html`);

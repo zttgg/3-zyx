@@ -434,8 +434,15 @@ async function listAnalyses(limit = 10) {
   return mem.listAnalyses(limit);
 }
 
+/* 供扩展数据层复用同一连接池：MySQL / SQLite 均可 */
+async function query(sql, params = []) {
+  if (!pool) throw new Error('数据库未初始化');
+  return pool.query(sql, params);
+}
+
 module.exports = {
   init,
+  query,
   createSession,
   listSessions,
   getSession,

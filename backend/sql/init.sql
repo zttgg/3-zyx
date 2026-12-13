@@ -1,5 +1,5 @@
 -- ============================================================
--- 姓名：赵雨欣 | 学号：24001011029 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-- 姓名：赵雨欣 | 学号：24001011029 | 时间：2026-12-13 | 大模型：DeepSeek-V4.1-Flash
 -- 抖音 AI 应用（LLM 应用设计实验）数据库脚本
 -- 说明：本脚本可直接重建数据库、表结构与测试数据（8 张表，每表不少于 8 条）
 -- 执行：mysql -u root -p < backend/sql/init.sql
@@ -95,6 +95,13 @@ CREATE TABLE `zyx_app_users` (
   `role` ENUM('admin','user') NOT NULL DEFAULT 'user',
   `status` ENUM('active','disabled') NOT NULL DEFAULT 'active',
   `avatar` VARCHAR(255) NOT NULL DEFAULT 'images/avatar01.png',
+  `bio` VARCHAR(120) NOT NULL DEFAULT '',
+  `cover` VARCHAR(255) NOT NULL DEFAULT 'images/zyx_me_cover.png',
+  `douyin_id` VARCHAR(40) NOT NULL DEFAULT '',
+  `gender` VARCHAR(10) NOT NULL DEFAULT '',
+  `birthday` VARCHAR(20) NOT NULL DEFAULT '',
+  `location` VARCHAR(80) NOT NULL DEFAULT '',
+  `phone` VARCHAR(30) NOT NULL DEFAULT '',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='前台用户表';
