@@ -186,7 +186,7 @@ CREATE TABLE `zyx_comment_analyses` (
   `latency_ms` int NOT NULL DEFAULT '0',
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 INSERT INTO `zyx_comment_analyses` (`id`, `raw_text`, `sentiment`, `confidence`, `aspects`, `entities`, `summary`, `need_review`, `model`, `latency_ms`, `created_at`) VALUES
 (1, '物流太慢了，等了六天才到，不过衣服质量是真的好，版型也显瘦。', 'neutral', '0.720', '物流,质量,版型', '', '物流慢但衣服质量与版型满意', 0, 'deepseek-ai/DeepSeek-V4-Flash', 1840, '2026-12-01 09:30:00'),
 (2, '笑死，这就是你们说的次日达？包装都压烂了，客服还一直已读不回。', 'negative', '0.880', '物流,包装,客服', '', '物流与包装差，客服不回复', 0, 'deepseek-ai/DeepSeek-V4-Flash', 2110, '2026-12-01 09:31:00'),
@@ -680,7 +680,7 @@ CREATE TABLE `zyx_playback_settings` (
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `user_id` (`user_id`,`video_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 INSERT INTO `zyx_playback_settings` (`id`, `user_id`, `video_id`, `speed`, `quality`, `muted`, `position_sec`, `updated_at`) VALUES
 (1, 1, 1, '1.00', '高清 720P', 0, 0, '2026-12-13 13:19:50'),
 (2, 1, 2, '1.50', '超清 1080P', 0, 0, '2026-12-13 13:20:07'),
