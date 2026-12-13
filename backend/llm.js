@@ -273,5 +273,9 @@ module.exports = {
   chatStream,
   mockAnalysis,
   getAvailablePlatforms,
-  getModel: (platform) => resolvePlatform(platform).model
+  // 只返回模型名，不校验 Key：无 Key 时健康检查与本地模拟模式仍可正常工作
+  getModel: (platform) => {
+    const p = PLATFORMS[platform] || PLATFORMS.ark;
+    return p.model || (isMock() ? 'local-mock' : '未配置');
+  }
 };
