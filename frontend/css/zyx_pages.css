@@ -135,7 +135,7 @@ video[data-zyx-video].zyx_is_active {
 .zyx_feed_progress {
   position: absolute;
   right: 0;
-  bottom: var(--tabbar-h);
+  bottom: 64px; /* 与首页底部导航高度一致，进度条贴视频底边 */
   left: 0;
   z-index: 39;
   height: 2px;
@@ -8795,6 +8795,8 @@ body.zyx_page_index .zyx_feed_info {
   bottom: 0;
   left: clamp(12px, 3vw, 16px);
 }
+/* 首页视频流下延至底部导航上沿：消除 19px 黑色空隙，左下文案整体下移 */
+body.zyx_page_index .zyx_app_body { bottom: 64px; }
 body.zyx_page_index .zyx_tabbar_real { height: 64px; }
 body.zyx_page_index .zyx_tabbar_real .zyx_tabbar_item {
   font-size: clamp(14px, 4vw, 16px);
