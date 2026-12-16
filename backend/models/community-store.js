@@ -8,9 +8,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const dataDir = path.join(__dirname, 'data');
+const dataDir = path.join(__dirname, '..', 'data');
 const dataFile = path.join(dataDir, 'zyx_community.json');
-const uploadDir = path.join(__dirname, '..', 'frontend', 'uploads');
+const uploadDir = path.join(__dirname, '..', '..', 'frontend', 'uploads');
 
 let state = {
   likes: {},

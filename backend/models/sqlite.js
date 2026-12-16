@@ -44,7 +44,7 @@ function normalize(params) {
 
 function init(filePath) {
   if (db) return;
-  file = filePath || path.join(__dirname, 'data', 'douyin.db');
+  file = filePath || path.join(__dirname, '..', 'data', 'douyin.db');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   db = new DatabaseSync(file);
   db.exec('PRAGMA foreign_keys = ON');

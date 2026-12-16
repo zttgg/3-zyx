@@ -434,7 +434,7 @@
 
 ## 社区互动与发布接口（2026-12-10 新增）
 
-前缀：`/api/community`。用户标识可通过 `x-session-token` 登录令牌或 `x-zyx-user` 请求头传入，未登录时默认 `zyx_guest`。
+前缀：`/api/community`。点赞、收藏、关注、评论、私信、发布等写操作及状态查询均需登录（请求头 `X-Session-Token`），未登录返回 401（`code=4010`）；仅 `GET /uploads` 为公开数据。
 
 - `GET /state?videoId=...&target=...`：返回指定视频的点赞、收藏状态、增量、评论列表及关注状态
 - `POST /like`：`{ videoId, liked }`，切换点赞
@@ -485,7 +485,7 @@
 
 ### 社区扩展接口（前缀 `/api/community`）
 
-- `GET /following`：返回当前用户（请求头 `x-zyx-user`）已关注的用户名列表，用于「关注」流过滤。
+- `GET /following`：返回当前登录用户已关注的用户名列表，用于「关注」流过滤（需登录）。
 - `POST /forward`：请求体 `{ "videoId": "1" }`，转发作品，返回转发后计数。
 
 统一响应格式 `{ code, msg, data }`，`code = 0` 表示成功。
@@ -497,9 +497,9 @@
 本轮在原有接口基础上补齐「观看体验 / 电商直播 / 创作与消息」三大板块，共新增 5 个路由文件、40+ 个接口。所有扩展接口遵循以下约定：
 
 - 统一响应 `{ code, msg, data }`，`code = 0` 表示成功；分页列表返回 `{ list, total, page, pageSize }`。
-- **可选登录**：请求头带 `X-Session-Token` 时按该会话用户读写；不带时按演示账号 `user_id = 1`（赵雨欣）读写，方便答辩免登录演示。
+- **必须登录**：个人数据与个人操作接口要求请求头携带 `X-Session-Token`，未登录或令牌失效返回 401（`code=4010`），不再回退演示账号；公开浏览类接口（列表、详情、搜索、商品、团购、合集、模板、直播间信息等）无需登录。
 - 数据表前缀统一 `zyx_`，建表语句见 `zyx_database.md` 第 11 节。
-- 路由挂载：`routes/watch.js`、`routes/shop.js` → `/api`；`routes/live.js` → `/api/live`；`routes/creator.js` → `/api/creator`；`routes/me.js` → `/api/me`。
+- 路由挂载：`routes/watch.js`、`routes/shop.js` → `/api`；`routes/live.js` → `/api/live`；`routes/creator.js` → `/api/creator`；`routes/me.js` → `/api/me`（路由文件只保留路由定义，处理函数位于 `controllers/`，数据访问位于 `models/`，鉴权工具位于 `utils/`）。
 
 ### 12.1 观看体验（routes/watch.js）
 

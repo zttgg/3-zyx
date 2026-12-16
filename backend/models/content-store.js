@@ -7,7 +7,7 @@
  * 支持 MySQL / SQLite / 本地内存降级；作者：24001011029 赵雨欣；时间：2026-12-04
  */
 const mysql = require('mysql2/promise');
-const { hashPassword } = require('./security');
+const { hashPassword } = require('../utils/security');
 
 let mode = 'memory';
 let pool = null;

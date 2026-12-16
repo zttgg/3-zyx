@@ -13,10 +13,10 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const express = require('express');
 const cors = require('cors');
-const db = require('./db');
-const contentStore = require('./content-store');
-const communityStore = require('./community-store');
-const llm = require('./llm');
+const db = require('./models/db');
+const contentStore = require('./models/content-store');
+const communityStore = require('./models/community-store');
+const llm = require('./services/llm');
 const aiRoutes = require('./routes/ai');
 const sessionRoutes = require('./routes/sessions');
 const authRoutes = require('./routes/auth');
@@ -29,7 +29,7 @@ const shopRoutes = require('./routes/shop');
 const liveRoutes = require('./routes/live');
 const creatorRoutes = require('./routes/creator');
 const meRoutes = require('./routes/me');
-const extStore = require('./ext-store');
+const extStore = require('./models/ext-store');
 
 const app = express();
 const PORT = Number(process.env.PORT || 8029);

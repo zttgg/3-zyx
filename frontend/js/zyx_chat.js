@@ -26,7 +26,7 @@
 
   function zyxRequest(zyxPath, zyxOptions) {
     return fetch('/api/community' + zyxPath, Object.assign({
-      headers: { 'Content-Type': 'application/json', 'x-zyx-user': zyxSelf }
+      headers: { 'Content-Type': 'application/json', 'x-zyx-user': zyxSelf, 'x-session-token': (function () { try { return localStorage.getItem('douyin_session_token') || ''; } catch (_) { return ''; } })() }
     }, zyxOptions || {})).then(function (zyxResponse) { return zyxResponse.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); });
   }
 
@@ -86,6 +86,10 @@
       method: 'POST',
       body: JSON.stringify({ to: zyxUser, content: zyxText })
     }).then(function (zyxResult) {
+      if (zyxResult.code === 4010) {
+        alert('请先登录后发送私信');
+        return;
+      }
       if (zyxResult.code === 0) {
         zyxAppendBubble('me', zyxText);
         zyxInput.value = '';

@@ -118,7 +118,7 @@ async function init() {
   } catch (e) {
     console.warn('[db] MySQL 连接失败，尝试 SQLite：', e.message);
     try {
-      sqlite.init(process.env.SQLITE_FILE || path.join(__dirname, 'data', 'douyin.db'));
+      sqlite.init(process.env.SQLITE_FILE || path.join(__dirname, '..', 'data', 'douyin.db'));
       pool = sqlite;
       await createAiTables();
       await seedAiDemo();

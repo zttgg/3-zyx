@@ -30,9 +30,16 @@
     });
   }
 
+  function zyxToken() {
+    try { return localStorage.getItem('douyin_session_token') || ''; } catch (_) { return ''; }
+  }
+  function zyxFailMsg(zyxResult) {
+    if (zyxResult && zyxResult.code === 4010) return '请先登录后操作';
+    return (zyxResult && zyxResult.msg) || '操作失败';
+  }
   function zyxRequest(zyxPath, zyxOptions) {
     return fetch('/api/community' + zyxPath, Object.assign({
-      headers: { 'Content-Type': 'application/json', 'x-zyx-user': zyxUser }
+      headers: { 'Content-Type': 'application/json', 'x-zyx-user': zyxUser, 'x-session-token': zyxToken() }
     }, zyxOptions || {})).then(function (zyxResponse) { return zyxResponse.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); });
   }
 
@@ -103,7 +110,8 @@
       zyxEvent.preventDefault();
       const zyxNext = !zyxState.liked;
       zyxRequest('/like', { method: 'POST', body: JSON.stringify({ videoId: zyxVideoId, liked: zyxNext }) })
-        .then(function () {
+        .then(function (zyxResult) {
+          if (!zyxResult || zyxResult.code !== 0) { zyxToast(zyxFailMsg(zyxResult)); return; }
           zyxState.liked = zyxNext;
           zyxApplyState();
           zyxToast(zyxNext ? '已点赞' : '已取消点赞');
@@ -116,7 +124,8 @@
       zyxEvent.preventDefault();
       const zyxNext = !zyxState.favorited;
       zyxRequest('/favorite', { method: 'POST', body: JSON.stringify({ videoId: zyxVideoId, favorited: zyxNext }) })
-        .then(function () {
+        .then(function (zyxResult) {
+          if (!zyxResult || zyxResult.code !== 0) { zyxToast(zyxFailMsg(zyxResult)); return; }
           zyxState.favorited = zyxNext;
           zyxApplyState();
           zyxToast(zyxNext ? '已收藏' : '已取消收藏');
@@ -136,7 +145,7 @@
         body: JSON.stringify({ videoId: zyxFollowVideoId, target: zyxAuthor, following: zyxNext })
       }).then(function (zyxResult) {
         if (!zyxResult || zyxResult.code !== 0) {
-          zyxToast((zyxResult && zyxResult.msg) || '关注操作失败');
+          zyxToast(zyxFailMsg(zyxResult));
           return;
         }
         if (zyxVideoId !== zyxFollowVideoId) return;
@@ -174,7 +183,10 @@
           zyxToast('链接已复制');
         } else if (it.action === 'forward') {
           zyxRequest('/forward', { method: 'POST', body: JSON.stringify({ videoId: zyxVideoId }) })
-            .then(function () { zyxToast('转发成功'); });
+            .then(function (zyxResult) {
+              if (!zyxResult || zyxResult.code !== 0) { zyxToast(zyxFailMsg(zyxResult)); return; }
+              zyxToast('转发成功');
+            });
         } else {
           zyxToast('已分享到' + it.label);
         }
@@ -274,6 +286,8 @@
           zyxInput.value = '';
           zyxApplyState();
           zyxOpenCommentDrawer();
+        } else {
+          zyxToast(zyxFailMsg(zyxResult));
         }
       });
     });

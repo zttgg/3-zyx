@@ -350,7 +350,7 @@
 
     try {
       const r = await fetch('/api/community/publish', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-zyx-user': localStorage.getItem('zyx_user_id') || '24001011029赵雨欣' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-zyx-user': localStorage.getItem('zyx_user_id') || '24001011029赵雨欣', 'x-session-token': (function () { try { return localStorage.getItem('douyin_session_token') || ''; } catch (_) { return ''; } })() },
         body: JSON.stringify(payload)
       });
       const res = await (r.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }));
@@ -369,8 +369,9 @@
         switchToEmpty(); restoreDraftBtn(); bindTitleCount();
         setTimeout(() => { hideResult(); location.href = 'index.html'; }, 3500);
       } else {
-        showResult(false, '发布失败', res.msg || '请稍后重试');
-        notify(res.msg || '发布失败', true);
+        const failMsg = res.code === 4010 ? '请先登录后发布作品' : (res.msg || '请稍后重试');
+        showResult(false, '发布失败', failMsg);
+        notify(failMsg, true);
       }
     } catch (e) {
       clearInterval(tick);

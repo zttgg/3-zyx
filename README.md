@@ -129,7 +129,7 @@ npm start
 | 创作 | `/api/creator` | `/api/creator/subtitles/:videoId`、`/api/creator/templates`、`POST /api/creator/templates/:id/use`、`GET /api/creator/works-stats` |
 | 消息与个人 | `/api/me` | `/api/me/notifications`、`/api/me/groups`、`GET/PATCH /api/me/settings`、`/api/me/wallet`、`/api/me/wallet/recharge` |
 
-扩展接口为**可选登录**：不带 `X-Session-Token` 时按演示账号 `user_id = 1` 读写，答辩免登录即可演示。完整清单见 `backend/zyx_interface.md` 第 12 节。
+扩展接口中的个人信息与个人操作（收藏夹、稍后再看、购物车、订单、钱包、消息、设置、字幕、投屏记录、点赞 / 评论 / 私信 / 发布等）**必须登录**：请求头携带 `X-Session-Token`，未登录或令牌失效统一返回 401（`code=4010`），前端跳转登录页或提示先登录。作品列表、分类、搜索、商品与团购、合集、模板、直播间公开信息等公开接口无需登录。完整清单见 `backend/zyx_interface.md` 第 12 节。
 
 ## 数据流
 

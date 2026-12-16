@@ -424,7 +424,7 @@ async function init() {
   if (mode === 'mysql' || mode === 'sqlite') {
     pool = { query: (sql, params) => db.query(sql, params) };
   } else {
-    sqlite.init(process.env.EXT_SQLITE_FILE || path.join(__dirname, 'data', 'zyx-ext.db'));
+    sqlite.init(process.env.EXT_SQLITE_FILE || path.join(__dirname, '..', 'data', 'zyx-ext.db'));
     pool = sqlite;
     console.log('[ext-store] 主库为 ' + mode + '，扩展功能使用 data/zyx-ext.db 的 SQLite 库');
   }

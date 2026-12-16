@@ -17,7 +17,9 @@
     return localStorage.getItem('zyx_user_name') || 'zyx_guest';
   }
   function zyxHeaders() {
-    return { 'x-zyx-user': zyxCurrentUser(), 'Content-Type': 'application/json' };
+    var token = '';
+    try { token = localStorage.getItem('douyin_session_token') || ''; } catch (_) {}
+    return { 'x-zyx-user': zyxCurrentUser(), 'x-session-token': token, 'Content-Type': 'application/json' };
   }
   function zyxFmt(n) {
     n = Number(n) || 0;

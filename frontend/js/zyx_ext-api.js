@@ -33,6 +33,11 @@
     let payload;
     try { payload = await resp.json(); } catch (_) { payload = { code: -1, msg: '服务器返回了无效 JSON', data: null }; }
     console.log('[扩展接口 响应]', path, payload);
+    if (resp.status === 401) {
+      try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+      console.warn('[扩展接口] 未登录或登录已过期，跳转登录页：', path);
+      if (!/login\.html|register\.html/.test(location.pathname)) location.href = 'login.html';
+    }
     if (!resp.ok || payload.code !== 0) {
       const err = new Error(payload.msg || ('请求失败（' + resp.status + '）'));
       err.code = payload.code;

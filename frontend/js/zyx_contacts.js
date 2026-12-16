@@ -53,9 +53,10 @@
         const zyxFollowing = !zyxIsFollowed;
         fetch('/api/community/follow', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-zyx-user': localStorage.getItem('zyx_user_id') || 'zyx_guest' },
+          headers: { 'Content-Type': 'application/json', 'x-zyx-user': localStorage.getItem('zyx_user_id') || 'zyx_guest', 'x-session-token': (function () { try { return localStorage.getItem('douyin_session_token') || ''; } catch (_) { return ''; } })() },
           body: JSON.stringify({ target: zyxPerson.name, following: zyxFollowing })
-        }).then(function (zyxResponse) { return zyxResponse.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); }).then(function () {
+        }).then(function (zyxResponse) { return zyxResponse.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); }).then(function (zyxResult) {
+          if (!zyxResult || zyxResult.code !== 0) { alert(zyxResult && zyxResult.code === 4010 ? '请先登录后关注' : ((zyxResult && zyxResult.msg) || '操作失败')); return; }
           zyxBtn.textContent = zyxFollowing ? '已关注' : '关注';
           console.log('[粉丝关注页]', zyxPerson.name, zyxFollowing ? '关注' : '取消关注');
         });

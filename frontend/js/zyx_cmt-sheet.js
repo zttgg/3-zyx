@@ -68,11 +68,12 @@
     try {
       const resp = await fetch('/api/community/comment', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'x-session-token': (function () { try { return localStorage.getItem('douyin_session_token') || ''; } catch (_) { return ''; } })() },
         body: JSON.stringify({ videoId, content })
       });
       const payload = await (resp.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }));
       console.log('[评论接口]', payload);
+      if (payload.code === 4010) { alert('请先登录后再发表评论'); return; }
       if (payload.code !== 0) throw new Error(payload.msg || '评论失败');
 
       const item = document.createElement('div');
