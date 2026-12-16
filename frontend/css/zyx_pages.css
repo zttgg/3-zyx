@@ -8781,26 +8781,27 @@ body.zyx_page_login .zyx_lgn_bottom { padding-bottom: 26px; }
   background: #E2E4E8;
 }
 .zyx_gc_dots i.on { width: 10px; border-radius: 2px; background: #FE2C55; }
-/* 订单浮层 */
+/* 订单提示横条：金刚区右侧浅蓝引导条 */
 .zyx_gc_tip {
-  position: absolute;
-  top: 104px;
-  right: 10px;
-  z-index: 20;
-  width: 214px;
-  padding: 12px 12px 10px;
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  margin-left: 6px;
+  padding: 10px 12px;
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, .14);
+  background: #EAF3FF;
+  border: 1px solid #D6E7FF;
 }
 .zyx_gc_tip.is-hidden { display: none; }
 .zyx_gc_tip p {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 10px;
-  font-size: 15px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
   color: #161823;
+  white-space: nowrap;
 }
 .zyx_gc_tip p i {
   flex: none;
@@ -8997,14 +8998,12 @@ body.zyx_page_login .zyx_lgn_bottom { padding-bottom: 26px; }
 .zyx_gc_king a { flex: 0 0 58px; width: 58px; }
 .zyx_gc_king svg { width: 36px; height: 36px; }
 .zyx_gc_king a span { font-size: 12px; }
-.zyx_gc_tip { width: 190px; top: 100px; right: 8px; }
 .zyx_gc_dots { justify-content: flex-start; padding-left: 76px; }
 
 /* 团购频道：金刚区列宽与订单浮层单行排版 */
 .zyx_gc_king { padding-left: 6px; }
 .zyx_gc_king a { flex: 0 0 56px; width: 56px; }
 .zyx_gc_king a span { font-size: 11.5px; }
-.zyx_gc_tip { width: 204px; right: 6px; top: 100px; padding: 11px 10px 9px; }
 .zyx_gc_tip p { gap: 6px; font-size: 14.5px; white-space: nowrap; }
 .zyx_gc_tip p i { width: 24px; height: 24px; }
 
