@@ -118,3 +118,4 @@
 | 2026-12-14 | 你帮我（重新截取 detail.html?id=1 完整手机模式截图并替换进报告：改为左右双屏合成图，左为页面上部封面与标题，右为详情信息与相关推荐，替换 screenshots/report-detail.png 并重新生成 docx/pdf） | DeepSeek-V4.1-Flash |
 | 2026-12-14 | 这个不好看，你换一个（放弃临时弹出的 Edge 调试窗口截图，改用无头浏览器 440×956 移动端视口截取高清无界面双屏合成图） | DeepSeek-V4.1-Flash |
 | 2026-12-14 | 无法访问，你帮我修复（说明：无法访问页面为截图时临时 Edge 窗口误触打开的外部链接，与项目无关，已关闭全部临时窗口；核查本地 8029 详情页与 GitHub Pages 首页均可正常访问） | DeepSeek-V4.1-Flash |
+| 2026-12-16 | 帮我还原（附猫猫睡觉视频 video(7).mp4 + 抖音推荐流截图）：按用户要求仅把原视频接入首页播放——复制视频为 frontend/videos/zyx_video09.mp4，通过 POST /api/admin/videos 新增作品记录（作者淇毅淇、点赞20.7万、标签萌宠/猫猫/治愈，video_url=videos/zyx_video09.mp4），验证 /api/videos 首条返回该视频且文件 200 可播放） | DeepSeek-V4.1-Flash |
