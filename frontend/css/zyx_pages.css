@@ -8969,6 +8969,37 @@ body.zyx_page_login .zyx_lgn_bottom { padding-bottom: 26px; }
   font-weight: 700;
 }
 .zyx_gc_tags .zyx_gc_dist { position: static; }
+/* 写真卡：图上「一价全包」白色角标 */
+.zyx_gc_baojia {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .94);
+  color: #161823;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+/* 甜品卡：HOT CRUSH 旁的红爱心 */
+.zyx_gc_heart {
+  position: absolute;
+  right: 12px;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.zyx_gc_heart svg { width: 16px; height: 16px; }
+/* 甜品卡：「起」字小标签 */
+.zyx_gc_price em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: #FE2C55;
+}
 .zyx_gc_watermark {
   position: absolute;
   left: 50%;
