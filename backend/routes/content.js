@@ -30,7 +30,9 @@ router.get('/videos/search', async (req, res) => {
 });
 
 router.get('/videos', async (req, res) => {
-  try { res.json(ok(await store.listVideos({ ...paging(req.query), q: req.query.q, categoryId: req.query.categoryId, status: 'published', location: req.query.location }))); }
+  // 支持 ?status=draft 查草稿；不传则默认只返回已发布（首页用）
+  const status = req.query.status === 'all' ? '' : (req.query.status || 'published');
+  try { res.json(ok(await store.listVideos({ ...paging(req.query), q: req.query.q, categoryId: req.query.categoryId, status, location: req.query.location }))); }
   catch (e) { res.status(500).json(fail(5000, '读取作品列表失败：' + e.message)); }
 });
 

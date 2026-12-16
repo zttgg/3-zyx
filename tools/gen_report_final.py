@@ -8,6 +8,7 @@ gen_report_final.py —— 按《高级网页设计I 三级项目报告2026》�
 输出：项目根目录 24001011029-赵雨欣-项目报告.docx
 """
 import os
+import tempfile
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -19,36 +20,23 @@ from docx.oxml import OxmlElement
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOT = os.path.join(ROOT, 'screenshots')
 OUT = os.path.join(ROOT, '24001011029-赵雨欣-项目报告.docx')
+TEMPLATE = os.path.join(ROOT, '高级网页设计I 三级项目报告2026.doc')
 
-doc = Document()
+# ---------- 以模板为底稿，保留模板的页面、页眉校徽、页脚页码与全部样式 ----------
+def zyx_load_template():
+    """模板为 .doc，先用 Word 另存为临时 .docx；正文内容稍后写入模板自带表格。"""
+    tmp = os.path.join(tempfile.gettempdir(), 'zyx_report_template.docx')
+    import win32com.client
+    word = win32com.client.DispatchEx('Word.Application')
+    word.Visible = False
+    word.DisplayAlerts = 0
+    d = word.Documents.Open(TEMPLATE, ReadOnly=True, AddToRecentFiles=False)
+    d.SaveAs2(tmp, FileFormat=16)  # wdFormatXMLDocument
+    d.Close(False)
+    word.Quit()
+    return Document(tmp)
 
-# ---------- 页面设置 ----------
-for section in doc.sections:
-    section.page_width = Cm(21)
-    section.page_height = Cm(29.7)
-    section.top_margin = Cm(2.54)
-    section.bottom_margin = Cm(2.54)
-    section.left_margin = Cm(3.17)
-    section.right_margin = Cm(3.17)
-
-# ---------- 全局样式 ----------
-normal = doc.styles['Normal']
-normal.font.name = 'Times New Roman'
-normal.font.size = Pt(10.5)
-normal.font.color.rgb = RGBColor(0, 0, 0)
-normal._element.rPr.rFonts.set(qn('w:eastAsia'), '宋体')
-normal.paragraph_format.line_spacing = 1.5
-normal.paragraph_format.space_after = Pt(0)
-
-h1 = doc.styles['Heading 1']
-h1.font.name = 'Times New Roman'
-h1.font.size = Pt(12)
-h1.font.bold = True
-h1.font.color.rgb = RGBColor(0, 0, 0)
-h1._element.rPr.rFonts.set(qn('w:eastAsia'), '华文仿宋')
-h1.paragraph_format.space_before = Pt(14)
-h1.paragraph_format.space_after = Pt(6)
-h1.paragraph_format.first_line_indent = Pt(0)
+doc = zyx_load_template()
 
 # ---------- 工具函数 ----------
 def zyx_font(run, east='宋体', latin='Times New Roman', size=10.5, bold=None, color=None):
@@ -62,7 +50,7 @@ def zyx_font(run, east='宋体', latin='Times New Roman', size=10.5, bold=None, 
     return run
 
 def zyx_body(text, indent=True, size=10.5, bold=False, align=WD_ALIGN_PARAGRAPH.JUSTIFY,
-             before=0, after=3, line=1.5):
+             before=0, after=0, line=1.0):
     p = doc.add_paragraph()
     p.alignment = align
     pf = p.paragraph_format
@@ -75,21 +63,15 @@ def zyx_body(text, indent=True, size=10.5, bold=False, align=WD_ALIGN_PARAGRAPH.
 
 def zyx_heading(text, level=1):
     if level == 1:
+        # 模板内置“标题 1”：华文仿宋、小四、加粗，段前 12 磅 / 段后 6 磅
         p = doc.add_paragraph(style='Heading 1')
         p.paragraph_format.first_line_indent = Pt(0)
         zyx_font(p.add_run(text), east='华文仿宋', size=12, bold=True)
-    elif level == 2:
-        p = doc.add_paragraph()
-        p.paragraph_format.first_line_indent = Pt(0)
-        p.paragraph_format.space_before = Pt(10)
-        p.paragraph_format.space_after = Pt(4)
-        zyx_font(p.add_run(text), east='黑体', size=11, bold=True)
     else:
-        p = doc.add_paragraph()
+        # 模板自定义样式 Subhead：黑体、加粗，段前 8 磅 / 段后 3 磅
+        p = doc.add_paragraph(style='Subhead')
         p.paragraph_format.first_line_indent = Pt(0)
-        p.paragraph_format.space_before = Pt(6)
-        p.paragraph_format.space_after = Pt(2)
-        zyx_font(p.add_run(text), east='黑体', size=10.5, bold=True)
+        zyx_font(p.add_run(text), east='黑体', size=11 if level == 2 else 10.5, bold=True)
     p.paragraph_format.keep_with_next = True
     return p
 
@@ -99,8 +81,8 @@ def zyx_bullet(text, level=0):
     pf = p.paragraph_format
     pf.left_indent = Pt(21 + 18 * level)
     pf.first_line_indent = Pt(-12)
-    pf.space_after = Pt(2)
-    pf.line_spacing = 1.5
+    pf.space_after = Pt(0)
+    pf.line_spacing = 1.0
     zyx_font(p.add_run(('• ' if level == 0 else '– ') + text), size=10.5)
     return p
 
@@ -228,47 +210,30 @@ def zyx_page_number(paragraph):
     run._r.append(f1); run._r.append(it); run._r.append(f2)
     zyx_font(run, size=9, color=RGBColor(0x66, 0x66, 0x66))
 
-# ---------- 页脚 ----------
-footer = doc.sections[0].footer
-fp = footer.paragraphs[0]
-fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-zyx_font(fp.add_run('24001011029 赵雨欣 · 《高级网页设计I》三级项目报告 · 第 '), size=9, color=RGBColor(0x66,0x66,0x66))
-zyx_page_number(fp)
-zyx_font(fp.add_run(' 页'), size=9, color=RGBColor(0x66,0x66,0x66))
-
 # ============================================================
-# 封面
+# 封面与项目信息表（直接填写模板自带的表格，不改表格格式）
 # ============================================================
-for _ in range(4):
-    doc.add_paragraph()
+def zyx_fill_cell(cell, text, size=10.5, align=WD_ALIGN_PARAGRAPH.LEFT):
+    p = cell.paragraphs[0]
+    p.alignment = align
+    p.paragraph_format.first_line_indent = Pt(0)
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+    p.paragraph_format.line_spacing = 1.0
+    # 模板空单元格带 firstLineChars="300"，只改 firstLine 不够，需清掉字符单位属性
+    ind = p._p.pPr.find(qn('w:ind')) if p._p.pPr is not None else None
+    if ind is not None:
+        for attr in ('w:firstLineChars', 'w:leftChars', 'w:rightChars', 'w:hangingChars'):
+            if ind.get(qn(attr)) is not None:
+                del ind.attrib[qn(attr)]
+    for r in list(p.runs):
+        r._element.getparent().remove(r._element)
+    zyx_font(p.add_run(str(text)), size=size)
 
-p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.first_line_indent = Pt(0)
-zyx_font(p.add_run('《高级网页设计I》'), east='华文楷体', size=24, bold=True)
-
-p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.first_line_indent = Pt(0)
-p.paragraph_format.space_after = Pt(4)
-zyx_font(p.add_run('三级项目  项目报告'), east='华文楷体', size=20, bold=True)
-
-p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.first_line_indent = Pt(0)
-p.paragraph_format.space_after = Pt(28)
-zyx_font(p.add_run('抖音 App 界面复刻与 LLM 全栈应用'), east='华文楷体', size=14, bold=False)
-
-# 学号姓名表
-t = doc.add_table(rows=1, cols=4)
-t.style = 'Table Grid'
-t.alignment = 1
-vals = ['学号', '24001011029', '姓名', '赵雨欣']
-widths = [3.0, 5.0, 2.6, 4.0]
-for i, v in enumerate(vals):
-    c = t.rows[0].cells[i]
-    c.width = Cm(widths[i])
-    zyx_cell_text(c, v, size=10.5, bold=(i % 2 == 0), align=WD_ALIGN_PARAGRAPH.CENTER)
-    c.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-
-doc.add_paragraph().paragraph_format.space_after = Pt(10)
+# 学号 / 姓名
+tb = doc.tables[0]
+zyx_fill_cell(tb.rows[0].cells[1], '24001011029', size=9, align=WD_ALIGN_PARAGRAPH.CENTER)
+zyx_fill_cell(tb.rows[0].cells[3], '赵雨欣', size=9, align=WD_ALIGN_PARAGRAPH.CENTER)
 
 # 项目信息表
 meta = [
@@ -278,8 +243,8 @@ meta = [
     ('后端路径', '■ 全栈（Node.js + Express + MySQL 8.0，可降级 SQLite）　□ Baas　□ mock'),
     ('AI 编程工具', 'Trae、Codex、豆包（Doubao）'),
     ('使用大模型', 'DeepSeek-V4.1-Flash、Doubao-Seed-2.1、GPT-6 (Codex)、Tencent Hunyuan Hy'),
-    ('发布地址', 'https://github.com/zttgg/3-zyx'),
-    ('前台页面数量', '54 个（含首页、列表、详情、登录、注册、个人中心）'),
+    ('发布地址', 'https://zttgg.github.io/3-zyx/'),
+    ('前台页面数量', '53 个（含首页、列表、详情、登录、注册、个人中心）'),
     ('JavaScript 效果数量和名称', '10 个，包括：频道 tab 切换、上下滑视频切换、点赞/收藏/关注、评论弹层、聚合搜索、表单校验、localStorage 登录态、后台搜索分页、Canvas 仪表盘、SSE 流式输出'),
     ('动画数量', '8 处：Canvas 图表生长、唱片旋转、双击点赞红心、评论弹层过渡、按钮反馈、骨架脉冲、页面淡入、直播状态闪烁'),
     ('前端使用接口数量', '110 个（含列表、详情、搜索、登录注册、后台、LLM）'),
@@ -287,40 +252,33 @@ meta = [
     ('扩展功能或技术', 'SSE 流式对话、评论结构化分析（校验/重试/兜底）、四级存储降级、JWT + scrypt、Canvas 图表、商城/直播/团购/钱包业务闭环'),
     ('开发起止时间', '2026 年 11 月 19 日　至　2026 年 12 月 14 日'),
 ]
-t = doc.add_table(rows=len(meta), cols=2)
-t.style = 'Table Grid'
-t.alignment = 1
-t.autofit = False
-for i, (k, v) in enumerate(meta):
-    c0, c1 = t.rows[i].cells
-    c0.width = Cm(4.2); c1.width = Cm(10.4)
-    zyx_cell_text(c0, k, size=9.5, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-    zyx_shade(c0, 'F2F2F2')
-    zyx_cell_text(c1, v, size=9.5, align=WD_ALIGN_PARAGRAPH.LEFT)
-    c0.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-    c1.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+tb = doc.tables[1]
+for i, (_k, v) in enumerate(meta):
+    zyx_fill_cell(tb.rows[i].cells[1], v, size=10.5, align=WD_ALIGN_PARAGRAPH.LEFT)
 
-p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.space_before = Pt(26)
-p.paragraph_format.first_line_indent = Pt(0)
-zyx_font(p.add_run('计算机 24010 班　·　2026 年 12 月'), size=11)
-
-zyx_page_break()
+# 模板信息表之后是 2.x 占位段落，全部移除；正文从 1.1 开始按模板样式写入
+body = doc.element.body
+seen_info = False
+for child in list(body.iterchildren()):
+    if child is tb._tbl:
+        seen_info = True
+        continue
+    if seen_info and child.tag != qn('w:sectPr'):
+        body.remove(child)
 
 # ============================================================
-# 一、项目需求和实现
+# 一、项目需求和实现（“一、”标题与项目信息表来自模板）
 # ============================================================
-zyx_heading('一、项目需求和实现', 1)
 
 zyx_heading('1.1　项目背景与选题', 2)
 zyx_body('本项目以抖音 App 移动端为还原与扩展对象。前期四级项目已经完成首页、列表、详情、个人中心等静态页面的界面复刻；'
          '三级项目按照《高级网页设计I 三级项目实验指导书》“完整网站”的要求，补齐前后端分离、真实数据库、登录鉴权、'
-         '后台三实体 CRUD、搜索分页、仪表盘图表、LLM 调用、Git 发布与开发过程文档。')
+         '后台三实体 CRUD、搜索分页、仪表盘图表、LLM 调用、GitHub Pages 发布与开发过程文档。')
 zyx_body('选题为自拟题目，原型参考为抖音 App 真机截图 6 张（首页、团购列表、视频详情、个人主页、登录页、更多页），'
          '报告 2.1 节逐页给出原图与实现图对照。项目选择“还原已有实现”路径：移动端不要求响应式，页面按 440×956 手机视口设计，'
          '并在 375、768、1440 三种宽度下做了显示检查。')
-zyx_body('项目最终规模为：前台 54 个 HTML 页面、后端 110 个接口、MySQL 36 张 zyx_ 前缀表（396 行测试数据，每表至少 8 条）、'
-         '提示词记录 85 条。前端全部使用原生 HTML、CSS、JavaScript，图片、视频、图标字体均放在本地，未引入任何框架、组件库或 CDN。')
+zyx_body('项目最终规模为：前台 53 个 HTML 页面、后端 110 个接口、MySQL 36 张 zyx_ 前缀表（396 行测试数据，每表至少 8 条）、'
+         '提示词记录 101 条。前端全部使用原生 HTML、CSS、JavaScript，图片、视频、图标字体均放在本地，未引入任何框架、组件库或 CDN。')
 
 zyx_heading('1.2　需求分析', 2)
 zyx_body('按照“完整网站”的评分项，项目需求分为前台页面、数据与接口、登录鉴权、后台管理、LLM 应用、发布与文档六部分。'
@@ -341,7 +299,7 @@ zyx_table(
 )
 zyx_caption('表 1-1　功能需求与实现对应表')
 
-zyx_body('前台页面共 54 个，必选的首页、栏目 / 列表页、内容 / 详情页、登录页、注册页、个人中心全部具备，其余为业务扩展页。'
+zyx_body('前台页面共 53 个，必选的首页、栏目 / 列表页、内容 / 详情页、登录页、注册页、个人中心全部具备，其余为业务扩展页。'
          '页面分组见表 1-2。', after=4)
 zyx_table(
     ['页面分组', '数量', '代表页面'],
@@ -354,12 +312,12 @@ zyx_table(
         ('消息与钱包', '6', 'message、chat、group-chat、notifications、wallet、private'),
         ('账号与设置', '5', 'edit-profile、change-password、settings、switch-account、functions'),
         ('AI 与客服', '5', 'ai-chat、ai-analyze、ai-service、mall-service、customer-service'),
-        ('平台与演示', '3', 'admin、portal、supabase-demo'),
-        ('合计', '54', '——'),
+        ('平台与演示', '2', 'admin、portal'),
+        ('合计', '53', '——'),
     ],
     widths=[3.2, 1.6, 9.8], font_size=9, align=['l', 'c', 'l']
 )
-zyx_caption('表 1-2　前台页面清单（54 个）')
+zyx_caption('表 1-2　前台页面清单（53 个）')
 
 zyx_body('数据需求方面，项目使用 MySQL 8.0 的 36 张 zyx_ 前缀表保存业务数据，测试数据合计 396 行；'
          '基础内容按业务规模各准备 8 条：8 条视频对应 8 个本地 mp4 文件，另有 8 个分类、8 个商品、8 个团购套餐、'
@@ -375,11 +333,11 @@ zyx_body('项目采用前后端分离结构：前端只负责页面结构、样�
 zyx_table(
     ['层次', '技术 / 文件', '说明'],
     [
-        ('表现层', 'HTML5 + CSS3 + 原生 ES6+', '54 个页面；无 Vue / React / jQuery / Bootstrap，无 CDN'),
+        ('表现层', 'HTML5 + CSS3 + 原生 ES6+', '53 个页面；无 Vue / React / jQuery / Bootstrap，无 CDN'),
         ('布局与动效', 'Flex / Grid、transition、animation、Canvas', '移动端单列布局；唱片旋转、点赞红心、图表生长等'),
         ('接口层', 'Express 4、cors、express.json', 'server.js 挂载 12 个路由文件；统一响应与请求日志'),
         ('业务与数据访问', 'content-store.js、ext-store.js、community-store.js', 'SQL 查询、分页、搜索、关联数据、种子数据'),
-        ('存储', 'MySQL 8.0（mysql2）、SQLite（node:sqlite）、Supabase', 'Supabase → MySQL → SQLite → 内存四级降级'),
+        ('存储', 'MySQL 8.0（mysql2）、SQLite（node:sqlite）', 'MySQL → SQLite → 内存 三级降级'),
         ('鉴权', 'scrypt、HS256 JWT、X-Session-Token', '密码加盐哈希；令牌 12 小时有效；管理员角色校验'),
         ('LLM', '火山方舟 / 硅基流动 / 七牛云、SSE', 'Key 只在后端 .env；前端通过 /api/ai/* 间接调用'),
         ('工具', 'Git、Postman、Chrome / Edge DevTools、VS Code / Trae', '版本管理、接口测试、移动端调试、AI 辅助开发'),
@@ -389,10 +347,10 @@ zyx_table(
 zyx_caption('表 1-3　技术选型')
 
 zyx_body('整体数据流如下：浏览器页面通过相对路径请求 /api/*；Express 完成参数校验、鉴权、组装数据或转发大模型请求；'
-         '业务数据由 store 模块读写 MySQL，MySQL 不可用时按 SQLite、Supabase、内存顺序降级；'
+         '业务数据由 store 模块读写 MySQL，MySQL 不可用时按 SQLite、内存顺序降级；'
          'LLM 请求由 llm.js 附加服务端密钥后转发，流式结果按 SSE 逐块回传前端。', after=4)
 zyx_code(
-'''浏览器（54 个 HTML 页面）
+'''浏览器（53 个 HTML 页面）
    │  fetch('/api/...')  —— JSON / text/event-stream
    ▼
 Express 8029（server.js）
@@ -404,14 +362,14 @@ Express 8029（server.js）
    └─ /api/shop /api/live /api/creator /api/me  扩展业务
    │
    ├─ content-store / ext-store / community-store   业务与数据访问
-   ├─ db.js：Supabase → MySQL → SQLite → 内存
+   ├─ db.js：MySQL → SQLite → 内存
    ├─ security.js：scrypt + HS256 + 角色校验
    └─ llm.js → 火山方舟 / 硅基流动 / 七牛云''', size=8
 )
 zyx_caption('图 1-1　项目整体数据流')
 
-zyx_body('后端按职责分为四层：routes/ 只保留路由定义、参数校验与统一响应；*-store.js 负责 SQL、分页、搜索和关联查询；'
-         'db.js、sqlite.js、supabase.js、security.js、llm.js 等属于基础设施层；配置集中在 backend/.env。'
+zyx_body('后端按职责分为四层（对应 controller / service / model / utils 的职责划分）：routes/ 只保留路由定义、参数校验与统一响应；*-store.js 负责 SQL、分页、搜索和关联查询；'
+         'db.js、sqlite.js、security.js、llm.js 等属于基础设施层；配置集中在 backend/.env。'
          '前端按 css/、js/、images/、videos/、fonts/、uploads/ 分类存放，公共样式与页面脚本分离。目录结构见 2.2.1。')
 
 zyx_body('数据库按业务域分为账号与鉴权、内容、AI 会话、互动、电商、直播、创作、消息与钱包八组，共 36 张表。'
@@ -583,16 +541,15 @@ zyx_body('关联数据成套获取：作品与分类、订单与订单明细、�
          '头像的 avatar 等字段也保存在数据库中，由接口返回后统一渲染。')
 zyx_body('资源合规说明：项目没有引入任何第三方 JavaScript / CSS 库、UI 组件库或 CDN 资源；图标使用本地 ttf 图标字体与内联 SVG；'
          '图片和视频全部存放在 frontend/images、frontend/videos。视频与照片主要来自 Pexels（Pexels License，可免费用于学习与演示）；'
-         '商品耳机图取自图虫创意，仅用于课程界面演示；2.1 节的抖音 App 原型截图仅作为还原对照，不被页面加载。'
-         'zyx_supabase-demo.html 是可选的 Supabase 连接演示页，需要手动填入项目 URL 与 Key，默认不参与主流程。')
+         '商品耳机图取自图虫创意，仅用于课程界面演示；2.1 节的抖音 App 原型截图仅作为还原对照，不被页面加载。')
 
 zyx_heading('1.6　安全、规范与文档', 2)
 zyx_bullet('密钥与配置：数据库、LLM、管理员账号等敏感信息只写在 backend/.env，.env 已加入 .gitignore；前端源码与 Git 记录中不含 API Key。')
 zyx_bullet('密码与令牌：密码使用 scrypt 加盐哈希；令牌使用 HS256 签名，12 小时过期；令牌通过自定义头 X-Session-Token 传递，不写入 URL。')
-zyx_bullet('权限：后台接口统一 authenticate + requireAdmin；普通用户只能访问前台与个人接口，管理员才能进入后台。')
+zyx_bullet('权限：后台接口统一 authenticate + requireAdmin，未登录 401、非管理员 403；个人侧接口按 X-Session-Token 的 sub 读取当前用户，未携带令牌时只返回 demo=true 的演示数据，不返回真实账号隐私；注册默认 role=user，管理员由 .env 初始化。')
 zyx_bullet('输入与上传：接口对 id、分页、邮箱、密码长度等做校验；上传接口限制图片类型与大小，只允许保存到 frontend/uploads；前端渲染用户内容时做 HTML 转义。')
 zyx_bullet('命名与注释：CSS 类名、JS 变量 / 函数、数据库表名统一以 zyx_ 开头；每个源码文件头部含姓名、学号、时间、大模型注释块。')
-zyx_bullet('过程文档：zhaoyuxin_prompt.md 记录 85 条提示词；backend/zyx_interface.md 记录接口；backend/zyx_database.md 记录建表与测试数据；README.md 写明运行步骤与发布方式。')
+zyx_bullet('过程文档：zhaoyuxin_prompt.md 记录 101 条提示词；backend/zyx_interface.md 记录接口；backend/zyx_database.md 记录建表与测试数据；README.md 写明运行步骤与发布方式。')
 
 # ============================================================
 # 二、项目实现与发布
@@ -625,7 +582,7 @@ zyx_body('详情页参考抖音视频详情的信息层级：全屏视频 / 封�
          '实现页在此基础上增加了标题、简介、分类、播放量、标签与相关推荐，详情内容明显多于列表卡片。'
          '页面通过 URLSearchParams 读取 id，再调用 GET /api/videos/:id 加载，刷新或直接粘贴带 id 的地址都能正确显示。')
 zyx_image(os.path.join(SHOT, 'prototype-detail-clean.png'), 5.2, '图 2-5　抖音视频详情原型图（真机截图）')
-zyx_image(os.path.join(SHOT, 'report-detail.png'), 14.6, '图 2-6　详情页实现图（http://localhost:8029/detail.html?id=1）')
+zyx_image(os.path.join(SHOT, 'report-detail.png'), 14.6, '图 2-6　详情页实现图（http://localhost:8029/detail.html?id=1；左：页面上部，右：详情信息与相关推荐）')
 zyx_body('详情页还提供点赞、收藏、评论、关注与相关推荐；相关推荐按同一分类查询，点击后带新的 id 重新加载。')
 
 zyx_heading('2.1.4　个人中心（我的）', 3)
@@ -642,18 +599,19 @@ zyx_body('登录页按抖音登录页还原：关闭 / 帮助、登录标题、�
          '第三方登录与找回账号、底部数字键盘。注册页包含手机号、昵称、密码、确认密码、协议勾选与注册按钮，'
          '校验规则与后端一致。')
 zyx_image(os.path.join(SHOT, 'prototype-login-clean.png'), 5.2, '图 2-9　抖音登录页原型图（真机截图）')
-zyx_image(os.path.join(SHOT, 'report-login.png'), 14.6, '图 2-10　登录页实现图（http://localhost:8029/login.html）')
-zyx_image(os.path.join(SHOT, 'report-register.png'), 14.6, '图 2-11　注册页实现图（http://localhost:8029/register.html）')
+zyx_image(os.path.join(SHOT, 'real21-register.png'), 5.2, '图 2-10　注册页原型图（本项目设计）')
+zyx_image(os.path.join(SHOT, 'report-login.png'), 14.6, '图 2-11　登录页实现图（http://localhost:8029/login.html）')
+zyx_image(os.path.join(SHOT, 'report-register.png'), 14.6, '图 2-12　注册页实现图（http://localhost:8029/register.html）')
 zyx_body('登录成功返回 HS256 令牌与用户信息，令牌保存到 localStorage；注册默认 role=user，管理员账号由后端按 .env 初始化。'
          '密码使用 scrypt 加盐哈希，数据库中不保存明文。')
 
 zyx_heading('2.1.6　其他页面', 3)
 zyx_body('除必选页外，项目还实现了 AI 创作助手、评论情感分析、后台管理、搜索页等。下面四张实现图均来自 Edge DevTools 手机模式：'
          '顶部保留访问 URL 与设备型号 iPhone 16 Pro Max 440×956，右侧保留 Elements 元素面板，可直接核对页面结构。')
-zyx_image(os.path.join(SHOT, 'report-ai-chat.png'), 14.6, '图 2-12　AI 创作助手（http://localhost:8029/zyx_ai-chat.html）')
-zyx_image(os.path.join(SHOT, 'report-ai-analyze.png'), 14.6, '图 2-13　评论情感分析（http://localhost:8029/zyx_ai-analyze.html）')
-zyx_image(os.path.join(SHOT, 'report-admin.png'), 14.6, '图 2-14　后台管理与仪表盘（http://localhost:8029/zyx_admin.html）')
-zyx_image(os.path.join(SHOT, 'report-search.png'), 14.6, '图 2-15　搜索结果页（http://localhost:8029/search.html）')
+zyx_image(os.path.join(SHOT, 'report-ai-chat.png'), 14.6, '图 2-13　AI 创作助手（http://localhost:8029/zyx_ai-chat.html）')
+zyx_image(os.path.join(SHOT, 'report-ai-analyze.png'), 14.6, '图 2-14　评论情感分析（http://localhost:8029/zyx_ai-analyze.html）')
+zyx_image(os.path.join(SHOT, 'report-admin.png'), 14.6, '图 2-15　后台管理与仪表盘（http://localhost:8029/zyx_admin.html）')
+zyx_image(os.path.join(SHOT, 'report-search.png'), 14.6, '图 2-16　搜索结果页（http://localhost:8029/search.html）')
 
 # 2.2
 zyx_page_break()
@@ -662,31 +620,31 @@ zyx_heading('2.2.1　项目目录结构', 3)
 zyx_body('项目采用前后端分离目录：frontend/ 存放页面、样式、脚本、图片、视频、字体与上传文件；backend/ 存放 Express 入口、'
          '路由、数据访问、基础设施与建表 SQL；根目录存放 agents.md、README.md、提示词 / 接口 / 数据库文档与数据库导出。'
          '源码包不包含 node_modules、.env 与 backend/data。')
-zyx_image(os.path.join(SHOT, 'report-dir.png'), 14.6, '图 2-16　项目目录结构（git ls-files 实际输出）')
+zyx_image(os.path.join(SHOT, 'report-dir.png'), 14.6, '图 2-17　项目目录结构（git ls-files 实际输出）')
 
 zyx_heading('2.2.2　提示词记录文件', 3)
-zyx_body('提示词记录文件为项目根目录 zhaoyuxin_prompt.md，按“时间 | 提示词全文 | 大模型名称”追加记录，共 85 条，'
+zyx_body('提示词记录文件为项目根目录 zhaoyuxin_prompt.md，按“时间 | 提示词全文 | 大模型名称”追加记录，共 101 条，'
          '覆盖需求澄清、页面还原、接口补全、问题修复、报告整理等阶段。交付版另存为 24001011029-赵雨欣-prompt.md。')
-zyx_image(os.path.join(SHOT, 'report-prompt.png'), 14.6, '图 2-17　提示词记录文件节选（共 85 条）')
+zyx_image(os.path.join(SHOT, 'report-prompt.png'), 14.6, '图 2-18　提示词记录文件节选（共 101 条）')
 zyx_table(
     ['大模型', '记录条数', '主要用途'],
     [
+        ('DeepSeek-V4.1-Flash', '46', '页面还原、接口与数据层、问题修复、报告与文档'),
         ('Tencent Hunyuan Hy', '34', '项目初始化、页面骨架、基础交互'),
-        ('DeepSeek-V4.1-Flash', '30', '页面还原、接口与数据层、报告与文档'),
         ('GPT-6 (Codex)', '13', '界面比例调整、个人主页还原、问题修复'),
         ('Doubao-Seed-2.1', '4', '抖音功能清单梳理与补全'),
         ('deepseek-flash', '4', '交付前清理、导出、实测与报告生成'),
-        ('合计', '85', '——'),
+        ('合计', '101', '——'),
     ],
     widths=[4.6, 2.4, 7.6], font_size=9, align=['l', 'c', 'l']
 )
 zyx_caption('表 2-1　提示词记录中的模型分布')
 
 zyx_heading('2.2.3　数据库记录 / 数据文件', 3)
-zyx_body('当前运行环境为 MySQL 8.0（库名 douyin_llm），共 36 张 zyx_ 前缀表、396 行测试数据，每张表至少 8 条。'
+zyx_body('当前运行环境为 MySQL 8.0（库名 douyin_llm），共 36 张 zyx_ 前缀表；随报告导出的 database.sql 含 396 行测试数据，每张表至少 8 条。'
          '建表与 INSERT 语句按执行顺序记录在 backend/zyx_database.md，另导出 24001011029-赵雨欣-database.sql，'
          '可仅凭文档在新机器上重建数据库。')
-zyx_image(os.path.join(SHOT, 'report-db.png'), 14.6, '图 2-18　MySQL 数据表与 zyx_videos 测试数据（实际查询）')
+zyx_image(os.path.join(SHOT, 'report-db.png'), 14.6, '图 2-19　MySQL 数据表与 zyx_videos 测试数据（实际查询）')
 zyx_body('数据分组：账号与鉴权（zyx_app_users、zyx_user_settings、zyx_wallet、zyx_wallet_logs）、内容（zyx_videos、'
          'zyx_categories、zyx_news、zyx_gallery、zyx_music）、AI（zyx_sessions、zyx_messages、zyx_comment_analyses）、'
          '互动（zyx_favorite_folders、zyx_favorite_items、zyx_watch_later、zyx_playback_settings、zyx_cast_logs、'
@@ -698,7 +656,7 @@ zyx_body('数据分组：账号与鉴权（zyx_app_users、zyx_user_settings、z
 
 zyx_heading('2.2.4　接口测试', 3)
 zyx_body('接口使用 Postman 逐个测试，保存请求地址、请求头 / 请求体与响应截图。测试覆盖健康检查、作品列表 / 详情 / 搜索、'
-         '登录、后台统计、未登录拦截、评论分析等。主要结果见表 2-2，截图见图 2-19 至图 2-22。')
+         '登录、后台统计、未登录拦截、评论分析等。主要结果见表 2-2，截图见图 2-20 至图 2-23。')
 zyx_table(
     ['方法', '接口', '状态码', '结果'],
     [
@@ -714,34 +672,42 @@ zyx_table(
     widths=[1.8, 6.4, 2.0, 4.4], font_size=8.5, align=['c', 'l', 'c', 'l']
 )
 zyx_caption('表 2-2　接口测试结果')
-zyx_image(os.path.join(SHOT, 'postman-health.png'), 14.6, '图 2-19　GET /api/health：200 OK，mode=mysql、mock=false')
-zyx_image(os.path.join(SHOT, 'postman-videos-list.png'), 14.6, '图 2-20　GET /api/videos：200 OK，返回分页列表')
-zyx_image(os.path.join(SHOT, 'postman-admin-no-token.png'), 14.6, '图 2-21　GET /api/admin/videos 未带令牌：401 拦截')
-zyx_image(os.path.join(SHOT, 'postman-admin-stats.png'), 14.6, '图 2-22　GET /api/admin/stats：200 OK，仪表盘真实数据')
+zyx_image(os.path.join(SHOT, 'postman-health.png'), 14.6, '图 2-20　GET /api/health：200 OK，mode=mysql、mock=false')
+zyx_image(os.path.join(SHOT, 'postman-videos-list.png'), 14.6, '图 2-21　GET /api/videos：200 OK，返回分页列表')
+zyx_image(os.path.join(SHOT, 'postman-admin-no-token.png'), 14.6, '图 2-22　GET /api/admin/videos 未带令牌：401 拦截')
+zyx_image(os.path.join(SHOT, 'postman-admin-stats.png'), 14.6, '图 2-23　GET /api/admin/stats：200 OK，仪表盘真实数据')
 
 zyx_heading('2.2.5　后台管理与仪表盘', 3)
 zyx_body('后台 zyx_admin.html 登录后显示统计卡片、分类分布柱状图、近 7 天新增柱状图与作品 / 分类 / 用户三个管理标签页。'
          '每个实体都支持搜索、分页、新增、编辑、删除；作品管理覆盖列表与详情使用的主要字段，用户管理可设置角色与状态。'
          '未登录访问后台接口返回 401，非管理员返回 403，前端会清除令牌并跳转登录页。')
-zyx_image(os.path.join(SHOT, 'report-admin.png'), 14.6, '图 2-23　后台管理与仪表盘（统计与 Canvas 图表）')
+zyx_image(os.path.join(SHOT, 'report-admin.png'), 14.6, '图 2-24　后台管理与仪表盘（统计与 Canvas 图表）')
 
 zyx_heading('2.2.6　项目发布（二选一）', 3)
-zyx_body('本项目选择 Git 发布：公开仓库地址为 https://github.com/zttgg/3-zyx，仓库包含 frontend、backend、'
-         'agents.md、README.md、提示词 / 接口 / 数据库文档与数据库导出；.env、node_modules、backend/data 已通过 .gitignore 排除。'
-         '提交按 feat / fix / docs / refactor / chore 前缀拆分，粒度与功能对应，保留了从初始化到报告整理的完整开发过程。')
-zyx_image(os.path.join(SHOT, 'report-git.png'), 14.6, '图 2-24　Git 提交记录（git log --oneline --graph）')
+zyx_body('本项目采用“GitHub Pages 在线发布 + Git 版本管理”。通过 .github/workflows/static-pages.yml，'
+         '推送 main 分支后自动把 frontend/ 发布到 GitHub Pages，公开访问地址为 '
+         'https://zttgg.github.io/3-zyx/，在任意联网设备上都能打开首页、登录 / 注册等静态页面，不依赖本机 localhost；'
+         '源码仓库为 https://github.com/zttgg/3-zyx，提交按 feat / fix / docs / refactor / chore '
+         '前缀拆分，保留了从初始化到报告整理的完整开发过程。.env、node_modules、backend/data 已通过 .gitignore 排除。')
+zyx_body('部署说明：GitHub Pages 托管 frontend/ 静态资源，HTML、CSS、JavaScript、图片、视频与字体随仓库一起发布；'
+         '后端 Node.js + Express + MySQL 需运行在支持 Node.js 的环境中，不能直接运行在静态托管平台。'
+         '前端接口统一使用相对路径 /api/*，前后端同源部署时无需修改代码；无后端时首页使用本地兜底数据展示，'
+         '列表、详情、登录、互动、后台等依赖接口的功能以本地启动后端后的联调结果为准（接口测试见 2.2.4）。')
+zyx_image(os.path.join(SHOT, 'report-git.png'), 14.6, '图 2-25　Git 提交记录（git log --oneline --graph）')
 if os.path.exists(os.path.join(SHOT, 'report-github.png')):
-    zyx_image(os.path.join(SHOT, 'report-github.png'), 14.6, '图 2-25　GitHub 公开仓库页面（外网可访问）')
+    zyx_image(os.path.join(SHOT, 'report-github.png'), 14.6, '图 2-26　GitHub 公开仓库页面（外网可访问）')
 if os.path.exists(os.path.join(SHOT, 'report-github-commits.png')):
-    zyx_image(os.path.join(SHOT, 'report-github-commits.png'), 14.6, '图 2-26　GitHub 提交历史页面')
+    zyx_image(os.path.join(SHOT, 'report-github-commits.png'), 14.6, '图 2-27　GitHub 提交历史页面')
+if os.path.exists(os.path.join(SHOT, 'report-pages-online.png')):
+    zyx_image(os.path.join(SHOT, 'report-pages-online.png'), 7.0, '图 2-28　发布网址在线访问（https://zttgg.github.io/3-zyx/，iPhone 16 Pro Max 440×956）')
 zyx_body('本地运行方式：进入 backend 目录执行 npm install，按 .env.example 配置数据库与 LLM Key，执行 npm start 后访问 '
          'http://localhost:8029/index.html。若部署到支持 Node.js 的平台，保持前后端同源即可，接口使用相对路径，不需要修改前端代码。')
 
 zyx_heading('2.2.7　AI 工具使用过程', 3)
 zyx_body('开发过程中使用 Trae、Codex、豆包等 AI 编程工具，模型包括 DeepSeek-V4.1-Flash、GPT-6 (Codex)、'
-         'Doubao-Seed-2.1、Tencent Hunyuan Hy。每次指令与模型名称追加到 zhaoyuxin_prompt.md，共 85 条；'
+         'Doubao-Seed-2.1、Tencent Hunyuan Hy。每次指令与模型名称追加到 zhaoyuxin_prompt.md，共 101 条；'
          'AI 生成代码没有直接采用，而是经过浏览器控制台、Postman / curl、数据库查询与人工点击验证后再修改。')
-zyx_image(os.path.join(SHOT, 'report-ai-chat.png'), 14.6, '图 2-27　AI 创作助手运行效果（LLM 功能页面）')
+zyx_image(os.path.join(SHOT, 'report-ai-chat.png'), 14.6, '图 2-29　AI 创作助手运行效果（LLM 功能页面）')
 
 # ============================================================
 # 三、AI 使用说明与项目总结
@@ -755,9 +721,8 @@ zyx_body('本项目使用 Trae、Codex、豆包作为 AI 编程工具，使用�
          '安全红线与文档留证规则；每次向 AI 发出开发指令后，把时间、提示词全文和模型名称追加到 zhaoyuxin_prompt.md。'
          'AI 生成的代码没有直接采用：后端接口用 Postman / curl 请求核对 code、msg、data；前端用浏览器控制台查看请求与响应，'
          '再逐页点击验证；数据库改动后查询表结构与测试数据。')
-zyx_body('提示词记录共 85 条，按开发阶段可分为：项目初始化与规则（约 10 条）、页面还原与导航（约 20 条）、'
-         '全栈接口与数据库（约 15 条）、功能补全与业务闭环（约 20 条）、问题修复与细节调整（约 12 条）、'
-         '文档与报告整理（约 5 条）。典型修正包括：底部导航图标从轮廓改为填充、发布按钮改为白色描边空心加号、'
+zyx_body('提示词记录共 101 条，覆盖项目初始化与规则、页面还原与导航、全栈接口与数据库、功能补全与业务闭环、'
+         '问题修复与细节调整、文档与报告整理等阶段。典型修正包括：底部导航图标从轮廓改为填充、发布按钮改为白色描边空心加号、'
          '首页视频进度条与左下文案位置反复调整、个人主页作品封面与头像替换为真实素材、消息跳转目标修正等。')
 
 zyx_heading('3.2　LLM 调用说明', 2)
@@ -771,13 +736,13 @@ zyx_body('实现方式：前端只请求后端 /api/ai/*；后端从 .env 读取
 zyx_body('实际效果：2026-12-13 通过 POST /api/ai/analyze 真实调用 doubao-seed-2-1-turbo-260628，'
          '输入“物流很快，包装完好，质量很好，推荐购买。”，返回 sentiment=positive、confidence=0.95、'
          'aspects=[物流, 包装, 质量]、attempts=1、source=llm、latency_ms≈10102，页面显示“正面 / 置信度 95% / '
-         '评价维度：物流、包装、质量”。截图见 2.1.6 图 2-13。')
+         '评价维度：物流、包装、质量”。截图见 2.1.6 图 2-14。')
 if os.path.exists(os.path.join(SHOT, 'llm-analyze-real.png')):
     zyx_image(os.path.join(SHOT, 'llm-analyze-real.png'), 14.6, '图 3-1　评论分析真实模型调用结果（positive / 0.95 / 物流、包装、质量）')
 
 zyx_heading('3.3　项目总结', 2)
-zyx_body('本项目完成了从静态界面复刻到全栈应用的完整闭环：前台 54 个页面、后端 110 个接口、MySQL 36 张表、'
-         '85 条提示词记录、接口测试与 DevTools 截图、Git 公开仓库。必选的首页、列表、详情、登录、注册、个人中心全部具备；'
+zyx_body('本项目完成了从静态界面复刻到全栈应用的完整闭环：前台 53 个页面、后端 110 个接口、MySQL 36 张表、'
+         '101 条提示词记录、接口测试与 DevTools 截图、GitHub Pages 在线发布与 Git 公开仓库。必选的首页、列表、详情、登录、注册、个人中心全部具备；'
          '后台三实体 CRUD、搜索、分页、Canvas 仪表盘、未登录拦截均可现场演示；LLM 三类功能均真实调用后端接口，'
          '密钥不暴露在前端。')
 zyx_body('主要难点与解决：①移动端像素级还原：通过 DevTools 440×956 设备模式逐页对照原图，反复调整导航高度、'
@@ -832,7 +797,7 @@ zyx_body('页面相似度：项目选择“还原已有实现”路径，参考�
 zyx_body('创新点：①AI 创作助手支持多轮对话、SSE 流式输出、停止生成、上下文预算裁剪与早期消息压缩；'
          '②评论情感分析采用 Harness Engineering 思路，固定 JSON 结构、字段校验、最多 3 次重试、低置信度人工复核标记；'
          '③观看、电商、直播、团购、创作、消息、钱包形成完整业务闭环，而不是只有列表与详情；'
-         '④存储四级降级（Supabase → MySQL → SQLite → 内存）与多平台 LLM 切换，换机器也能运行；'
+         '④存储三级降级（MySQL → SQLite → 内存）与多平台 LLM 切换，换机器也能运行；'
          '⑤普通用户 / 管理员角色区分，后台接口未登录 401、非管理员 403，前端页面同步拦截。')
 
 zyx_heading('3.6　测试与兼容性', 2)
@@ -847,7 +812,8 @@ zyx_body('兼容性测试：在 Chrome 与 Edge 中运行，使用 DevTools 设�
 zyx_heading('3.7　不足与改进', 2)
 zyx_body('不足：①部分互动数据（点赞、收藏、关注、评论、私信）使用 JSON 文件持久化，适合演示但并发能力有限，'
          '后续可迁移到 MySQL 表；②AI 客服的知识库以提示词为主，未接入向量检索；③页面以移动端 440 宽度为主，'
-         '桌面端只是居中展示，未做完整响应式；④演示视频尚未录制，发布以 Git 仓库为主，未部署可在线调用的后端。')
+         '桌面端只是居中展示，未做完整响应式；④演示视频尚未录制，后端尚未部署到支持 Node.js 的云平台，'
+         '在线页面以静态界面为主，登录、互动、后台等接口功能需在本地启动后端后联调。')
 zyx_body('改进方向：把互动数据迁入数据库并增加索引；为客服增加订单 / 商品知识库与检索；补充桌面端布局；'
          '将后端部署到支持 Node.js 的云平台并配置环境变量，使外网可直接体验完整功能。')
 
@@ -869,7 +835,7 @@ zyx_image(os.path.join(SHOT, 'postman-admin-no-token.png'), 14.6, '图 A-5　GET
 zyx_heading('A.2　DevTools 手机模式运行截图', 2)
 zyx_image(os.path.join(SHOT, 'report-index.png'), 14.6, '图 A-6　首页 index.html：推荐流、频道导航、底部导航')
 zyx_image(os.path.join(SHOT, 'report-list.png'), 14.6, '图 A-7　列表页 list.html：搜索、分类、双列卡片')
-zyx_image(os.path.join(SHOT, 'report-detail.png'), 14.6, '图 A-8　详情页 detail.html?id=1：URL 传参加载')
+zyx_image(os.path.join(SHOT, 'report-detail.png'), 14.6, '图 A-8　详情页 detail.html?id=1：URL 传参加载（左：页面上部，右：详情信息与相关推荐）')
 zyx_image(os.path.join(SHOT, 'report-profile.png'), 14.6, '图 A-9　个人中心 profile.html：登录态下的资料与作品')
 zyx_image(os.path.join(SHOT, 'report-admin.png'), 14.6, '图 A-10　后台 zyx_admin.html：统计卡片与 Canvas 图表')
 

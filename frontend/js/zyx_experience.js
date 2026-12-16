@@ -41,7 +41,7 @@
   async function load() {
     try {
       const resp = await fetch('/api/zyx_gallery', { headers: { Accept: 'application/json' } });
-      const payload = await resp.json();
+      const payload = await (resp.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }));
       console.log('[经验频道] /api/zyx_gallery', payload);
       if (payload.code !== 0) throw new Error(payload.msg || '读取失败');
       state.items = Array.isArray(payload.data) ? payload.data : (payload.data.list || []);

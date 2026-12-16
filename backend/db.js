@@ -3,13 +3,12 @@
  * 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
  */
 /**
- * db.js —— 数据持久化层（支持 Supabase / MySQL / 内存降级）
- * 优先级：Supabase → MySQL → 内存
+ * db.js —— 数据持久化层（支持 MySQL / SQLite / 内存降级）
+ * 优先级：MySQL → SQLite → 内存
  * 作者：24001011029 赵雨欣
  */
 const path = require('path');
 const mysql = require('mysql2/promise');
-const supabase = require('./supabase');
 const sqlite = require('./sqlite');
 
 const mysqlCfg = {
@@ -21,7 +20,7 @@ const mysqlCfg = {
 };
 
 let pool = null;
-let mode = 'memory'; // supabase | mysql | sqlite | memory
+let mode = 'memory'; // mysql | sqlite | memory
 
 /* ---------------- 内存降级存储 ---------------- */
 const memory = {
@@ -90,20 +89,7 @@ const mem = memoryApi();
 
 /* ---------------- 初始化 ---------------- */
 async function init() {
-  // 1. 优先尝试 Supabase
-  if (supabase.isEnabled()) {
-    try {
-      // 测试连接：查一下 sessions 表
-      await supabase.select('zyx_sessions', { limit: 1 });
-      mode = 'supabase';
-      console.log('[db] Supabase 已连接：' + process.env.SUPABASE_URL);
-      return;
-    } catch (e) {
-      console.warn('[db] Supabase 连接失败，尝试 MySQL：', e.message);
-    }
-  }
-
-  // 2. 尝试 MySQL
+  // 1. 尝试 MySQL
   try {
     const base = {
       host: mysqlCfg.host,
@@ -253,16 +239,10 @@ async function seedAiDemo() {
   }
 }
 
-const isSupabase = () => mode === 'supabase';
-const isDb = () => mode === 'mysql' || mode === 'sqlite' || mode === 'supabase';
+const isDb = () => mode === 'mysql' || mode === 'sqlite';
 
 /* ---------------- 会话 ---------------- */
 async function createSession(title) {
-  if (isSupabase()) {
-    const t = (title || '新的对话').slice(0, 100);
-    const rows = await supabase.insert('zyx_sessions', { title: t });
-    return rows[0];
-  }
   if (isDb()) {
     const t = (title || '新的对话').slice(0, 100);
     const [r] = await pool.query('INSERT INTO zyx_sessions (title) VALUES (?)', [t]);
@@ -272,9 +252,6 @@ async function createSession(title) {
 }
 
 async function listSessions() {
-  if (isSupabase()) {
-    return supabase.select('zyx_sessions', { order: 'updated_at.desc', limit: 50 });
-  }
   if (isDb()) {
     const [rows] = await pool.query(
       `SELECT s.id, s.title, s.summary, s.created_at, s.updated_at,
@@ -288,10 +265,6 @@ async function listSessions() {
 }
 
 async function getSession(id) {
-  if (isSupabase()) {
-    const rows = await supabase.select('zyx_sessions', { filters: { id: `eq.${id}` } });
-    return rows[0] || null;
-  }
   if (isDb()) {
     const [rows] = await pool.query('SELECT * FROM zyx_sessions WHERE id = ?', [id]);
     return rows[0] || null;
@@ -300,10 +273,6 @@ async function getSession(id) {
 }
 
 async function renameSession(id, title) {
-  if (isSupabase()) {
-    await supabase.update('zyx_sessions', id, { title: title.slice(0, 100) });
-    return getSession(id);
-  }
   if (isDb()) {
     await pool.query('UPDATE zyx_sessions SET title = ? WHERE id = ?', [title.slice(0, 100), id]);
     return getSession(id);
@@ -312,11 +281,6 @@ async function renameSession(id, title) {
 }
 
 async function deleteSession(id) {
-  if (isSupabase()) {
-    await supabase.remove('zyx_messages', `session_id=eq.${id}`);
-    await supabase.remove('zyx_sessions', id);
-    return;
-  }
   if (isDb()) {
     await pool.query('DELETE FROM zyx_sessions WHERE id = ?', [id]);
     return;
@@ -326,9 +290,6 @@ async function deleteSession(id) {
 
 /* ---------------- 消息 ---------------- */
 async function getMessages(sessionId) {
-  if (isSupabase()) {
-    return supabase.select('zyx_messages', { filters: { session_id: `eq.${sessionId}` }, order: 'id.asc' });
-  }
   if (isDb()) {
     const [rows] = await pool.query(
       'SELECT id, role, content, tokens, created_at FROM zyx_messages WHERE session_id = ? ORDER BY id ASC',
@@ -340,11 +301,6 @@ async function getMessages(sessionId) {
 }
 
 async function addMessage(sessionId, role, content, tokens = 0) {
-  if (isSupabase()) {
-    const rows = await supabase.insert('zyx_messages', { session_id: sessionId, role, content, tokens });
-    await supabase.update('zyx_sessions', sessionId, { updated_at: new Date().toISOString() });
-    return rows[0];
-  }
   if (isDb()) {
     const [r] = await pool.query(
       'INSERT INTO zyx_messages (session_id, role, content, tokens) VALUES (?, ?, ?, ?)',
@@ -357,10 +313,6 @@ async function addMessage(sessionId, role, content, tokens = 0) {
 }
 
 async function saveSummary(sessionId, summary) {
-  if (isSupabase()) {
-    await supabase.update('zyx_sessions', sessionId, { summary });
-    return;
-  }
   if (isDb()) {
     await pool.query('UPDATE zyx_sessions SET summary = ? WHERE id = ?', [summary, sessionId]);
     return;
@@ -370,20 +322,6 @@ async function saveSummary(sessionId, summary) {
 
 /* ---------------- 评论分析记录 ---------------- */
 async function addAnalysis(a) {
-  if (isSupabase()) {
-    const rows = await supabase.insert('zyx_comment_analyses', {
-      raw_text: a.raw_text.slice(0, 1000),
-      sentiment: a.sentiment,
-      confidence: a.confidence,
-      aspects: a.aspects,
-      entities: a.entities,
-      summary: a.summary.slice(0, 255),
-      need_review: a.need_review ? 1 : 0,
-      model: a.model || '',
-      latency_ms: a.latency_ms || 0
-    });
-    return rows[0];
-  }
   if (isDb()) {
     const [r] = await pool.query(
       `INSERT INTO zyx_comment_analyses
@@ -407,9 +345,6 @@ async function addAnalysis(a) {
 }
 
 async function listAnalyses(limit = 10) {
-  if (isSupabase()) {
-    return supabase.select('zyx_comment_analyses', { order: 'id.desc', limit });
-  }
   if (isDb()) {
     const [rows] = await pool.query(
       `SELECT id, raw_text, sentiment, confidence, aspects, entities, summary,

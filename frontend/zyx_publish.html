@@ -1,20 +1,431 @@
 <!DOCTYPE html>
 <!--
 姓名：赵雨欣 | 学号：24001011029 |
-时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+时间：2026-12-14 | 大模型：DeepSeek-V4.1-Flash
 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>发布 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
-<meta name="author" content="24001011029 赵雨欣">
-<meta name="description" content="发布 · 高级网页设计I 四级项目《网页元素设计》· 抖音 App 界面复刻 · 24001011029 赵雨欣">
+<title>发布作品 - 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
 <link rel="stylesheet" href="css/zyx_common.css">
 <link rel="stylesheet" href="css/zyx_app.css">
 <link rel="stylesheet" href="css/zyx_pages.css">
+<style>
+/* ========== 2026-12-14 发布页独立样式：全部硬编码颜色，彻底避免全局变量污染 ========== */
+.zyx_page_publish_v2 * { box-sizing: border-box; }
+.zyx_page_publish_v2 .zyx_app_body {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  bottom: 64px;
+  left: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  background: #f4f5f7;
+  scrollbar-width: none;
+}
+.zyx_page_publish_v2 .zyx_app_body::-webkit-scrollbar { display: none; }
+
+/* —— 顶部 nav —— */
+.zyx_page_publish_v2 .zyx_app_nav {
+  padding: 10px 14px;
+  background: #fff;
+  color: #161823;
+  flex-shrink: 0;
+  border-bottom: 1px solid #eef0f3;
+}
+.zyx_page_publish_v2 .zyx_app_nav .zyx_nav_title { color: #161823; }
+.zyx_page_publish_v2 .zyx_app_nav .zyx_nav_back { color: #161823; }
+
+/* —— 上传/预览容器 —— */
+.zyx_pub_hero {
+  margin: 0 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1a1b1f;
+  position: relative;
+  flex-shrink: 0;
+  height: 220px;
+}
+.zyx_pub_hero.is-empty .zyx_pub_hero-preview { display: none; }
+.zyx_pub_hero.is-empty .zyx_pub_hero-empty { display: flex; }
+.zyx_pub_hero.has-file .zyx_pub_hero-preview { display: block; }
+.zyx_pub_hero.has-file .zyx_pub_hero-empty { display: none; }
+
+/* 空状态 */
+.zyx_pub_hero-empty {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 16px;
+  border: 2px dashed rgba(255,255,255,.28);
+  border-radius: 14px;
+  cursor: pointer;
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(0,0,0,.2));
+  transition: border-color .15s, background .15s;
+}
+.zyx_pub_hero-empty:hover { border-color: #FE2C55; background: rgba(254,44,85,.08); }
+.zyx_pub_hero-empty svg { width: 42px; height: 42px; color: #FE2C55; margin-bottom: 8px; }
+.zyx_pub_hero-empty strong { color: #fff; font-size: 14px; margin-bottom: 4px; }
+.zyx_pub_hero-empty span { color: rgba(255,255,255,.6); font-size: 11px; text-align: center; }
+
+/* 类型 tab */
+.zyx_pub_typebar {
+  display: flex;
+  gap: 0;
+  background: rgba(0,0,0,.35);
+  border-radius: 18px;
+  padding: 3px;
+  margin-top: 12px;
+  backdrop-filter: blur(6px);
+}
+.zyx_pub_typebar.zyx_is-hidden { display: none; }
+.zyx_pub_typebar button {
+  padding: 5px 14px;
+  border-radius: 15px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,.75);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.zyx_pub_typebar button.zyx_is-active { background: #FE2C55; color: #fff; }
+
+/* hidden file input */
+.zyx_pub_hero input[type="file"] { display: none; }
+
+/* 有文件状态 */
+.zyx_pub_hero-preview {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+}
+.zyx_pub_hero-preview video,
+.zyx_pub_hero-preview img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.zyx_pub_hero.has-file .zyx_pub_typebar {
+  position: absolute;
+  top: 8px; right: 8px;
+  margin: 0; padding: 2px;
+  background: rgba(0,0,0,.5);
+}
+.zyx_pub_hero.has-file .zyx_pub_typebar button { padding: 3px 10px; font-size: 11px; }
+.zyx_pub_swap {
+  position: absolute;
+  left: 8px; bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(0,0,0,.55);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+.zyx_pub_swap:hover { background: rgba(254,44,85,.85); }
+.zyx_pub_thumb_row {
+  position: absolute;
+  right: 8px; bottom: 8px;
+  display: flex; gap: 4px;
+  max-width: 70%;
+  overflow-x: auto;
+}
+.zyx_pub_thumb_row img {
+  width: 36px; height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,.5);
+  flex-shrink: 0;
+}
+
+/* —— 封面选择小卡 —— */
+.zyx_pub_cover-box {
+  margin: 0 12px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #161823;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  border: 1px solid #eef0f3;
+}
+.zyx_pub_cover-box img {
+  width: 54px; height: 54px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #e5e6eb;
+  border: 1px solid #e5e6eb;
+  flex-shrink: 0;
+}
+.zyx_pub_cover-box .zyx_pub_cover-label {
+  flex: 1;
+  font-size: 12px;
+  color: #5a5d66;
+}
+.zyx_pub_cover-box .zyx_pub_cover-label strong { color: #161823; display:block; font-size: 13px; margin-bottom: 2px; font-weight: 600; }
+.zyx_pub_cover-box button,
+.zyx_pub_cover-box label {
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: none;
+  background: #f4f5f7;
+  color: #3c3f47;
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+.zyx_pub_cover-box button:hover,
+.zyx_pub_cover-box label:hover { background: #FE2C55; color: #fff; }
+.zyx_pub_cover-box.zyx_is-hidden { display: none; }
+
+/* —— 进度条 —— */
+.zyx_pub_progress {
+  margin: 0 12px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #161823;
+  border-radius: 12px;
+  flex-shrink: 0;
+  border: 1px solid #eef0f3;
+}
+.zyx_pub_progress.zyx_is-hidden { display: none; }
+.zyx_pub_progress-row { display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; color:#161823; }
+.zyx_pub_progress-row span:last-child { color:#FE2C55; font-weight:600; }
+.zyx_pub_progress-track { height:6px; border-radius:4px; background:#f1f2f4; overflow:hidden; }
+.zyx_pub_progress-fill { height:100%; background:linear-gradient(90deg,#FE2C55,#ff7a9b); border-radius:4px; transition:width .2s ease; }
+
+/* —— 表单卡片 —— */
+.zyx_pub_form-card {
+  margin: 0 12px;
+  background: #fff;
+  color: #161823;
+  border-radius: 14px;
+  padding: 4px 0;
+  flex-shrink: 0;
+  border: 1px solid #eef0f3;
+}
+.zyx_pub_form-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid #f1f2f4;
+  align-items: center;
+  color: #161823;
+}
+.zyx_pub_form-row:first-child { border-top: none; }
+.zyx_pub_form-row.zyx_form-block { flex-direction: column; align-items: stretch; gap: 4px; }
+.zyx_pub_form-label {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: #161823;
+  font-weight: 500;
+  min-width: 60px;
+}
+.zyx_pub_form-row.zyx_form-block .zyx_pub_form-label { margin-bottom: 2px; }
+.zyx_pub_form-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: #161823;
+  outline: none;
+  min-width: 0;
+}
+.zyx_pub_form-input::placeholder { color: #a7a9b1; }
+.zyx_pub_form-select {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: #161823;
+  outline: none;
+  padding: 4px 0;
+}
+.zyx_pub_form-textarea {
+  width: 100%;
+  border: 1px solid #eef0f3;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #161823;
+  background: #fafbfc;
+  outline: none;
+  resize: none;
+  font-family: inherit;
+  line-height: 1.5;
+}
+.zyx_pub_form-textarea:focus { border-color: #FE2C55; background: #fff; }
+
+/* chip */
+.zyx_pub_chiprow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 14px 12px;
+}
+.zyx_pub_chip {
+  padding: 5px 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: #f1f2f4;
+  color: #3c3f47;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: inherit;
+}
+.zyx_pub_chip:hover { background: #e6e7eb; }
+.zyx_pub_chip.zyx_is-active {
+  background: rgba(254,44,85,.12);
+  color: #FE2C55;
+  border-color: #FE2C55;
+  font-weight: 600;
+}
+
+/* radio */
+.zyx_pub_radios { display:flex; gap: 18px; }
+.zyx_pub_radios label { display:flex; align-items:center; gap:6px; font-size:13px; color:#161823; cursor:pointer; }
+.zyx_pub_radios input[type="radio"] { accent-color: #FE2C55; }
+
+/* tools 入口 */
+.zyx_pub_tools {
+  margin: 0 12px;
+  padding: 12px 14px;
+  background: #fff;
+  color: #161823;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border: 1px solid #eef0f3;
+}
+.zyx_pub_tools .zyx_pub_form-label { margin-right: auto; }
+.zyx_pub_tools a {
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: #f1f2f4;
+  color: #3c3f47;
+  font-size: 11px;
+  text-decoration: none;
+  transition: background .15s;
+}
+.zyx_pub_tools a:hover { background: #FE2C55; color: #fff; }
+
+/* result */
+.zyx_pub_result {
+  margin: 0 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f4fbf5;
+  border: 1px solid #c8ecd0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  animation: zyx_popin .25s ease;
+}
+.zyx_pub_result.zyx_is-hidden { display: none; }
+.zyx_pub_result.zyx_is-error { background: #fef4f4; border-color: #f4cccc; }
+@keyframes zyx_popin { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+.zyx_pub_result-ic {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: #20c997;
+  color: #fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.zyx_pub_result.zyx_is-error .zyx_pub_result-ic { background: #FE2C55; }
+.zyx_pub_result-txt { flex: 1; min-width: 0; }
+.zyx_pub_result-txt strong { display:block; font-size:13px; color:#161823; margin-bottom:2px; font-weight:600; }
+.zyx_pub_result-txt span { display:block; font-size:11px; color:#8a8d93; }
+.zyx_pub_result-btns { display:flex; gap:6px; flex-shrink:0; }
+.zyx_pub_result-btns button {
+  padding: 5px 10px;
+  border-radius: 12px;
+  border: none;
+  font-size: 11px;
+  cursor: pointer;
+}
+.zyx_pub_result-btns button.zyx_ghost { background:#f1f2f4; color:#3c3f47; }
+.zyx_pub_result-btns button.zyx_primary { background:#FE2C55; color:#fff; }
+
+/* actions */
+.zyx_pub_actions {
+  display: flex;
+  gap: 10px;
+  padding: 4px 12px 12px;
+  padding-bottom: calc(12px + 64px + 10px);
+  flex-shrink: 0;
+}
+.zyx_pub_actions button {
+  flex: 1;
+  height: 42px;
+  border-radius: 21px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: inherit;
+}
+.zyx_pub_actions button.zyx_ghost { background:#f4f5f7; color:#3c3f47; }
+.zyx_pub_actions button.zyx_ghost:hover { background:#e8eaed; }
+.zyx_pub_actions button.zyx_primary { background:#FE2C55; color:#fff; }
+.zyx_pub_actions button.zyx_primary:hover { background:#e61e46; }
+.zyx_pub_actions button.zyx_is-loading { opacity:.7; pointer-events:none; position:relative; }
+.zyx_pub_actions button.zyx_is-loading::after {
+  content: ''; position:absolute; right:18px; top:50%;
+  width:14px; height:14px; margin-top:-7px;
+  border:2px solid rgba(255,255,255,.4); border-top-color:#fff;
+  border-radius:50%;
+  animation: zyx_spin .7s linear infinite;
+}
+@keyframes zyx_spin { to { transform: rotate(360deg); } }
+
+/* 草稿恢复按钮 */
+.zyx_draft_btn {
+  background: rgba(254,44,85,.1);
+  color: #FE2C55;
+  padding: 4px 10px;
+  border-radius: 14px;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 4px;
+}
+.zyx_draft_btn.zyx_is-hidden { display: none; }
+
+/* 底部提示 */
+.zyx_pub_msg {
+  text-align: center;
+  color: #FE2C55;
+  font-size: 12px;
+  padding: 0 12px 8px;
+  min-height: 16px;
+}
+.zyx_pub_msg[data-empty] { color: #161823; }
+
+/* 标题计数 */
+.zyx_pub_count { font-size: 11px; color: #8a8d93; padding: 0 14px; text-align: right; margin-top: -6px; }
+</style>
 </head>
-<body class="zyx_page_publish zyx_app zyx_24001011029"
+<body class="zyx_page_publish zyx_page_publish_v2 zyx_app zyx_24001011029"
       data-student="24001011029"
       data-author="赵雨欣"
       data-class="计算机24010班">
@@ -22,175 +433,174 @@
 <div class="zyx_phone">
 
   <div class="zyx_status_bar">
-    <span style="display:flex;align-items:center;gap:6px">16:16 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.8 3.8 8.5 8.5 0 1 0 20.5 14.5z"/></svg></span>
-    <span class="zyx_status_right">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a12 12 0 0 1 16 0M7.5 12.5a7.5 7.5 0 0 1 9 0M11 16a3 3 0 0 1 2 0"/></svg><span class="zyx_battery">34</span>
-    </span>
+    <span>16:16 🔋</span>
+    <span class="zyx_status_right">📶 📡 <span class="zyx_battery">34</span></span>
   </div>
 
   <div class="zyx_app_body">
     <div class="zyx_app_nav">
-      <a class="zyx_nav_back" href="index.html" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-      <span class="zyx_nav_title">发布视频</span>
-      <a class="zyx_nav_more" href="zyx_publish.html">草稿箱</a>
+      <a class="zyx_nav_back" href="index.html" aria-label="返回">←</a>
+      <span class="zyx_nav_title">发布作品</span>
+      <button type="button" class="zyx_draft_btn" data-draft-restore hidden>恢复草稿</button>
     </div>
 
-    <!-- 网页元素：封面预览（上传区） -->
-    <div class="zyx_pub_preview" data-zyx-video-player>
-      <video data-zyx-video src="videos/zyx_video01.mp4" poster="images/cover01.png" preload="auto" muted loop playsinline data-zyx-title="大连的夜景真的很治愈，延时拍了 3 个小时" aria-label="预览视频 1"></video>
-      <video data-zyx-video src="videos/zyx_video02.mp4" poster="images/douyin-cover-dalian-cafe.png" preload="metadata" muted loop playsinline data-zyx-title="换个角度记录生活，每一帧都是喜欢的样子" aria-label="预览视频 2"></video>
-      <video data-zyx-video src="videos/zyx_video03.mp4" poster="images/douyin-cover-malatang.png" preload="metadata" muted loop playsinline data-zyx-title="记录今天的小确幸，平凡日子也值得被看见" aria-label="预览视频 3"></video>
-      <button class="zyx_video_next" type="button" data-zyx-video-next style="top:10px;bottom:auto">切换预览 <span data-zyx-video-counter>1/3</span></button>
-      <p class="zyx_pub_cover_tip">点击画面切换本地视频 · 建议竖版 9:16，大小不超过 200MB</p>
-    </div>
+    <!-- ========== 核心：上传/预览（一个容器切状态） ========== -->
+    <div class="zyx_pub_hero is-empty" data-zyx-hero>
+      <!-- 空状态 -->
+      <label class="zyx_pub_hero-empty" data-zyx-empty>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <strong>点击上传作品</strong>
+        <span data-zyx-empty-tip>支持 MP4/WebM/Mov · 最大 80MB · 推荐 9:16 竖版</span>
+        <div class="zyx_pub_typebar">
+          <button type="button" data-pub-type="video" class="zyx_is-active">📹 视频</button>
+          <button type="button" data-pub-type="image">🖼️ 图文</button>
+        </div>
+      </label>
 
-    <!-- 网页元素：表单（input / textarea / chips / select / radio / checkbox / switch） -->
-    <div class="zyx_pub_card">
-      <div class="zyx_field">
-        <label class="zyx_field_block">
-          <span class="zyx_field_label">标题</span>
-          <input class="zyx_input" type="text" maxlength="55" data-zyx-video-title
-                 value="大连的夜景真的很治愈，延时拍了 3 个小时" placeholder="添加标题，让更多人看到">
-          <span class="zyx_form_tip zyx_field_tip">还可以输入 23 个字符</span>
-        </label>
-      </div>
-
-      <div class="zyx_field">
-        <span class="zyx_field_label">添加话题</span>
-        <div class="zyx_pub_topic_row" style="padding:0;flex-wrap:wrap">
-          <span class="zyx_chip zyx_is_active">#城市夜景</span>
-      <span class="zyx_chip">#延时摄影</span>
-      <span class="zyx_chip">#大连</span>
-      <span class="zyx_chip">#校园生活</span>
-      <span class="zyx_chip">#摄影教程</span>
+      <!-- 有文件状态 -->
+      <div class="zyx_pub_hero-preview" data-zyx-preview>
+        <video playsinline muted loop data-zyx-real-video></video>
+        <img data-zyx-real-images hidden alt="">
+        <button type="button" class="zyx_pub_swap" data-zyx-swap>🔄 替换</button>
+        <div class="zyx_pub_thumb_row" data-zyx-thumbs hidden></div>
+        <!-- 类型 tab 缩小版 -->
+        <div class="zyx_pub_typebar zyx_is-hidden" data-pub-type-bar>
+          <button type="button" data-pub-type="video" class="zyx_is-active">视频</button>
+          <button type="button" data-pub-type="image">图文</button>
         </div>
       </div>
 
-      <div class="zyx_field">
-        <label class="zyx_field_block">
-          <span class="zyx_field_label">简介</span>
-          <textarea class="zyx_textarea" rows="3"
-                    placeholder="补充更多细节，让作品更容易被推荐">拍摄设备：手机 + 三脚架，延时 3 小时，后期调色用了城市夜景预设。</textarea>
-        </label>
-      </div>
+      <!-- 隐藏的两个 input -->
+      <input type="file" accept="video/*" id="zyx_video_input" data-zyx-video-input>
+      <input type="file" accept="image/*" multiple id="zyx_images_input" data-zyx-images-input>
+    </div>
 
-      <div class="zyx_field">
-        <label class="zyx_field_block">
-          <span class="zyx_field_label">位置</span>
-          <span class="zyx_search_box" style="border:1px solid var(--dy-border);background:rgba(255,255,255,.06)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-            <input type="text" value="辽宁省大连市 · 星海湾" aria-label="位置">
-          </span>
-        </label>
+    <!-- ========== 封面选择（有视频时才显示） ========== -->
+    <div class="zyx_pub_cover-box zyx_is-hidden" data-zyx-cover-box>
+      <img src="" alt="封面" data-zyx-cover-thumb hidden>
+      <div class="zyx_pub_cover-label">
+        <strong>封面</strong>
+        <span>可以是视频截帧，也可以手动上传</span>
+      </div>
+      <button type="button" data-zyx-cover-capture hidden>🖱️ 视频截帧</button>
+      <label for="zyx_cover_input">📁 选图</label>
+      <input type="file" accept="image/*" id="zyx_cover_input" data-zyx-cover-input hidden>
+    </div>
+
+    <!-- ========== 进度条 ========== -->
+    <div class="zyx_pub_progress zyx_is-hidden" data-zyx-progress>
+      <div class="zyx_pub_progress-row">
+        <span data-zyx-progress-text>正在上传…</span>
+        <span data-zyx-progress-pct>0%</span>
+      </div>
+      <div class="zyx_pub_progress-track">
+        <div class="zyx_pub_progress-fill" data-zyx-progress-fill></div>
       </div>
     </div>
 
-    <div class="zyx_pub_card">
-      <div class="zyx_field">
-        <span class="zyx_field_label">可见范围</span>
-        <div class="zyx_radio_group">
-          <label class="zyx_radio"><input type="radio" name="scope" checked>公开</label>
-          <label class="zyx_radio"><input type="radio" name="scope">好友可见</label>
-          <label class="zyx_radio"><input type="radio" name="scope">仅自己</label>
+    <!-- ========== 表单 ========== -->
+    <form data-zyx-form>
+      <div class="zyx_pub_form-card">
+        <div class="zyx_pub_form-row zyx_form-block">
+          <label class="zyx_pub_form-label" for="zyx_title">标题</label>
+          <input id="zyx_title" class="zyx_pub_form-input" type="text" maxlength="55" name="title"
+                 data-zyx-video-title placeholder="添加标题，让更多人看到" value="">
+          <div class="zyx_pub_count" data-zyx-title-count>还可以输入 55 个字符</div>
         </div>
-      </div>
 
-      <div class="zyx_field">
-        <span class="zyx_field_label">发布时间</span>
-        <div class="zyx_select_group" style="display:flex;gap:10px">
-          <select class="zyx_select" aria-label="日期">
-            <option>今天</option>
-            <option selected>明天</option>
-            <option>后天</option>
+        <div class="zyx_pub_form-row zyx_form-block">
+          <span class="zyx_pub_form-label">添加话题（点击选中）</span>
+          <div class="zyx_pub_chiprow">
+            <button type="button" class="zyx_pub_chip" data-topic="#城市夜景">#城市夜景</button>
+            <button type="button" class="zyx_pub_chip" data-topic="#延时摄影">#延时摄影</button>
+            <button type="button" class="zyx_pub_chip" data-topic="#大连">#大连</button>
+            <button type="button" class="zyx_pub_chip" data-topic="#校园生活">#校园生活</button>
+            <button type="button" class="zyx_pub_chip" data-topic="#美食">#美食</button>
+            <button type="button" class="zyx_pub_chip" data-topic="#旅行">#旅行</button>
+            <button type="button" class="zyx_pub_chip" data-topic="#摄影">#摄影</button>
+            <button type="button" class="zyx_pub_chip" data-topic="#教程">#教程</button>
+            <button type="button" class="zyx_pub_chip" data-topic="#穿搭">#穿搭</button>
+          </div>
+          <input type="hidden" name="tags" data-zyx-tags-input value="">
+        </div>
+
+        <div class="zyx_pub_form-row zyx_form-block">
+          <label class="zyx_pub_form-label" for="zyx_desc">简介</label>
+          <textarea id="zyx_desc" class="zyx_pub_form-textarea" rows="3" name="description" maxlength="3000"
+                    placeholder="补充更多细节，让作品更容易被推荐"></textarea>
+        </div>
+
+        <div class="zyx_pub_form-row">
+          <span class="zyx_pub_form-label">分类</span>
+          <select class="zyx_pub_form-select" name="category_id" data-zyx-category>
+            <option value="1">加载中…</option>
           </select>
-          <select class="zyx_select" aria-label="时间">
-            <option>18:00</option>
-            <option selected>20:00</option>
-            <option>22:00</option>
-          </select>
+        </div>
+
+        <div class="zyx_pub_form-row">
+          <span class="zyx_pub_form-label">位置</span>
+          <input class="zyx_pub_form-input" type="text" name="location" placeholder="辽宁省大连市 · 星海湾">
+        </div>
+
+        <div class="zyx_pub_form-row">
+          <span class="zyx_pub_form-label">作者昵称</span>
+          <input class="zyx_pub_form-input" type="text" maxlength="80" name="author_name" placeholder="留空使用当前昵称">
         </div>
       </div>
-    </div>
 
-    <!-- 网页元素：创作工具入口（模板跟拍 / 自动字幕 / 选配乐 / 作品数据） -->
-    <div class="zyx_pub_card">
-      <div class="zyx_pub_row">
-        <span class="zyx_pub_row_title">创作工具</span>
-        <span class="zyx_pub_row_desc">模板、字幕、配乐与数据都在这里</span>
+      <!-- 创作工具入口 -->
+      <div class="zyx_pub_tools">
+        <span class="zyx_pub_form-label">创作工具</span>
+        <a href="zyx_templates.html">🎬 模板</a>
+        <a href="zyx_music.html">🎵 配乐</a>
+        <a href="zyx_creator-center.html">🖥️ 字幕</a>
+        <a href="zyx_works-data.html">📊 数据</a>
       </div>
-      <div class="zyx_pub_topic_row" style="padding:0;flex-wrap:wrap">
-        <a class="zyx_pub_topic" href="zyx_templates.html">模板跟拍</a>
-        <a class="zyx_pub_topic" href="zyx_creator-center.html">自动字幕</a>
-        <a class="zyx_pub_topic" href="zyx_music.html">选配乐</a>
-        <a class="zyx_pub_topic" href="zyx_works-data.html">作品数据</a>
-      </div>
-    </div>
 
-    <div class="zyx_pub_card">
-      <div class="zyx_pub_row">
-        <span>
-          <span class="zyx_pub_row_title">允许他人下载</span>
-          <span class="zyx_pub_row_desc">关闭后他人无法保存你的视频</span>
-        </span>
-        <label class="zyx_checkbox"><input type="checkbox" checked></label>
+      <!-- ========== 成功/失败反馈 ========== -->
+      <div class="zyx_pub_result zyx_is-hidden" data-zyx-result>
+        <div class="zyx_pub_result-ic" data-zyx-result-ic>✓</div>
+        <div class="zyx_pub_result-txt">
+          <strong data-zyx-result-title>发布成功</strong>
+          <span data-zyx-result-desc>刷新首页即可看到</span>
+        </div>
+        <div class="zyx_pub_result-btns">
+          <button type="button" class="zyx_ghost" data-zyx-result-action="close">再发一条</button>
+          <button type="button" class="zyx_primary" data-zyx-result-action="home">去首页</button>
+        </div>
       </div>
-      <div class="zyx_pub_row">
-        <span>
-          <span class="zyx_pub_row_title">允许他人合拍</span>
-          <span class="zyx_pub_row_desc">开启后可与你的作品同框互动</span>
-        </span>
-        <label class="zyx_switch">
-          <input type="checkbox" checked>
-          <span class="zyx_switch_track"></span>
-        </label>
-      </div>
-      <div class="zyx_pub_row">
-        <span>
-          <span class="zyx_pub_row_title">定时发布</span>
-          <span class="zyx_pub_row_desc">按上面选择的时间自动发布</span>
-        </span>
-        <label class="zyx_switch">
-          <input type="checkbox">
-          <span class="zyx_switch_track"></span>
-        </label>
-      </div>
-    </div>
 
-    <div class="zyx_field">
-      <span class="zyx_field_label">上传视频文件</span>
-      <input class="zyx_upload_input" type="file" accept="video/*" data-zyx-upload-file>
-    </div>
+      <!-- 发布方式 + 底部按钮 -->
+      <div class="zyx_pub_form-row" style="padding-bottom: 4px">
+        <span class="zyx_pub_form-label">发布方式</span>
+        <div class="zyx_pub_radios">
+          <label><input type="radio" name="scope" value="published" checked>立即发布</label>
+          <label><input type="radio" name="scope" value="draft">存为草稿</label>
+        </div>
+      </div>
 
-    <div class="zyx_pub_foot">
-      <button class="zyx_btn zyx_btn_gray" type="reset">存草稿</button>
-      <button class="zyx_btn zyx_btn_primary" type="button" data-zyx-publish>立即发布</button>
-    </div>
+      <div class="zyx_pub_actions">
+        <button type="button" class="zyx_ghost" data-zyx-draft-save>存草稿</button>
+        <button type="submit" class="zyx_primary" data-zyx-publish>立即发布</button>
+      </div>
+    </form>
+
     <p class="zyx_pub_msg" data-zyx-publish-msg></p>
   </div>
 
-        <nav class="zyx_tabbar zyx_tabbar_real" aria-label="底部导航">
-      <a class="zyx_tabbar_item" href="index.html">
-        <span class="zyx_tb_label">首页<i class="zyx_tab_arrows"><svg viewBox="0 0 628 628" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"  ><path fill="currentColor" d="m384.438 72.75 2.525-.062c5.131-.033 8.549.539 13.037 3.312v2l5 1 1 3 1.875.375L410 83l3 5 2 .5 2 .5 1.438 2.438c1.331 2.76 1.331 2.76 4.062 3.562 3.251 1.3 3.762 3.053 5.5 6q1.99.544 4 1l2 4 1.875.375c3.335.98 4.252 3.815 6.125 6.625q1.99.544 4 1l3 5 2 .5 2 .5 3 5q1.99.544 4 1l.938 1.938L462 130l2.5 1 2.5 1 2 4 2.5 1 2.5 1 2 4 2.438.938c3.28 1.36 3.799 3.073 5.562 6.062l2 .5 2 .5 3 5 2 .5 2 .5 3 5 2 .5 2 .5 3 5 2 .5 2 .5 1.438 2.438c1.894 3.106 3.264 3.293 6.562 4.562l2 4 2.5 1 2.5 1q1.025 1.987 2 4l1.813.438c3.382.87 4.953 2.966 7.187 5.562q.516 1.995 1 4a273 273 0 0 0 2.938 6.25c4.732 10.181 6.623 19.176 3.875 30.25-2.413 7.982-5.776 14.901-11.481 21.027-1.552 1.643-1.552 1.643-3.332 4.473l-2.062.5-1.938.5-1 3-1.937.438L519 262a90 90 0 0 0-2 4l-3 1-2 3-2 .438-2 .562a90 90 0 0 0-2 4l-3 1-2 3-2.062.5-1.938.5-1 3-1.937.438L492 284a90 90 0 0 0-2 4l-3 1-1 2-1.937.375L482 292a90 90 0 0 0-2 4l-3 1-2 3-2.062.5-1.938.5-1 3-1.937.438L466 305l-1 2-1 2q-1.99.544-4 1l-1 3-4 1-1 3-1.937.438L450 318l-1 2-1 2q-1.99.544-4 1l-1 3-1.937.438L439 327a90 90 0 0 0-2 4l-3 1-2 3-2.062.5-1.938.5-1 3-1.937.438L423 340a90 90 0 0 0-2 4l-3 1-2 3-2.062.5-1.938.5-1 3c-4.49 1.861-9.283 2.861-14 4v2l107 1v2l2.852.586 3.773.789 3.727.773c3.334.779 6.477 1.56 9.648 2.852l2 3 3 1a75 75 0 0 1 2 4 161 161 0 0 0 3.375 4.125c3.661 4.615 5.83 9.288 7.625 14.875l.582 1.79c1.912 10.114 1.2 21.058-3.582 30.21-3.363 5.857-7.46 11.019-12 16l-2 2.313c-2.51 2.117-4.855 2.817-8 3.687l-3 1a85 85 0 0 1-7 2v1l-231 1 3 5q1.99.544 4 1l2 4 1.875.375c3.335.98 4.252 3.815 6.125 6.625q1.99.544 4 1l3 5 2 .5 2 .5 3 5q1.99.544 4 1c1 1.75 1 1.75 2 4l1.875 2.25c6.58 8.515 8.654 17.925 8.438 28.566-.94 9.57-4.427 17.666-10.313 25.184l-1.32 1.707c-1.182 1.468-2.43 2.883-3.68 4.293l-2.437 2.813c-2.928 2.499-4.774 2.923-8.563 3.187v2c-4.123 1.543-7.553 2.256-11.95 2.266l-3.318.007-3.42-.023-3.455.023-3.306-.007-3.01-.007C266 558 266 558 263 556a280 280 0 0 0-4-1 88 88 0 0 1-4-2v-2l-2.437-.375L250 550l-1-2-3-1-.937-2-1.063-2-1.875-.375c-3.335-.98-4.252-3.815-6.125-6.625a93 93 0 0 0-4-1l-3-5-2-.5-2-.5-1.437-2.437c-1.895-3.107-3.265-3.294-6.563-4.563l-2-4-2.5-1-2.5-1a179 179 0 0 1-2-4l-1.937-.437L204 511l-1.437-2.437c-1.895-3.107-3.265-3.294-6.563-4.563a179 179 0 0 1-2-4l-1.937-.437L190 499l-1.437-2.437c-1.332-2.76-1.332-2.76-4.063-3.563-3.251-1.3-3.762-3.053-5.5-6l-2-.5-2-.5-1.437-2.437c-1.332-2.76-1.332-2.76-4.063-3.563-3.251-1.3-3.762-3.053-5.5-6l-2-.5-2-.5-3-5-2-.5-2-.5-3-5-2-.5-2-.5-1.437-2.437c-1.895-3.107-3.265-3.294-6.563-4.563l-2-4-2.437-.937c-3.29-1.365-3.768-3.071-5.563-6.063l-2.437-.875c-3.143-1.38-3.933-3.079-5.461-6.066-1.237-2.312-2.67-4.406-4.165-6.559-6.743-10.012-7.597-19.643-6.937-31.5 1.084-6.706 3.924-12.02 7.598-17.676 1.432-2.375 2.397-4.745 3.402-7.324 1.643-2.09 2.446-2.882 5.063-3.437L127 369a90 90 0 0 0 2-4l3-1 1-2 3-1 1-2 3-1 2.438-2.437c2.25-2.25 3.76-3.262 6.562-4.563l1-2 3-1 1-2 3-1 1-2 2-.437 2-.563 1-3 3-1 1-2 3-1 2-3 3-1 1-2 3-1 1-2 3-1 2-3 3-1 1-2 3-1 1-2c2.063-.625 2.063-.625 4-1v-2l1.938-.312L201 312l1-3 3-1 2.438-2.437c2.25-2.25 3.76-3.262 6.562-4.563l1-2 3-1 2-3 3-1 1-2 3-1 1-2 2-.437 2-.563 1-3 3-1 2-3 3-1 1.379-1.492c2.11-1.964 3.736-2.166 6.559-2.633 3.512-.584 3.512-.584 6.968-1.418 10.26-2.24 23.462-.656 33.094 3.543l2 3 3 1c1.008 1.832 1.008 1.832 2 4a126 126 0 0 0 2.875 3.688c6.577 8.619 8.503 17.18 8.406 27.89-.688 8.372-4.169 14.928-9.281 21.422l-1 2-1.937.375L293 342a90 90 0 0 0-2 4l-3 1-1 2-2 .438-2 .562-1 3-4 1-1 3-3 1h103v-2l-2.937.313c-5.021.03-9.052-2.473-13.063-5.313l-1-2-3-1a77 77 0 0 1-2-4 171 171 0 0 0-3.375-4.062c-6.197-7.889-8.738-16.957-8.625-26.938.601-7.75 2.954-13.452 7-20l1.027-2.219L352 289a93 93 0 0 1 4-1l1-3 4-1 1-3 4-1 1-3 3-1 2-3 3-1v-1l-230-1v-2a819 819 0 0 0-4.687-1.937l-2.637-1.09c-2.628-1.048-2.628-1.048-5.32-1.414-2.742-.65-3.576-1.427-5.356-3.559l-1.395-1.508c-8.829-10.07-14.607-20.26-15.105-33.992.302-9.23 3.363-17.35 7.5-25.5l1-3 1.875-.875c2.797-1.48 3.542-3.44 5.125-6.125l3-1 1-2 2.813-.437c3.376-.596 4.577-1.475 7.187-3.563 2.812-.89 5.364-1.128 8.303-1.139l2.6-.016 2.841-.003 3.03-.015q5.04-.022 10.079-.032l7.213-.03q7.773-.032 15.545-.056 11.237-.035 22.475-.08 18.232-.071 36.464-.132 17.71-.058 35.422-.125l2.205-.008 10.953-.041q45.435-.17 90.87-.323c-2.052-2.248-3.007-3.002-6-4l-.875-1.937c-.985-2.319-.985-2.319-3.687-3.125L375 170l-1-3-1.875-.375L370 166l-3-5-2-.5-2-.5-3-5-2-.5-2-.5-3-5a93 93 0 0 0-4-1 78 78 0 0 1-2-4 601 601 0 0 0-2.937-4.687C338.067 129.197 336.77 119.658 338 108c2.196-10.246 8.332-18.19 15-26l1-2 3-1 1.383-1.492c2.095-1.954 3.688-2.164 6.492-2.633l2.555-.445L370 74l2.23-.54c4.068-.676 8.09-.685 12.207-.71M384 357v1h7v-1zM267 556l4 1Z"/><path fill="currentColor" d="m386 178 2 2H148v-1a112039 112039 0 0 1 101.575-.537l2.155-.01q17.292-.087 34.585-.19 17.734-.101 35.467-.182 9.965-.044 19.93-.107 9.369-.059 18.738-.094 3.449-.015 6.896-.041c3.126-.023 6.252-.034 9.378-.042l2.789-.029c2.163.001 4.327.106 6.487.232M544 396h1v18h-1z"/><path fill="currentColor" d="M336 108h1v17h-1z"/><path fill="currentColor" d="M271 558h16v1h-16z"/><path fill="currentColor" d="M107 398h1v16h-1z"/><path fill="currentColor" d="M258 272h14v1h-14z"/><path fill="currentColor" d="M109 217h1v14h-1z"/><path fill="currentColor" d="M308 308h1v13h-1z"/><path fill="currentColor" d="M324 508h1v12h-1z"/><path fill="currentColor" d="M545 216h1v10h-1z"/><path fill="currentColor" d="M375 71h10v1h-10z"/><path fill="currentColor" d="M342 317h1v7h-1z"/><path fill="currentColor" d="m139 267 6 1c-1.875.625-1.875.625-4 1z"/><path fill="currentColor" d="M504 360h6v1h-6z"/><path fill="currentColor" d="M342 306h1v6h-1z"/><path fill="currentColor" d="M385 72h6v1h-6z"/><path fill="currentColor" d="M323 503h1v5h-1z"/><path fill="currentColor" d="M108 393h1v5h-1z"/><path fill="currentColor" d="M307 303h1v5h-1z"/><path fill="currentColor" d="m133 264 4 2-4-1z"/><path fill="currentColor" d="M110 231h1v5h-1zM544 226h1v5h-1z"/><path fill="currentColor" d="M544 211h1v5h-1z"/><path fill="currentColor" d="M370 72h5v1h-5z"/><path fill="currentColor" d="m323 521 1 4Z"/><path fill="currentColor" d="m322 499 1 4Z"/><path fill="currentColor" d="m507 449 4 1Z"/><path fill="currentColor" d="m543 414 1 4Z"/><path fill="currentColor" d="m108 414 1 4Z"/><path fill="currentColor" d="m373 356 4 1Z"/><path fill="currentColor" d="m343 324 1 4Z"/><path fill="currentColor" d="m307 321 1 4Z"/><path fill="currentColor" d="m341 312 1 4Z"/><path fill="currentColor" d="m343 302 1 4Z"/><path fill="currentColor" d="m273 273 4 1Z"/><path fill="currentColor" d="m254 273 4 1Z"/><path fill="currentColor" d="m543 231 1 4ZM110 213l1 4Z"/><path fill="currentColor" d="m144 180 4 1Z"/><path fill="currentColor" d="m337 125 1 4Z"/><path fill="currentColor" d="m337 104 1 4Z"/><path fill="currentColor" d="m514 447 3 1Z"/><path fill="currentColor" d="m513 362 3 1Z"/><path fill="currentColor" d="m510 361 3 1Z"/><path fill="currentColor" d="m397 356 3 1Z"/><path fill="currentColor" d="m400 355 3 1Z"/><path fill="currentColor" d="m280 275 3 1Z"/><path fill="currentColor" d="m248 275 3 1Z"/><path fill="currentColor" d="m277 274 3 1Z"/><path fill="currentColor" d="m251 274 3 1Z"/><path fill="currentColor" d="m364 74 3 1Z"/><path fill="currentColor" d="m367 73 3 1Z"/><path fill="currentColor" d="m261 555 2 1Z"/><path fill="currentColor" d="m297 554 2 1Z"/><path fill="currentColor" d="m253 551 2 1Z"/><path fill="currentColor" d="m516 363 2 1Z"/><path fill="currentColor" d="m403 354 2 1Z"/><path fill="currentColor" d="m137 266 2 1Z"/><path fill="currentColor" d="m132 185 2 1Z"/><path fill="currentColor" d="m134 184 2 1Z"/><path fill="currentColor" d="m136 183 2 1Z"/><path fill="currentColor" d="m138 182 2 1Z"/><path fill="currentColor" d="m400 77 2 1Z"/></svg></i></span>
-      </a>
-      <a class="zyx_tabbar_item" href="zyx_friends.html">
-        <span class="zyx_tb_label">朋友</span>
-      </a>
-      <span class="zyx_tabbar_plus"><a href="zyx_publish.html" aria-label="拍摄"><i class="zyx_plus_box zyx_plus_real"></i></a></span>
-      <a class="zyx_tabbar_item" href="zyx_message.html">
-        <span class="zyx_tb_label">消息</span>
-      </a>
-      <a class="zyx_tabbar_item" href="profile.html">
-        <span class="zyx_tb_label">我</span>
-      </a>
-    </nav>
+  <nav class="zyx_tabbar zyx_tabbar_real">
+    <a class="zyx_tabbar_item" href="index.html"><span class="zyx_tb_label">首页</span></a>
+    <a class="zyx_tabbar_item" href="zyx_friends.html"><span class="zyx_tb_label">朋友</span></a>
+    <span class="zyx_tabbar_plus"><a href="zyx_publish.html"><i class="zyx_plus_box zyx_plus_real"></i></a></span>
+    <a class="zyx_tabbar_item" href="zyx_message.html"><span class="zyx_tb_label">消息</span></a>
+    <a class="zyx_tabbar_item" href="profile.html"><span class="zyx_tb_label">我</span></a>
+  </nav>
 
 </div>
 
-<footer class="zyx_site_footer">
-  <p>24001011029 赵雨欣 · 计算机24010班</p>
-</footer>
+<footer class="zyx_site_footer"><p>24001011029 赵雨欣 · 计算机24010班</p></footer>
+
 <script src="js/zyx_video-player.js"></script>
 <script src="js/zyx_publish-upload.js"></script>
-
 </body>
 </html>

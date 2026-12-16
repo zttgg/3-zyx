@@ -2,7 +2,7 @@
 
 学号：24001011029　姓名：赵雨欣　班级：计算机24010班
 
-**当前规模（2026-12-14）**：前台页面 54 个 · 后端路由 110 个 · MySQL 表 36 张（每表 ≥8 条数据）· 提示词记录 85 条 · 全部资源本地、无 CDN。
+**当前规模（2026-12-14）**：前台页面 53 个 · 后端路由 110 个 · MySQL 表 36 张（每表 ≥8 条数据）· 提示词记录 85 条 · 全部资源本地、无 CDN。
 
 在原有「抖音 App 界面复刻」静态页面基础上，增加 Node.js + Express 中间层，调用大语言模型 API，实现两个可演示的 AI 功能：
 
@@ -20,7 +20,7 @@
 | 抖音商城客服 | 流式多轮对话、订单上下文（物流/退款/订单问题）、模拟模式兜底 |
 | 多平台切换 | 火山引擎方舟 / 硅基流动 / 七牛云，前端下拉框切换 |
 | 工程能力 | 统一响应格式、跨域、超时控制、请求日志、错误码映射、本地模拟模式 |
-| 数据持久化 | 四选一：Supabase（路径 B）→ MySQL 8.0（路径 A）→ SQLite（路径 A，默认降级）→ 内存 |
+| 数据持久化 | 路径 A：MySQL 8.0 → SQLite → 内存（自动降级） |
 | 全栈功能 | 登录注册、JWT 鉴权、作品列表/搜索/详情、后台三实体 CRUD、搜索分页、仪表盘图表 |
 | 观看体验（2026-12-12 补全） | 稍后再看、收藏夹分组（新建/重命名/删除/移除）、倍速与清晰度偏好、投屏记录、合集连播 |
 | 电商与直播（2026-12-12 补全） | 商品详情与评价、购物车（勾选/改量/全选）、订单（下单/支付/发货/收货/退款流转）、本地团购（购买/核销码）、直播间（弹幕/礼物/钱包扣款） |
@@ -31,10 +31,9 @@
 
 - Node.js 24 及以上
 - npm 11 及以上（也可用 cnpm / pnpm）
-- **数据存储（四选一）**：
-  - **Supabase**（路径 B）：云端数据库，填入 `SUPABASE_URL` 和 `SUPABASE_ANON_KEY` 即可
-  - **MySQL 8.0**（路径 A）：本地数据库，需在 `.env` 填入 `DB_PASSWORD`
-  - **SQLite**（路径 A，默认）：使用 Node 24 内置 `node:sqlite`，无需安装数据库，数据保存到 `backend/data/douyin.db`
+- **数据存储（路径 A，自动降级）**：
+  - **MySQL 8.0**：本地数据库，需在 `.env` 填入 `DB_PASSWORD`
+  - **SQLite**（默认降级）：使用 Node 24 内置 `node:sqlite`，无需安装数据库，数据保存到 `backend/data/douyin.db`
   - 内存降级：以上均不可用时自动启用（数据不持久化）
 - Chrome 或 Edge 浏览器
 - 大模型服务：硅基流动 SiliconFlow / 火山引擎方舟 / 七牛云
@@ -49,14 +48,12 @@ npm install
 # 2. 配置环境变量（首次使用先复制模板）
 copy .env.example .env
 
-# 3. 配置数据存储（四选一）
-#    方案A：Supabase —— 填入 SUPABASE_URL 和 SUPABASE_ANON_KEY
-#    方案B：MySQL —— 填入 DB_PASSWORD
-#    方案C：SQLite —— 什么都不填，自动使用 backend/data/douyin.db
-#    方案D：内存 —— SQLite 也失败时才降级
+# 3. 配置数据存储（自动降级：MySQL → SQLite → 内存）
+#    方案A：MySQL —— 填入 DB_PASSWORD
+#    方案B：SQLite —— 什么都不填，自动使用 backend/data/douyin.db
+#    方案C：内存 —— SQLite 也失败时才降级
 
 # 4. 建表（可选，服务启动也会自动建表）
-#    Supabase：在 SQL Editor 执行 backend/sql/supabase-init.sql
 #    MySQL：mysql -u root -p < sql/init.sql
 #    SQLite：无需操作，启动时自动建表并写入种子数据
 
@@ -70,7 +67,6 @@ npm start
 - 评论分析：<http://localhost:8029/zyx_ai-analyze.html>
 - 中华美食街客服：<http://localhost:8029/zyx_ai-service.html>
 - 抖音商城官方客服：<http://localhost:8029/zyx_mall-service.html>
-- Supabase 数据演示：<http://localhost:8029/zyx_supabase-demo.html>
 - 后台管理：<http://localhost:8029/zyx_admin.html>（默认管理员 `admin@douyin.local` / `Douyin2026!`，可用 `.env` 的 `ADMIN_EMAIL`、`ADMIN_PASSWORD` 覆盖）
 - 首页：<http://localhost:8029/index.html>
 
@@ -91,11 +87,10 @@ npm start
 | `PLATFORM_ark_MODEL` | 火山引擎方舟模型 |
 | `PLATFORM_siliconflow_KEY` | 硅基流动 Key（填入后即可切换） |
 | `PLATFORM_qiniu_KEY` | 七牛云 Key（填入后即可切换） |
-| **数据存储（三选一）** | |
-| `SUPABASE_URL` | Supabase 项目 URL（如 https://xxx.supabase.co） |
-| `SUPABASE_ANON_KEY` | Supabase anon public key（可公开，用于 REST API） |
-| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | MySQL 连接信息（路径 A 备选） |
+| **数据存储（自动降级）** | |
+| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | MySQL 连接信息 |
 | `SQLITE_FILE` | SQLite 文件路径，默认 `backend/data/douyin.db` |
+| `AUTH_SECRET` | 登录令牌签名密钥（≥32 位随机值，必填） |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | 后台管理员账号，默认 `admin@douyin.local` / `Douyin2026!` |
 
 > 首次运行默认 `LLM_MOCK=1`，页面顶部会显示「本地模拟模式」提示，避免误把模拟数据当成真实模型结果。填入 `LLM_API_KEY` 后必须把 `LLM_MOCK` 改为 `0`。
@@ -284,9 +279,19 @@ A：`netstat -ano | findstr 8029` 找到进程并结束，或修改 `PORT`（需
 处理方式与前面一致：ffmpeg 统一转成 `720×1280 / 30fps / H.264 / CRF 26 / 无音轨 / faststart`，单条 0.3–5.2 MB，方便本地演示。至此 `/api/videos` 返回的 8 条记录分别对应 8 个不同视频文件，首页推荐流可以连续下滑 8 条真实内容。
 ---
 
-## 发布与部署（2026-12-13 补充）
+## 发布与部署（2026-12-14 更新）
 
-> 指导书评分项 17 二选一：公开 Git 仓库，或网络平台发布。老师会上进一步要求“外网可访问”，因此建议两者都做。
+> 指导书评分项 17 二选一：公开 Git 仓库，或网络平台发布。老师会上进一步要求“外网可访问”，因此两者都做。
+
+**当前发布状态**
+
+| 项目 | 地址 / 状态 |
+|---|---|
+| 前端在线访问（GitHub Pages） | https://zttgg.github.io/3-zyx/ |
+| 源码仓库（Git） | https://github.com/zttgg/3-zyx |
+| 部署工作流 | `.github/workflows/static-pages.yml`，推送 `main` 后自动发布 `frontend/` |
+| 后端 | Node.js + Express + MySQL，需在支持 Node.js 的环境运行；GitHub Pages 为静态托管，不能直接运行后端 |
+| 在线功能范围 | 首页、登录 / 注册等静态页面可直接访问；列表、详情、登录、互动、后台等依赖 `/api/*` 的功能需启动本地后端联调 |
 
 ### 1. 公开 Git 仓库
 
@@ -314,7 +319,7 @@ Render 示例：
 - Environment Variables：按 `backend/.env.example` 填 `LLM_API_KEY`、`PLATFORM_*`、`LLM_MOCK=0`；`PORT` 留空由平台注入
 - Node 版本：`backend/package.json` 已声明 `>=24`（SQLite 依赖 `node:sqlite`）
 
-部署后访问 `https://<your-app>.onrender.com/index.html`。若平台没有 MySQL，后端会自动降级到 SQLite 并自动建表、写入种子数据；正式演示建议配置 MySQL 或 Supabase 持久化。
+部署后访问 `https://<your-app>.onrender.com/index.html`。若平台没有 MySQL，后端会自动降级到 SQLite 并自动建表、写入种子数据；正式演示建议配置 MySQL 持久化。
 
 > 安全提醒：不要提交或截图 `backend/.env`，部署平台用环境变量配置密钥。
 
@@ -348,14 +353,14 @@ Render 示例：
 |---|---|---|
 | 源码包 | 已生成（约 36MB） | `24001011029-赵雨欣.zip`（位于项目上一级目录；排除 node_modules/.env/data/截图/tools，图片已压缩） |
 | README + agents.md | 已完成 | `README.md`、`agents.md` |
-| 提示词记录 | 已完成（85 条） | `24001011029-赵雨欣-prompt.md` |
+| 提示词记录 | 已完成（101 条） | `24001011029-赵雨欣-prompt.md` |
 | 接口文档 | 已完成（含请求/响应示例） | `24001011029-赵雨欣-interface.md` |
 | 数据库文档 | 已完成（36 表 / 重建步骤 / 测试数据） | `24001011029-赵雨欣-database.md` |
 | 数据库导出 | 已完成（36 表 / 396 行） | `24001011029-赵雨欣-database.sql` |
 | 演示视频 | **待录制** | `24001011029-赵雨欣.mp4` |
-| 项目报告 | 已更新（15 页、22 图，2.1 实现图已换成 DevTools 手机型号截图） | `24001011029-赵雨欣-项目报告.docx/.pdf` |
+| 项目报告 | 已更新（41 页，2.1 原图 / 实现图与 2.2 佐证截图齐全） | `24001011029-赵雨欣-项目报告.docx/.pdf` |
 | 截图素材包 | 已生成（10.4MB，39 个文件） | `24001011029-赵雨欣-截图素材.zip` |
-| 发布链接 | **待推送/部署** | 填入本 README 与报告 |
+| 发布链接 | 已发布（GitHub Pages） | https://zttgg.github.io/3-zyx/ |
 
 ## 截图素材（2026-12-13）
 

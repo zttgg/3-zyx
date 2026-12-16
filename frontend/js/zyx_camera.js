@@ -1,94 +1,429 @@
 /**
  * 姓名：赵雨欣 | 学号：24001011029 |
- * 时间：2026-12-12 | 大模型：DeepSeek-V4.1-Flash
+ * 时间：2026-12-14 | 大模型：DeepSeek-V4.1-Flash
  */
 /**
- * zyx_camera.js —— 拍摄页真实拍摄与编辑
+ * zyx_camera.js —— 真实摄像头拍照/录像
  * 功能：
- *  1. 摄像头预览（getUserMedia），未授权时降级为静态画面
- *  2. 滤镜（CSS filter 实时预览）
- *  3. 贴纸 / 文字叠加（可拖动）
- *  4. 配乐（从 /api/music 拉取，选中后播放）
- *  5. 录制（MediaRecorder）或相册选视频
- *  6. 剪辑（拖动 range 选择起止片段，循环预览）
- *  7. 下一步：把视频转 base64 存入 sessionStorage，跳转到 zyx_publish.html 发布
+ *  1. getUserMedia 真实取景，权限拒绝时降级到静态画面 + 提示
+ *  2. 三种模式：照片（点快门截帧）/ 视频（长按录制）/ 分段拍（等同视频）
+ *  3. 翻转前后摄像头、闪光灯（按钮）、倒计时5秒开始录像
+ *  4. 简单滤镜（CSS filter）切换
+ *  5. 右侧竖排：翻转/闪光灯/倒计时/美颜/设置 等装饰（仅翻转和倒计时可点）
+ *  6. 底部：特效（快捷贴纸emoji叠加）/ 快门（大圆形）/ 相册（选本地）
+ *  7. 拍后弹出"重拍 / 下一步"面板 → 下一步把视频转 base64 + 封面 dataUrl 存 sessionStorage → 跳发布页
+ *  8. 发布页读取 sessionStorage，自动填入 + 预览
  */
 (function () {
   'use strict';
 
-  var zyxView = document.querySelector('.zyx_cam_view');
-  if (!zyxView) return;
+  /* 暴露到 window 让 inline script 能调 */
+  const app = { setMode };
+  window.zyxCameraApp = app;
 
-  var zyxState = {
-    stream: null, recorder: null, chunks: [], recording: false,
-    blob: null, filter: 'none', music: null, musicAudio: null,
-    startTime: 0, trim: [0, 100], recordedDataUrl: null
+  const state = {
+    stream: null,
+    mode: 'photo',          // photo | video | segment
+    facingMode: 'user',     // user | environment
+    flashOn: false,
+    recording: false,
+    recorder: null,
+    chunks: [],
+    recordingStartedAt: 0,
+    countdownTimer: null,
+    countdownValue: 0,
+    filter: 'none',
+    overlay: null,
+    captureResult: null,    // { type:'image'|'video', dataUrl, coverDataUrl? }
+    confirmPanel: null
   };
 
-  /* ---------- 视频元素 & 叠加层 ---------- */
-  var zyxOldImg = zyxView.querySelector('img');
-  var zyxVideo = document.createElement('video');
-  zyxVideo.setAttribute('id', 'zyxCamVideo');
-  zyxVideo.setAttribute('autoplay', '');
-  zyxVideo.setAttribute('playsinline', '');
-  zyxVideo.setAttribute('muted', '');
-  zyxVideo.style.cssText = 'width:100%;height:100%;object-fit:cover;background:#000;display:block;';
-  if (zyxOldImg) zyxOldImg.style.display = 'none';
-  zyxView.appendChild(zyxVideo);
+  /* ---------- DOM ---------- */
+  const view = document.querySelector('.zyx_cam2_view');     // 取景 video
+  if (!view) return;
+  const flashEl = document.querySelector('.zyx_cam2_flash');
+  const shutter = document.querySelector('[data-zyx-shutter]');
+  const shutterRing = document.querySelector('.zyx_cam2_btn .zyx_cam2_ring');
+  const shutterCore = document.querySelector('.zyx_cam2_btn .zyx_cam2_core');
+  const rightTools = document.querySelectorAll('.zyx_cam2_tools button');
+  const stillBtn = document.querySelector('.zyx_cam2_still');
+  const sideLinks = document.querySelectorAll('.zyx_cam2_shoot .zyx_cam2_side');
+  const bottomTabs = document.querySelectorAll('.zyx_cam2_tabs a');
+  const body = document.querySelector('.zyx_page_camera');
 
-  var zyxOverlay = document.createElement('div');
-  zyxOverlay.className = 'zyx_cam_overlay';
-  zyxOverlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:4;';
-  zyxView.appendChild(zyxOverlay);
+  /* 视频元素（HTML 里已有 <video class="zyx_cam2_view">，直接用） */
+  const video = view;
+  video.setAttribute('playsinline', '');
+  video.setAttribute('muted', '');
+  video.removeAttribute('poster');
+  video.src = '';
 
-  var zyxProg = document.querySelector('.zyx_feed_progress i');
-  var zyxProgTimer = null;
+  /* 叠加层（贴纸/倒计时数字） */
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:10;display:flex;align-items:center;justify-content:center;';
+  view.parentElement.insertBefore(overlay, view.nextSibling);
+  state.overlay = overlay;
 
-  /* ---------- 滤镜 ---------- */
-  var zyxFilters = {
-    '原图': 'none',
-    '夜景': 'brightness(1.12) contrast(1.12) saturate(1.25)',
-    '胶片': 'sepia(0.45) contrast(1.08) saturate(1.1)',
-    '日系': 'brightness(1.15) saturate(0.85) sepia(0.18)',
-    '黑白': 'grayscale(1) contrast(1.08)',
-    '慢动作': 'saturate(1.3) contrast(1.12) brightness(1.05)',
-    '分屏': 'brightness(1.08) saturate(1.15)',
-    '倒放': 'hue-rotate(25deg) saturate(1.25)'
-  };
-  function zyxApplyFilter() { zyxVideo.style.filter = zyxState.filter; }
+  /* ---------- 启动摄像头 ---------- */
+  startCamera();
 
-  document.querySelectorAll('.zyx_chip_row .zyx_chip').forEach(function (chip) {
-    chip.style.cursor = 'pointer';
-    chip.addEventListener('click', function () {
-      document.querySelectorAll('.zyx_chip_row .zyx_chip').forEach(function (c) { c.classList.remove('zyx_is_active'); });
-      chip.classList.add('zyx_is_active');
-      var name = chip.textContent.trim();
-      zyxState.filter = zyxFilters[name] || 'none';
-      zyxApplyFilter();
-    });
+  async function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showError('当前浏览器不支持摄像头 · 可以点右侧"相册"选择本地视频');
+      return;
+    }
+    try {
+      if (state.stream) state.stream.getTracks().forEach(t => t.stop());
+      state.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: state.mode === 'video' || state.mode === 'segment'
+      });
+      video.srcObject = state.stream;
+      await video.play().catch(() => {});
+      video.style.filter = state.filter;
+    } catch (e) {
+      const msg = (e && e.message) || '权限被拒绝';
+      showError('未授权摄像头：' + msg + ' · 可以点右侧"相册"选择本地视频');
+      video.src = 'videos/zyx_video02.mp4';
+      video.muted = true; video.loop = true; video.autoplay = true;
+    }
+  }
+
+  function showError(msg) {
+    const tip = document.createElement('div');
+    tip.textContent = msg;
+    tip.style.cssText = 'position:absolute;top:56px;left:12px;right:12px;background:rgba(254,44,85,.85);color:#fff;font-size:12px;padding:8px 12px;border-radius:8px;z-index:20;line-height:1.5;text-align:center;';
+    view.parentElement.appendChild(tip);
+    setTimeout(() => tip.remove(), 5000);
+  }
+
+  /* ---------- 模式切换 ---------- */
+  function setMode(mode) {
+    state.mode = mode;
+    // 视频模式需要音频，切换后重启摄像头
+    if (state.stream) {
+      const needsAudio = mode === 'video' || mode === 'segment';
+      const hasAudio = state.stream.getAudioTracks().length > 0;
+      if (needsAudio !== hasAudio) startCamera();
+    }
+    updateShutterUI();
+  }
+
+  function updateShutterUI() {
+    if (!shutterCore) return;
+    if (state.mode === 'photo') {
+      shutterCore.style.background = '#fff';
+      shutterCore.style.border = 'none';
+    } else {
+      shutterCore.style.background = 'transparent';
+      shutterCore.style.border = '4px solid #fff';
+    }
+  }
+
+  /* ---------- 右侧工具按钮绑定 ---------- */
+  // 顺序：翻转 / 闪光灯 / 设置 / 分隔线 / 倒计时 / 美颜 / 提词器 / 更多
+  rightTools.forEach(btn => {
+    const label = (btn.querySelector('em') || {}).textContent || '';
+    btn.addEventListener('click', () => handleRightTool(label, btn));
   });
 
-  /* ---------- 贴纸 / 文字（可拖动） ---------- */
-  var zyxStickerSet = ['🌟', '❤️', '🔥', '✨', '🎵', '😎', '🌈', '🎉'];
-  function zyxMakeDraggable(el) {
-    var sx = 0, sy = 0, ox = 0, oy = 0, drag = false;
-    function down(e) {
+  function handleRightTool(label, btn) {
+    if (label === '翻转') {
+      state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+      startCamera();
+      toast('已切换到' + (state.facingMode === 'user' ? '前置' : '后置') + '摄像头');
+    } else if (label === '闪光灯') {
+      state.flashOn = !state.flashOn;
+      btn.style.opacity = state.flashOn ? '1' : '0.7';
+      btn.style.color = state.flashOn ? '#fbbf24' : '';
+      toast(state.flashOn ? '闪光灯已开' : '闪光灯已关');
+    } else if (label === '设置') {
+      toast('设置面板（演示占位）');
+    } else if (label === '倒计时') {
+      startCountdown(5);
+    } else if (label === '美颜') {
+      // 用 CSS filter 做伪美颜：亮度++、饱和度+
+      const map = {
+        'none': 'none',
+        '美颜': 'brightness(1.08) saturate(1.15) contrast(1.02)',
+        '自然': 'brightness(1.03) saturate(1.05)',
+        '冷白': 'brightness(1.1) saturate(0.95) hue-rotate(-5deg)',
+        '复古': 'sepia(0.3) contrast(1.05) saturate(0.9)'
+      };
+      const keys = Object.keys(map);
+      const curIdx = keys.indexOf(state.filter);
+      state.filter = keys[(curIdx + 1) % keys.length];
+      video.style.filter = state.filter;
+      toast('滤镜：' + (state.filter === 'none' ? '原图' : state.filter));
+    } else if (label === '提词器' || label === '更多') {
+      toast(label + '（演示占位）');
+    }
+  }
+
+  /* ---------- 倒计时 ---------- */
+  function startCountdown(seconds) {
+    if (state.recording) return;
+    state.countdownValue = seconds;
+    overlay.innerHTML = '';
+    const num = document.createElement('div');
+    num.style.cssText = 'font-size:80px;font-weight:800;color:#FE2C55;text-shadow:0 3px 16px rgba(0,0,0,.8);pointer-events:none;';
+    num.textContent = state.countdownValue;
+    overlay.appendChild(num);
+    clearInterval(state.countdownTimer);
+    state.countdownTimer = setInterval(() => {
+      state.countdownValue -= 1;
+      num.textContent = state.countdownValue;
+      if (state.countdownValue <= 0) {
+        clearInterval(state.countdownTimer);
+        overlay.innerHTML = '';
+        // 倒计时到 0 自动执行快门
+        if (state.mode === 'photo') takePhoto();
+        else startRecording();
+      }
+    }, 800);
+  }
+
+  /* ---------- 快门核心逻辑 ---------- */
+  if (shutter) {
+    shutter.addEventListener('click', () => {
+      if (state.mode === 'photo') takePhoto();
+      else if (!state.recording) startRecording();
+      else stopRecording();
+    });
+
+    // 视频模式支持长按
+    let pressTimer = null, longPressed = false;
+    shutter.addEventListener('pointerdown', (e) => {
+      if (state.mode === 'photo') return; // 照片模式点一下就行
+      longPressed = false;
+      pressTimer = setTimeout(() => {
+        longPressed = true;
+        if (!state.recording) startRecording();
+      }, 150);
+    });
+    shutter.addEventListener('pointerup', () => {
+      clearTimeout(pressTimer);
+      if (longPressed && state.recording) stopRecording();
+    });
+    shutter.addEventListener('pointerleave', () => {
+      clearTimeout(pressTimer);
+      if (longPressed && state.recording) stopRecording();
+    });
+  }
+
+  /* ---------- 拍照 ---------- */
+  function takePhoto() {
+    if (!state.stream) { toast('摄像头未启动，可点「相册」选图'); return; }
+    try {
+      const c = document.createElement('canvas');
+      const w = video.videoWidth || 720, h = video.videoHeight || 1280;
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      // 前置摄像头镜像翻转
+      if (state.facingMode === 'user') { ctx.translate(w, 0); ctx.scale(-1, 1); }
+      ctx.filter = state.filter === 'none' ? 'none' : state.filter;
+      ctx.drawImage(video, 0, 0, w, h);
+      const dataUrl = c.toDataURL('image/jpeg', 0.85);
+      flashWhite();
+      state.captureResult = { type: 'image', dataUrl };
+      showConfirmPanel();
+    } catch (e) {
+      toast('拍照失败：' + e.message);
+    }
+  }
+
+  /* ---------- 录像 ---------- */
+  function startRecording() {
+    if (!state.stream) { toast('摄像头未启动'); return; }
+    if (typeof MediaRecorder === 'undefined') { toast('浏览器不支持录制'); return; }
+    state.chunks = [];
+    try {
+      state.recorder = new MediaRecorder(state.stream);
+      state.recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.chunks.push(e.data); };
+      state.recorder.onstop = onRecorderStop;
+      state.recorder.start();
+      state.recording = true;
+      state.recordingStartedAt = Date.now();
+      if (shutterRing) shutterRing.classList.add('zyx_is_on');
+      toast('录制中…再次点击停止', 1000);
+      startRecordingTimer();
+    } catch (e) { toast('录制启动失败'); }
+  }
+
+  let recTimer = null;
+  function startRecordingTimer() {
+    clearInterval(recTimer);
+    overlay.innerHTML = '';
+    const label = document.createElement('div');
+    label.style.cssText = 'position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(254,44,85,.95);color:#fff;font-size:11px;padding:4px 10px;border-radius:12px;display:flex;align-items:center;gap:6px;';
+    label.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#fff;animation:zyx_blink 1s infinite"></span><span data-count>00:00</span>';
+    overlay.appendChild(label);
+    recTimer = setInterval(() => {
+      const s = Math.floor((Date.now() - state.recordingStartedAt) / 1000);
+      label.querySelector('[data-count]').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      if (s >= 15) { stopRecording(); clearInterval(recTimer); } // 最长 15s 自动停
+    }, 500);
+  }
+  function stopRecording() {
+    clearInterval(recTimer);
+    overlay.innerHTML = '';
+    if (state.recorder && state.recorder.state !== 'inactive') {
+      try { state.recorder.stop(); } catch (e) {}
+    }
+    state.recording = false;
+    if (shutterRing) shutterRing.classList.remove('zyx_is_on');
+  }
+  function onRecorderStop() {
+    const blob = new Blob(state.chunks, { type: 'video/webm' });
+    state.captureResult = { type: 'video', blob };
+    showConfirmPanel();
+  }
+
+  /* ---------- 拍摄后确认面板 ---------- */
+  function showConfirmPanel() {
+    const prev = state.confirmPanel; if (prev) prev.remove();
+    const p = document.createElement('div');
+    p.style.cssText = 'position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.92);';
+    state.confirmPanel = p;
+
+    // 素材预览
+    const media = state.captureResult.type === 'image'
+      ? `<img src="${state.captureResult.dataUrl}" style="max-width:90%;max-height:70%;object-fit:contain;border-radius:10px;">`
+      : `<video id="zyxCamPrev" autoplay muted loop playsinline style="max-width:90%;max-height:70%;object-fit:contain;border-radius:10px;"></video>`;
+    p.innerHTML = `
+      <div style="position:absolute;top:50px;left:10px;right:10px;text-align:center;color:#fff;font-size:13px">${state.captureResult.type === 'image' ? '📷 拍照完成' : '🎬 录像完成'}</div>
+      ${media}
+      <div style="position:absolute;bottom:80px;left:0;right:0;display:flex;gap:14px;justify-content:center">
+        <button data-cam-again style="padding:9px 22px;border:2px solid #fff;background:transparent;color:#fff;border-radius:20px;font-size:13px;cursor:pointer">🔄 重拍</button>
+        <button data-cam-next style="padding:9px 24px;border:none;background:#FE2C55;color:#fff;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer">下一步 →</button>
+      </div>
+    `;
+    view.parentElement.appendChild(p);
+
+    if (state.captureResult.type === 'video') {
+      const pv = p.querySelector('#zyxCamPrev');
+      if (pv && state.captureResult.blob) pv.src = URL.createObjectURL(state.captureResult.blob);
+    }
+
+    p.querySelector('[data-cam-again]').addEventListener('click', () => {
+      p.remove(); state.confirmPanel = null; state.captureResult = null;
+    });
+    p.querySelector('[data-cam-next]').addEventListener('click', () => gotoPublish());
+  }
+
+  /* ---------- 下一步：存 sessionStorage 跳发布页 ---------- */
+  async function gotoPublish() {
+    const c = state.captureResult; if (!c) return;
+    // 关掉摄像头（省资源）
+    if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); state.stream = null; }
+
+    try {
+      if (c.type === 'image') {
+        sessionStorage.setItem('zyx_recorded_video', c.dataUrl);
+        sessionStorage.setItem('zyx_recorded_meta', JSON.stringify({
+          type: 'image', filter: state.filter, author: '24001011029赵雨欣'
+        }));
+      } else {
+        const reader = new FileReader();
+        const promise = new Promise((resolve, reject) => {
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+        });
+        reader.readAsDataURL(c.blob);
+        const dataUrl = await promise;
+        // 同时截封面（取 blob 里的视频 0.5s 处）
+        let coverDataUrl = null;
+        try {
+          const v = document.createElement('video');
+          v.src = URL.createObjectURL(c.blob);
+          await new Promise(res => { v.onloadedmetadata = res; v.currentTime = 0.5; });
+          await new Promise(res => { v.onseeked = res; });
+          const cc = document.createElement('canvas');
+          cc.width = v.videoWidth; cc.height = v.videoHeight;
+          cc.getContext('2d').drawImage(v, 0, 0);
+          coverDataUrl = cc.toDataURL('image/jpeg', 0.7);
+        } catch (_) {}
+
+        sessionStorage.setItem('zyx_recorded_video', dataUrl);
+        sessionStorage.setItem('zyx_recorded_meta', JSON.stringify({
+          type: 'video', filter: state.filter, author: '24001011029赵雨欣',
+          coverDataUrl
+        }));
+      }
+      location.assign('zyx_publish.html');
+    } catch (err) {
+      toast('素材过大，可能无法暂存：' + err.message);
+    }
+  }
+
+  /* ---------- 相册按钮（右侧"特效"和"相册"位置） ---------- */
+  sideLinks.forEach(a => {
+    const text = (a.querySelector('span') || {}).textContent || '';
+    if (text === '相册') {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        let input;
+        if (state.mode === 'photo') {
+          input = document.createElement('input');
+          input.type = 'file'; input.accept = 'image/*';
+          input.onchange = () => {
+            if (input.files && input.files[0]) {
+              const r = new FileReader();
+              r.onload = () => { state.captureResult = { type: 'image', dataUrl: r.result }; showConfirmPanel(); };
+              r.readAsDataURL(input.files[0]);
+            }
+          };
+          input.click();
+        } else {
+          input = document.createElement('input');
+          input.type = 'file'; input.accept = 'video/*';
+          input.onchange = () => {
+            if (input.files && input.files[0]) {
+              const r = new FileReader();
+              r.onload = () => { state.captureResult = { type: 'video', blob: input.files[0] }; showConfirmPanel(); };
+              r.readAsDataURL(input.files[0]);
+            }
+          };
+          input.click();
+        }
+      });
+    } else if (text === '特效') {
+      a.addEventListener('click', (e) => { e.preventDefault(); quickSticker(); });
+    }
+  });
+
+  /* ---------- 快捷贴纸（emoji 叠加） ---------- */
+  function quickSticker() {
+    const emojis = ['🌟', '❤️', '🔥', '✨', '🎵', '😎', '🌈', '🎉', '💫', '📸'];
+    // 随机贴 3 个
+    const count = 3;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.cssText = 'position:absolute;font-size:32px;left:' + (15 + Math.random() * 60) + '%;top:' + (15 + Math.random() * 60) + '%;pointer-events:auto;cursor:move;z-index:11;';
+      makeDraggable(el);
+      overlay.appendChild(el);
+    }
+    toast('已添加 ' + count + ' 个贴纸（可拖动）');
+  }
+
+  function makeDraggable(el) {
+    let sx = 0, sy = 0, ox = 0, oy = 0, drag = false;
+    const down = (e) => {
       drag = true;
-      var t = e.touches ? e.touches[0] : e;
+      const t = e.touches ? e.touches[0] : e;
       sx = t.clientX; sy = t.clientY;
-      var r = el.getBoundingClientRect();
-      ox = r.left; oy = r.top;
-      if (e.cancelable) e.preventDefault();
-    }
-    function move(e) {
+      const r = el.getBoundingClientRect(); const v = view.getBoundingClientRect();
+      ox = r.left - v.left; oy = r.top - v.top;
+    };
+    const move = (e) => {
       if (!drag) return;
-      var t = e.touches ? e.touches[0] : e;
-      var v = zyxView.getBoundingClientRect();
-      el.style.left = (ox + t.clientX - sx - v.left) + 'px';
-      el.style.top = (oy + t.clientY - sy - v.top) + 'px';
-      if (e.cancelable) e.preventDefault();
-    }
-    function up() { drag = false; }
+      const t = e.touches ? e.touches[0] : e;
+      const v = view.getBoundingClientRect();
+      el.style.left = Math.max(0, Math.min(v.width - 40, ox + t.clientX - sx)) + 'px';
+      el.style.top = Math.max(0, Math.min(v.height - 40, oy + t.clientY - sy)) + 'px';
+    };
+    const up = () => drag = false;
     el.addEventListener('touchstart', down, { passive: false });
     el.addEventListener('mousedown', down);
     document.addEventListener('touchmove', move, { passive: false });
@@ -96,289 +431,31 @@
     document.addEventListener('touchend', up);
     document.addEventListener('mouseup', up);
   }
-  function zyxAddSticker(emoji) {
-    var el = document.createElement('div');
-    el.textContent = emoji;
-    el.style.cssText = 'position:absolute;left:42%;top:42%;font-size:42px;pointer-events:auto;cursor:move;user-select:none;';
-    zyxMakeDraggable(el);
-    zyxOverlay.appendChild(el);
-  }
-  function zyxAddText(txt) {
-    var el = document.createElement('div');
-    el.textContent = txt;
-    el.style.cssText = 'position:absolute;left:28%;top:50%;color:#fff;font-size:20px;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.85);pointer-events:auto;cursor:move;user-select:none;white-space:nowrap;';
-    zyxMakeDraggable(el);
-    zyxOverlay.appendChild(el);
+
+  /* ---------- 白闪 ---------- */
+  function flashWhite() {
+    if (flashEl) flashEl.classList.add('zyx_is_fire');
+    setTimeout(() => { if (flashEl) flashEl.classList.remove('zyx_is_fire'); }, 260);
   }
 
-  /* ---------- 通用面板（贴纸/文字/音乐） ---------- */
-  var zyxPanel = document.createElement('div');
-  zyxPanel.style.cssText = 'display:none;position:absolute;left:0;right:0;bottom:130px;background:rgba(0,0,0,.88);padding:12px;z-index:25;max-height:40vh;overflow-y:auto;';
-  zyxView.appendChild(zyxPanel);
-  function zyxClosePanel() { zyxPanel.style.display = 'none'; }
-  function zyxPanelCloseBtn() {
-    var c = document.createElement('button');
-    c.textContent = '✕';
-    c.setAttribute('style', 'float:right;border:none;background:none;color:#fff;font-size:14px;cursor:pointer;');
-    c.addEventListener('click', zyxClosePanel);
-    return c;
-  }
-  function zyxShowStickerPanel() {
-    zyxPanel.innerHTML = '';
-    zyxPanel.appendChild(zyxPanelCloseBtn());
-    var title = document.createElement('div');
-    title.textContent = '选择贴纸';
-    title.style.cssText = 'color:#fff;font-size:12px;margin-bottom:6px;';
-    zyxPanel.appendChild(title);
-    zyxStickerSet.forEach(function (e) {
-      var s = document.createElement('span');
-      s.textContent = e;
-      s.setAttribute('style', 'font-size:30px;margin:6px;cursor:pointer;display:inline-block;');
-      s.addEventListener('click', function () { zyxAddSticker(e); zyxClosePanel(); });
-      zyxPanel.appendChild(s);
-    });
-    zyxPanel.style.display = 'block';
-  }
-  function zyxShowTextPanel() {
-    zyxPanel.innerHTML = '';
-    zyxPanel.appendChild(zyxPanelCloseBtn());
-    var inp = document.createElement('input');
-    inp.placeholder = '输入文字后点添加';
-    inp.setAttribute('style', 'width:68%;padding:7px;border:none;border-radius:6px;font-size:13px;');
-    var ok = document.createElement('button');
-    ok.textContent = '添加';
-    ok.setAttribute('style', 'margin-left:8px;padding:7px 14px;border:none;background:#FE2C55;color:#fff;border-radius:6px;cursor:pointer;font-size:13px;');
-    ok.addEventListener('click', function () {
-      if (inp.value.trim()) { zyxAddText(inp.value.trim()); zyxClosePanel(); }
-    });
-    zyxPanel.appendChild(inp);
-    zyxPanel.appendChild(ok);
-    zyxPanel.style.display = 'block';
-    setTimeout(function () { inp.focus(); }, 50);
-  }
-  function zyxShowMusicPanel() {
-    zyxPanel.innerHTML = '';
-    zyxPanel.appendChild(zyxPanelCloseBtn());
-    zyxPanel.appendChild((function () { var d = document.createElement('div'); d.textContent = '加载配乐中...'; d.style.cssText = 'color:#fff;font-size:12px;'; return d; })());
-    zyxPanel.style.display = 'block';
-    fetch('/api/music?pageSize=8').then(function (r) { return r.json(); }).then(function (d) {
-      zyxPanel.innerHTML = '';
-      zyxPanel.appendChild(zyxPanelCloseBtn());
-      if (d && d.code === 0 && d.data && d.data.list && d.data.list.length) {
-        d.data.list.forEach(function (m) {
-          var row = document.createElement('div');
-          row.setAttribute('style', 'display:flex;gap:8px;padding:6px;align-items:center;color:#fff;font-size:12px;cursor:pointer;border-radius:6px;');
-          row.innerHTML = '<img src="' + (m.cover || '') + '" style="width:34px;height:34px;border-radius:4px;object-fit:cover;background:#333"><span>' + m.title + ' · ' + (m.artist || '') + '</span>';
-          row.addEventListener('click', function () { zyxSelectMusic(m); zyxClosePanel(); });
-          row.addEventListener('mouseenter', function () { row.style.background = 'rgba(255,255,255,.1)'; });
-          row.addEventListener('mouseleave', function () { row.style.background = ''; });
-          zyxPanel.appendChild(row);
-        });
-      } else {
-        var none = document.createElement('div'); none.textContent = '暂无配乐'; none.style.cssText = 'color:#fff;font-size:12px;';
-        zyxPanel.appendChild(none);
-      }
-    }).catch(function () {
-      zyxPanel.innerHTML = '';
-      zyxPanel.appendChild(zyxPanelCloseBtn());
-      var err = document.createElement('div'); err.textContent = '配乐加载失败'; err.style.cssText = 'color:#fff;font-size:12px;';
-      zyxPanel.appendChild(err);
-    });
-  }
-  function zyxSelectMusic(m) {
-    zyxState.music = m;
-    if (zyxState.musicAudio) { try { zyxState.musicAudio.pause(); } catch (e) {} }
-    if (m.url) {
-      zyxState.musicAudio = new Audio(m.url);
-      zyxState.musicAudio.loop = true;
-      zyxState.musicAudio.volume = 0.6;
-      zyxState.musicAudio.play().catch(function () {});
-    }
-    zyxToast('已选配乐：' + m.title);
-  }
-  function zyxToast(msg) {
-    var t = document.createElement('div');
+  /* ---------- Toast ---------- */
+  let lastToast = null;
+  function toast(msg, duration = 1800) {
+    if (lastToast) lastToast.remove();
+    const t = document.createElement('div');
     t.textContent = msg;
-    t.setAttribute('style', 'position:absolute;top:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:6px 14px;border-radius:14px;z-index:40;white-space:nowrap;');
-    zyxView.appendChild(t);
-    setTimeout(function () { t.remove(); }, 1800);
+    t.style.cssText = 'position:absolute;top:72px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;font-size:12px;padding:7px 14px;border-radius:14px;z-index:25;white-space:nowrap;pointer-events:none;';
+    view.parentElement.appendChild(t);
+    lastToast = t;
+    setTimeout(() => t.remove(), duration);
   }
 
-  /* ---------- 工具栏（贴纸 / 文字 / 音乐 / 相册） ---------- */
-  var zyxToolBar = document.createElement('div');
-  zyxToolBar.setAttribute('style', 'display:flex;gap:14px;justify-content:center;padding:8px 0 2px;');
-  ['贴纸', '文字', '音乐', '相册'].forEach(function (name) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = name;
-    b.setAttribute('style', 'border:none;background:rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:5px 13px;font-size:11px;cursor:pointer;');
-    b.addEventListener('click', function () {
-      if (name === '贴纸') zyxShowStickerPanel();
-      else if (name === '文字') zyxShowTextPanel();
-      else if (name === '音乐') zyxShowMusicPanel();
-      else if (name === '相册') zyxFileInput.click();
-    });
-    zyxToolBar.appendChild(b);
-  });
-  var zyxBottom = document.querySelector('.zyx_cam_bottom');
-  if (zyxBottom && zyxBottom.parentNode) zyxBottom.parentNode.insertBefore(zyxToolBar, zyxBottom);
+  /* ---------- 长按拍照（点一下拍一张）---------- */
+  updateShutterUI();
 
-  /* ---------- 相册：选本地视频进入预览剪辑 ---------- */
-  var zyxFileInput = document.createElement('input');
-  zyxFileInput.type = 'file';
-  zyxFileInput.accept = 'video/*';
-  zyxFileInput.style.display = 'none';
-  zyxView.appendChild(zyxFileInput);
-  zyxFileInput.addEventListener('change', function () {
-    if (zyxFileInput.files && zyxFileInput.files[0]) {
-      var url = URL.createObjectURL(zyxFileInput.files[0]);
-      zyxEnterPreview(url, zyxFileInput.files[0]);
-    }
-  });
-
-  /* ---------- 录制 ---------- */
-  var zyxShutter = document.querySelector('.zyx_cam_ring');
-  if (zyxShutter) {
-    zyxShutter.addEventListener('click', function (e) {
-      e.preventDefault();
-      zyxToggleRecord();
-    });
-  }
-  function zyxToggleRecord() {
-    if (zyxState.recording) zyxStopRecord();
-    else zyxStartRecord();
-  }
-  function zyxStartRecord() {
-    if (!zyxState.stream) { zyxToast('摄像头未开启，可点「相册」选视频'); return; }
-    if (typeof MediaRecorder === 'undefined') { zyxToast('当前浏览器不支持录制'); return; }
-    zyxState.chunks = [];
-    try { zyxState.recorder = new MediaRecorder(zyxState.stream); }
-    catch (e) { zyxToast('录制启动失败'); return; }
-    zyxState.recorder.ondataavailable = function (e) { if (e.data && e.data.size > 0) zyxState.chunks.push(e.data); };
-    zyxState.recorder.onstop = function () {
-      zyxState.blob = new Blob(zyxState.chunks, { type: 'video/webm' });
-      var url = URL.createObjectURL(zyxState.blob);
-      zyxEnterPreview(url, zyxState.blob);
-    };
-    zyxState.recorder.start();
-    zyxState.recording = true;
-    zyxState.startTime = Date.now();
-    zyxShutter.classList.add('zyx_is_on');
-    zyxRunProgress();
-    zyxToast('录制中，点击快门停止');
-  }
-  function zyxStopRecord() {
-    if (zyxState.recorder && zyxState.recorder.state !== 'inactive') {
-      try { zyxState.recorder.stop(); } catch (e) {}
-    }
-    zyxState.recording = false;
-    if (zyxShutter) zyxShutter.classList.remove('zyx_is_on');
-    if (zyxProgTimer) { clearInterval(zyxProgTimer); zyxProgTimer = null; }
-    if (zyxProg) zyxProg.style.width = '0';
-    if (zyxState.musicAudio) { try { zyxState.musicAudio.pause(); } catch (e) {} }
-  }
-  function zyxRunProgress() {
-    zyxProgTimer = setInterval(function () {
-      var p = (Date.now() - zyxState.startTime) / 15000 * 100;
-      if (zyxProg) zyxProg.style.width = Math.min(p, 100) + '%';
-      if (p >= 100) zyxStopRecord();
-    }, 100);
-  }
-
-  /* ---------- 预览 / 剪辑面板 ---------- */
-  function zyxEnterPreview(url, src) {
-    if (zyxProgTimer) { clearInterval(zyxProgTimer); zyxProgTimer = null; }
-    if (zyxProg) zyxProg.style.width = '0';
-    if (zyxState.stream) { zyxState.stream.getTracks().forEach(function (t) { t.stop(); }); zyxState.stream = null; }
-    zyxVideo.srcObject = null;
-    zyxVideo.src = url;
-    zyxVideo.muted = false;
-    zyxVideo.loop = true;
-    zyxVideo.controls = false;
-    zyxOverlay.innerHTML = '';
-    zyxApplyFilter();
-    zyxVideo.play().catch(function () {});
-
-    var panel = document.createElement('div');
-    panel.setAttribute('style', 'position:absolute;left:0;right:0;bottom:130px;background:rgba(0,0,0,.88);padding:12px;z-index:26;color:#fff;');
-    panel.innerHTML =
-      '<div style="font-size:12px;margin-bottom:8px">剪辑：拖动滑块选择片段</div>' +
-      '<div style="display:flex;gap:8px;align-items:center;font-size:11px">' +
-      '<span>起</span><input type="range" min="0" max="100" value="0" data-zyx-trim-start style="flex:1">' +
-      '<span>止</span><input type="range" min="0" max="100" value="100" data-zyx-trim-end style="flex:1"></div>' +
-      '<div style="display:flex;gap:10px;justify-content:center;margin-top:12px">' +
-      '<button data-zyx-again style="padding:7px 16px;border:none;border-radius:16px;background:#444;color:#fff;cursor:pointer;font-size:12px">重拍</button>' +
-      '<button data-zyx-next style="padding:7px 20px;border:none;border-radius:16px;background:#FE2C55;color:#fff;cursor:pointer;font-size:12px">下一步</button></div>';
-    zyxView.appendChild(panel);
-
-    var ts = panel.querySelector('[data-zyx-trim-start]');
-    var te = panel.querySelector('[data-zyx-trim-end]');
-    function applyTrim() {
-      var s = +ts.value, e = +te.value;
-      zyxState.trim = [Math.min(s, e), Math.max(s, e)];
-      ts.value = zyxState.trim[0];
-      te.value = zyxState.trim[1];
-      var dur = zyxVideo.duration || 0;
-      if (dur) zyxVideo.currentTime = dur * zyxState.trim[0] / 100;
-    }
-    ts.addEventListener('input', applyTrim);
-    te.addEventListener('input', applyTrim);
-    zyxVideo.ontimeupdate = function () {
-      var dur = zyxVideo.duration || 0;
-      if (!dur) return;
-      var s = dur * zyxState.trim[0] / 100;
-      var e = dur * zyxState.trim[1] / 100;
-      if (zyxVideo.currentTime >= e) zyxVideo.currentTime = s;
-    };
-
-    panel.querySelector('[data-zyx-again]').addEventListener('click', function () {
-      panel.remove();
-      zyxVideo.removeAttribute('src');
-      zyxVideo.load();
-      zyxVideo.ontimeupdate = null;
-      if (zyxState.musicAudio) { try { zyxState.musicAudio.pause(); } catch (e) {} }
-      zyxStartCamera();
-    });
-    panel.querySelector('[data-zyx-next]').addEventListener('click', function () {
-      var blob = (src instanceof Blob) ? src : new Blob([src], { type: 'video/webm' });
-      zyxToast('正在准备发布...');
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          sessionStorage.setItem('zyx_recorded_video', reader.result);
-          sessionStorage.setItem('zyx_recorded_meta', JSON.stringify({ filter: zyxState.filter, music: zyxState.music ? zyxState.music.title : '', trim: zyxState.trim }));
-        } catch (err) {
-          zyxToast('视频过大，无法暂存');
-          return;
-        }
-        location.assign('zyx_publish.html');
-      };
-      reader.readAsDataURL(blob);
-    });
-  }
-
-  /* ---------- 摄像头启动 ---------- */
-  function zyxCamError(msg) {
-    var tip = document.createElement('div');
-    tip.textContent = msg;
-    tip.setAttribute('style', 'position:absolute;top:56px;left:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:6px 10px;border-radius:8px;z-index:5;line-height:1.5;');
-    zyxView.appendChild(tip);
-  }
-  function zyxStartCamera() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      zyxCamError('当前浏览器不支持摄像头，可点「相册」选择本地视频');
-      return;
-    }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true })
-      .then(function (s) {
-        zyxState.stream = s;
-        zyxVideo.srcObject = s;
-        zyxVideo.play().catch(function () {});
-      })
-      .catch(function (e) {
-        zyxCamError('未授权摄像头（' + (e && e.message ? e.message : '权限被拒') + '）。可点「相册」选本地视频，滤镜/贴纸/文字/配乐仍可用。');
-      });
-  }
-
-  zyxStartCamera();
 })();
+
+/* keyframes for blink */
+const extraStyle = document.createElement('style');
+extraStyle.textContent = `@keyframes zyx_blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }`;
+document.head.appendChild(extraStyle);

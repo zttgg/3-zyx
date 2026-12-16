@@ -71,7 +71,7 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ videoId, content })
       });
-      const payload = await resp.json();
+      const payload = await (resp.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }));
       console.log('[评论接口]', payload);
       if (payload.code !== 0) throw new Error(payload.msg || '评论失败');
 

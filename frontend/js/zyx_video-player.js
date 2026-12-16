@@ -12,7 +12,7 @@
   const zyxPlayers = document.querySelectorAll('[data-zyx-video-player]');
 
   zyxPlayers.forEach(function (zyxPlayer) {
-    let zyxVideos = Array.prototype.slice.call(zyxPlayer.querySelectorAll('video[data-zyx-video]'));
+    let zyxVideos = Array.prototype.slice.call(zyxPlayer.querySelectorAll('[data-zyx-video]'));
     if (zyxVideos.length < 2) return;
 
     const zyxCounter = zyxPlayer.querySelector('[data-zyx-video-counter]');
@@ -61,7 +61,7 @@
       if (!zyxActiveVideo) return;
       const zyxPaused = zyxActiveVideo.paused;
       if (zyxPlayState) {
-        zyxPlayState.classList.toggle('is-visible', zyxPaused);
+        zyxPlayState.classList.toggle('is-visible', zyxPaused && zyxActiveVideo.tagName === 'VIDEO');
         zyxPlayState.setAttribute('aria-hidden', String(!zyxPaused));
       }
       if (zyxDisc) zyxDisc.classList.toggle('is-paused', zyxPaused);
@@ -268,7 +268,7 @@
 
     /* 数据驱动：后端拉取新列表后重建 video 节点并重置播放 */
     zyxPlayer.zyxReload = function () {
-      zyxVideos = Array.prototype.slice.call(zyxPlayer.querySelectorAll('video[data-zyx-video]'));
+      zyxVideos = Array.prototype.slice.call(zyxPlayer.querySelectorAll('[data-zyx-video]'));
       zyxVideos.forEach(function (zyxVideo, zyxIndex) {
         zyxVideo.muted = true;
         zyxVideo.loop = true;

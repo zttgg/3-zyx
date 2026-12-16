@@ -31,10 +31,10 @@
   <div class="zyx_app_body">
     <div class="zyx_gd">
 
-      <!-- 主图轮播 -->
+      <!-- 主图轮播（首图 src 由接口覆盖） -->
       <div class="zyx_gd_gallery">
         <div class="zyx_gd_slides" id="gdSlides">
-          <img src="images/zyx-goods-01.png" alt="商品主图">
+          <img src="images/zyx-goods-01.png" alt="商品主图" data-cover>
           <img src="images/zyx_gd_p2.png" alt="耳机近景">
           <img src="images/zyx_gd_p3.png" alt="充电盒近景">
         </div>
@@ -45,20 +45,21 @@
         <span class="zyx_gd_dots" id="gdDots"><i class="on"></i><i></i><i></i></span>
       </div>
 
-      <!-- 价格与标题 -->
+      <!-- 价格与标题（由接口覆盖） -->
       <section class="zyx_gd_card">
         <div class="zyx_gd_price_row">
-          <span class="zyx_gd_price">¥169</span>
+          <span class="zyx_gd_price" data-price>¥169.00</span>
           <span class="zyx_gd_origin">¥299</span>
-          <span class="zyx_gd_sold">已售 2.3万</span>
+          <span class="zyx_gd_sold" data-meta>已售 2.3万</span>
         </div>
-        <h1 class="zyx_gd_title">真无线蓝牙耳机 半入耳式主动降噪 超长续航 适用苹果安卓</h1>
+        <h1 class="zyx_gd_title" data-title>真无线蓝牙耳机 半入耳式主动降噪 超长续航 适用苹果安卓</h1>
         <div class="zyx_gd_services">
           <span><i>✓</i>包邮</span>
           <span><i>🛡</i>运费险</span>
           <span><i>↩</i>7天无理由</span>
           <span><i>★</i>正品险</span>
         </div>
+        <div class="zyx_gd_tags" data-tags style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
       </section>
 
       <!-- 优惠券 -->
@@ -82,30 +83,30 @@
         </a>
       </section>
 
-      <!-- 用户评价 -->
+      <!-- 用户评价（列表由接口渲染） -->
       <section class="zyx_gd_card">
         <div class="zyx_gd_review_head">
-          <b>用户评价 (8621)</b>
-          <span class="zyx_gd_praise">好评率 98%</span>
+          <b>用户评价 <span data-review-count>(8621)</span></b>
+          <span class="zyx_gd_praise" data-rating>★ 4.9 · 8621 条评价</span>
         </div>
-        <div class="zyx_gd_review_tags">
-          <button type="button">音质好 1206</button>
-          <button type="button">续航久 893</button>
-          <button type="button">佩戴舒适 654</button>
-        </div>
-        <div class="zyx_gd_review">
-          <img class="ava" src="images/avatar05.png" alt="评价人">
-          <div class="body">
-            <p class="name">认真但不焦虑</p>
-            <p class="txt">音质在同价位里很能打，降噪开了之后地铁安静很多，戴一下午耳朵也不疼。</p>
-            <img class="pic" src="images/zyx_gd_p2.png" alt="晒图">
-          </div>
-        </div>
-        <div class="zyx_gd_review">
-          <img class="ava" src="images/avatar01.png" alt="评价人">
-          <div class="body">
-            <p class="name">海风日记</p>
-            <p class="txt">充电盒很小巧，续航给力，连接手机秒连，这个价格真的很值。</p>
+        <div data-reviews></div>
+      </section>
+
+      <!-- 写评价（可提交到接口） -->
+      <section class="zyx_gd_card">
+        <div class="zyx_gd_review_head"><b>写评价</b></div>
+        <div style="padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+          <textarea data-content-input rows="2" placeholder="说说你的使用感受（至少 2 个字）" style="width:100%;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:8px;padding:8px;font-size:13px;resize:vertical"></textarea>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:13px;color:#666">评分</span>
+            <select data-rating-input style="border:1px solid #e5e5e5;border-radius:8px;padding:6px 8px;font-size:13px">
+              <option value="5">5 星</option>
+              <option value="4">4 星</option>
+              <option value="3">3 星</option>
+              <option value="2">2 星</option>
+              <option value="1">1 星</option>
+            </select>
+            <button data-submit-review type="button" style="margin-left:auto;border:0;border-radius:8px;background:#fe2c55;color:#fff;font-size:13px;padding:7px 16px">提交评价</button>
           </div>
         </div>
       </section>
@@ -141,8 +142,8 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 11h11l2-8H6.2"/></svg>
           <span>购物车</span>
         </a>
-        <button class="zyx_gd_add" type="button" data-gd-add>加入购物车</button>
-        <button class="zyx_gd_buy" type="button" data-gd-buy>立即购买</button>
+        <button class="zyx_gd_add" type="button" data-add-cart>加入购物车</button>
+        <button class="zyx_gd_buy" type="button" data-buy-now>立即购买</button>
       </div>
 
     </div>
@@ -156,42 +157,35 @@
 </footer>
 
 <script>
+/* 主图轮播联动 + 规格/配送静态提示（静态交互，数据由 zyx_goods.js 覆盖） */
 (function () {
-  var toast = document.querySelector('[data-gd-toast-box]');
+  var toastEl = document.querySelector('[data-gd-toast-box]');
   var timer = null;
   function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('zyx_show');
+    toastEl.textContent = msg;
+    toastEl.classList.add('zyx_show');
     clearTimeout(timer);
-    timer = setTimeout(function () { toast.classList.remove('zyx_show'); }, 1600);
+    timer = setTimeout(function () { toastEl.classList.remove('zyx_show'); }, 1600);
   }
 
-  /* 主图轮播联动 */
   var slides = document.getElementById('gdSlides');
   var page = document.getElementById('gdPage');
   var dots = document.querySelectorAll('#gdDots i');
-  function update() {
-    var idx = Math.round(slides.scrollLeft / slides.clientWidth);
-    page.textContent = (idx + 1) + '/3';
-    dots.forEach(function (d, i) { d.classList.toggle('on', i === idx); });
+  if (slides && page) {
+    function update() {
+      var idx = Math.round(slides.scrollLeft / (slides.clientWidth || 1));
+      page.textContent = (idx + 1) + '/' + dots.length;
+      dots.forEach(function (d, i) { d.classList.toggle('on', i === idx); });
+    }
+    slides.addEventListener('scroll', update, { passive: true });
   }
-  slides.addEventListener('scroll', update, { passive: true });
 
   document.querySelectorAll('[data-gd-toast]').forEach(function (el) {
     el.addEventListener('click', function () { showToast(el.getAttribute('data-gd-toast')); });
   });
-
-  document.querySelector('[data-gd-add]').addEventListener('click', function () {
-    showToast('已加入购物车');
-  });
-  document.querySelector('[data-gd-buy]').addEventListener('click', function () {
-    window.location.href = 'zyx_order-select.html';
-  });
-
-  document.querySelectorAll('.zyx_gd_review_tags button').forEach(function (b) {
-    b.addEventListener('click', function () { showToast('已筛选：' + b.textContent); });
-  });
 })();
 </script>
+<script src="js/zyx_ext-api.js"></script>
+<script src="js/zyx_goods.js"></script>
 </body>
 </html>

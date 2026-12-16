@@ -361,8 +361,8 @@
 
 ## 16. 存储与降级
 
-- `GET /api/health` 的 `data.mode` 取值：`supabase` / `mysql` / `sqlite` / `memory`。
-- 优先级：Supabase（路径 B）→ MySQL 8.0（路径 A）→ SQLite（路径 A）→ 内存。
+- `GET /api/health` 的 `data.mode` 取值：`mysql` / `sqlite` / `memory`。
+- 优先级：MySQL 8.0（路径 A）→ SQLite（路径 A）→ 内存。
 - SQLite 文件默认 `backend/data/douyin.db`；首次启动自动建表并写入 8 张/条级别的种子数据：8 个分类、8 个用户、8 个作品、8 个会话、17 条消息、8 条评论分析。
 - 实测：SQLite 模式下登录、作品列表/详情/搜索、后台 CRUD、会话创建均返回 `code=0`，重启后数据保留。
 
@@ -688,4 +688,81 @@
 | `bind_wechat` | boolean | 是否绑定微信 |
 | `bind_qq` | boolean | 是否绑定 QQ |
 | `bind_weibo` | boolean | 是否绑定微博 |
+
+### 13.6 后台封面上传（2026-12-14 新增）
+
+`POST /api/admin/upload`
+
+| 项目 | 内容 |
+|---|---|
+| 方法 | POST |
+| 鉴权 | 需管理员令牌 `X-Session-Token`；未登录 401，非管理员 403 |
+| 请求类型 | `application/json` |
+| 请求示例 | `{ "dataUrl": "data:image/png;base64,iVBORw0KGgo...", "fileName": "cover.png" }` |
+| 成功响应 | `201` ```{"code":0,"msg":"封面上传成功","data":{"url":"images/zyx_cover_1750000000000_ab12c.png","size":70912}}``` |
+| 失败响应 | `400 / 4001` 图片格式或大小不符；`500 / 5000` 写入磁盘失败 |
+
+说明：
+
+- 仅接受 `data:image/(png|jpeg|webp);base64,` 开头的图片，解码后不得超过 5MB（服务端二次校验）。
+- 文件名由服务端生成，格式 `zyx_cover_<时间戳>_<5位随机>.<png|jpg|webp>`，写入 `frontend/images/` 目录。
+- 返回的 `url` 形如 `images/zyx_cover_xxx.png`，可直接作为 `POST /api/admin/videos` 或 `PATCH /api/admin/videos/:id` 的 `cover` 字段值（满足 `images/` 本地图片校验）。
+- 前端调用点：`frontend/js/zyx_admin.js` 的 `bindMediaPicker()`，后台「作品管理 → 新增/编辑作品 → 封面图片」直接选本机图片。
+
+修改时间：2026-12-14
+
+### 13.7 视频上传与作品视频字段（2026-12-14 补充）
+
+同一个上传接口 `POST /api/admin/upload` 现同时接收图片与视频，按 `data:` 前缀自动分流：
+
+| 类型 | 接受格式 | 大小上限 | 落盘目录 | 文件名规则 | 返回 url 示例 |
+|---|---|---|---|---|---|
+| 图片 | png / jpg / webp | 5MB | `frontend/images/` | `zyx_cover_<时间戳>_<随机>.扩展名` | `images/zyx_cover_1750000000000_ab12c.png` |
+| 视频 | mp4 / webm / mov | 60MB | `frontend/videos/` | `zyx_video_<时间戳>_<随机>.扩展名` | `videos/zyx_video_1750000000000_k9d2x.mp4` |
+
+响应新增 `kind` 字段（`image` / `video`）：
+
+```json
+{"code":0,"msg":"视频上传成功","data":{"url":"videos/zyx_video_1750000000000_k9d2x.mp4","size":1048576,"kind":"video"}}
+```
+
+作品接口同步支持视频与城市字段：
+
+| 接口 | 新增/开放字段 | 校验规则 |
+|---|---|---|
+| `POST /api/admin/videos` | `video_url`、`location` | `video_url` 必须匹配 `videos/<文件名>.(mp4|webm|mov)` 且不含 `..`，否则 `400/4001`；`location` 最长 80 字符 |
+| `PATCH /api/admin/videos/:id` | `video_url`、`location` 加入可更新白名单 | 同上 |
+
+说明：`zyx_videos.video_url` 为空时，服务启动会由回填逻辑自动补成演示视频，因此后台新增作品务必在「视频文件」里选择真实视频，否则前端播放的是演示片。
+
+修改时间：2026-12-14
+
+### 13.8 图文作品（2026-12-14 新增）
+
+`zyx_videos` 新增两列（服务启动时由 `ensureVideoColumns()` 自动补齐）：
+
+| 字段 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `post_type` | `VARCHAR(10)` | `video` | `video` 视频作品 / `image` 图文作品 |
+| `images` | `VARCHAR(2000)` | `''` | 图片路径数组的 JSON 字符串，如 `["images/a.png","images/b.png"]` |
+
+`POST /api/admin/videos` 与 `PATCH /api/admin/videos/:id` 支持并校验：
+
+```json
+{
+  "post_type": "image",
+  "images": ["images/zyx_cover_1750000000000_ab12c.png"],
+  "cover": "images/zyx_cover_1750000000000_ab12c.png"
+}
+```
+
+| 校验项 | 规则 | 失败返回 |
+|---|---|---|
+| `post_type` | 只能为 `video` 或 `image` | `400 / 4001` |
+| `images` | 必须为 1–9 个 `images/` 本地图片路径，不含 `..` | `400 / 4001` |
+| 新建图文 | `images` 缺省时前端自动用 `cover` 兜底为单图 | — |
+
+`GET /api/videos`、`GET /api/videos/:id` 返回的每条作品都带 `post_type` 与 `images` 字段，前端 `zyx_feed.js` 据此把图文作品渲染成 `.zyx_feed_post--image` 图片条（支持左右滑动），视频作品仍走 `<video>`。
+
+修改时间：2026-12-14
 

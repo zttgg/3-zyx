@@ -96,6 +96,86 @@ router.get('/uploads', (req, res) => {
   res.json({ code: 0, msg: 'ok', data: store.uploads || [] });
 });
 
+/* ---------- 通用 dataUrl 存盘小工具 ---------- */
+const uploadDir = path.join(__dirname, '..', '..', 'frontend', 'uploads');
+function saveDataUrl(dataUrl, prefix, defaultExt) {
+  if (!dataUrl || typeof dataUrl !== 'string') return null;
+  const match = dataUrl.match(/^data:([a-zA-Z0-9]+)\/([a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) return null;
+  const [, mime, extRaw, b64] = match;
+  const buffer = Buffer.from(b64, 'base64');
+  if (!buffer.length) return null;
+  const ext = extRaw || defaultExt;
+  const fileName = 'zyx_' + prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 9000 + 1000) + '.' + ext;
+  fs.mkdirSync(uploadDir, { recursive: true });
+  fs.writeFileSync(path.join(uploadDir, fileName), buffer);
+  return { url: '/uploads/' + fileName, mime, size: buffer.length };
+}
+
+/* ---------- 完整发布：视频/图文 + 封面 + 所有表单字段 ---------- */
+router.post('/publish', async (req, res) => {
+  try {
+    const b = req.body || {};
+    const title = String(b.title || '').trim();
+    if (!title) return res.status(400).json(fail(4001, '请填写标题'));
+    if (title.length > 160) return res.status(400).json(fail(4001, '标题不能超过 160 字'));
+
+    let videoUrl = '';
+    if (b.videoDataUrl) {
+      const saved = saveDataUrl(b.videoDataUrl, 'video', 'mp4');
+      if (!saved) return res.status(400).json(fail(4001, '视频数据无效'));
+      if (saved.size > 80 * 1024 * 1024) return res.status(400).json(fail(4001, '视频大小不能超过 80MB'));
+      videoUrl = saved.url;
+    }
+
+    let coverUrl = '';
+    if (b.coverDataUrl) {
+      const saved = saveDataUrl(b.coverDataUrl, 'cover', 'png');
+      if (saved && saved.size <= 5 * 1024 * 1024) coverUrl = saved.url;
+    }
+
+    let imageUrls = [];
+    if (Array.isArray(b.imagesDataUrl)) {
+      for (const item of b.imagesDataUrl.slice(0, 9)) {
+        const saved = saveDataUrl(item, 'img', 'jpg');
+        if (saved && saved.size <= 5 * 1024 * 1024) imageUrls.push(saved.url);
+      }
+    }
+
+    const postType = b.post_type === 'image' ? 'image' : (videoUrl ? 'video' : (imageUrls.length ? 'image' : 'video'));
+    const finalCover = coverUrl || (postType === 'image' && imageUrls[0] ? imageUrls[0] : 'images/douyin-cover-sunset.png');
+
+    const payload = {
+      title,
+      description: String(b.description || '').trim().slice(0, 3000),
+      cover: finalCover,
+      author_name: String(b.author_name || req.get('x-zyx-user') || '抖音创作者').trim().slice(0, 80),
+      category_id: Number(b.category_id) || 1,
+      views: 0,
+      likes: 0,
+      status: b.scope === 'draft' ? 'draft' : 'published',
+      tags: Array.isArray(b.tags) ? b.tags : String(b.tags || '').split(/[，,]/).map((x) => x.trim()).filter(Boolean),
+      video_url: videoUrl,
+      location: String(b.location || '').trim().slice(0, 80),
+      post_type: postType,
+      images: postType === 'image' ? imageUrls : []
+    };
+
+    // 如果同时有 uploads 目录外的 video_url/images（客户端可能直接传了 URL），也要接受
+    if (!payload.video_url && b.video_url) payload.video_url = String(b.video_url);
+    if (postType === 'image' && !payload.images.length && Array.isArray(b.images)) {
+      payload.images = b.images.map((x) => String(x)).filter(Boolean).slice(0, 9);
+    }
+
+    const store = require('../content-store');
+    const created = await store.createVideo(payload);
+    res.status(201).json({ code: 0, msg: '发布成功', data: created });
+  } catch (e) {
+    console.error('[community/publish]', e.message);
+    res.status(500).json(fail(5000, '发布失败：' + e.message));
+  }
+});
+
 router.post('/forward', (req, res) => {
   const item = store.addForward(zyxVideoId(req));
   res.json({ code: 0, msg: '已转发', data: item });

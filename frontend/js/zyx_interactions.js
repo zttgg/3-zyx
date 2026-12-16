@@ -33,7 +33,7 @@
   function zyxRequest(zyxPath, zyxOptions) {
     return fetch('/api/community' + zyxPath, Object.assign({
       headers: { 'Content-Type': 'application/json', 'x-zyx-user': zyxUser }
-    }, zyxOptions || {})).then(function (zyxResponse) { return zyxResponse.json(); });
+    }, zyxOptions || {})).then(function (zyxResponse) { return zyxResponse.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); });
   }
 
   function zyxToast(zyxText) {
@@ -204,7 +204,7 @@
       if (zyxAt < 0 || /\s/.test(zyxVal.slice(zyxAt + 1))) { zyxCloseMenu(); return; }
       const zyxQ = zyxVal.slice(zyxAt + 1);
       fetch('/api/users?q=' + encodeURIComponent(zyxQ) + '&pageSize=6', { headers: { 'x-zyx-user': zyxUser } })
-        .then(function (r) { return r.json(); })
+        .then(function (r) { return r.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); })
         .then(function (d) {
           const zyxList = (d && d.data && d.data.list) || [];
           if (!zyxList.length) { zyxCloseMenu(); return; }

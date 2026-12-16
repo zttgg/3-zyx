@@ -100,27 +100,22 @@
 
 <script>
 /* 姓名：赵雨欣 | 学号：24001011029 | 2026-12-13 | DeepSeek-V4.1-Flash
-   拍摄页：模式切换、快门白闪后进入发布页 */
+   拍摄页：模式切换（照片/视频/分段拍） */
 (function () {
   var modes = document.querySelectorAll('.zyx_cam2_modes button');
   modes.forEach(function (b) {
     b.addEventListener('click', function () {
       modes.forEach(function (x) { x.classList.remove('zyx_is_on'); });
       b.classList.add('zyx_is_on');
+      if (window.zyxCameraApp) {
+        if (b.textContent.trim() === '照片') zyxCameraApp.setMode('photo');
+        else if (b.textContent.trim() === '视频') zyxCameraApp.setMode('video');
+        else zyxCameraApp.setMode('segment');
+      }
     });
-  });
-
-  var btn = document.querySelector('[data-zyx-shutter]');
-  var flash = document.querySelector('.zyx_cam2_flash');
-  if (!btn) return;
-  btn.addEventListener('click', function () {
-    if (flash) {
-      flash.classList.add('zyx_is_fire');
-      setTimeout(function () { flash.classList.remove('zyx_is_fire'); }, 260);
-    }
-    setTimeout(function () { location.href = 'zyx_publish.html'; }, 320);
   });
 })();
 </script>
+<script src="js/zyx_camera.js"></script>
 </body>
 </html>

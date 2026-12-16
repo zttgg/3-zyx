@@ -6,7 +6,16 @@
    zyx_portal.css —— 抖音全栈内容区、认证页与管理后台
    作者：24001011029 赵雨欣；时间：2026-12-04
 ============================================================ */
+/* ---------- 共用基础 ---------- */
 .zyx_portal-body { align-items: stretch; padding: 24px; color: #f7f7fb; }
+.zyx_portal-body.zyx_admin-body {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+  background: #0e1017;
+  gap: 0;
+}
 .zyx_portal-shell { width: min(1120px, 100%); margin: 0 auto; }
 .zyx_portal-header { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:0 0 22px; }
 .zyx_portal-brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:20px; }
@@ -15,15 +24,16 @@
 .zyx_portal-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 .zyx_portal-link,.zyx_portal-button { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 16px; border:1px solid #ffffff20; border-radius:12px; color:#fff; background:#ffffff0b; cursor:pointer; transition:transform .2s ease,background .2s ease,border-color .2s ease; }
 .zyx_portal-link:hover,.zyx_portal-button:hover { transform:translateY(-2px); background:#ffffff16; border-color:#fe2c5580; }
-.zyx_portal-button--primary { border:0; background:linear-gradient(110deg,#fe2c55,#ff6a45); font-weight:700; }
+.zyx_portal-button--primary { border:0; background:linear-gradient(110deg,#fe2c55,#ff6a45); font-weight:700; box-shadow:0 6px 20px #fe2c553a; }
+.zyx_portal-button--primary:hover { box-shadow:0 10px 26px #fe2c5555; }
 .zyx_portal-button--danger { color:#ffb4c1; border-color:#fe2c5540; }
 .zyx_portal-hero { padding:28px; border:1px solid #ffffff14; border-radius:24px; background:linear-gradient(135deg,#211923,#191b27 62%,#10272b); box-shadow:0 22px 60px #0005; animation:zyx-rise .45s ease both; }
 .zyx_portal-eyebrow { color:#ff8fa6; letter-spacing:.08em; font-size:12px; font-weight:800; }
 .zyx_portal-hero h1 { margin:8px 0; font-size:clamp(26px,4vw,42px); line-height:1.2; }
 .zyx_portal-hero p { max-width:680px; color:#c2c4d0; }
 .zyx_portal-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:20px 0; }
-.zyx_portal-field,.zyx_portal-select,.zyx_portal-textarea { width:100%; min-height:44px; padding:10px 12px; color:#f7f7fb; background:#151722; border:1px solid #ffffff20; border-radius:11px; outline:none; }
-.zyx_portal-field:focus,.zyx_portal-select:focus,.zyx_portal-textarea:focus { border-color:#fe2c55; box-shadow:0 0 0 3px #fe2c5525; }
+.zyx_portal-field,.zyx_portal-select,.zyx_portal-textarea { width:100%; min-height:44px; padding:10px 12px; color:#f7f7fb; background:#151722; border:1px solid #ffffff20; border-radius:11px; outline:none; transition:border-color .2s ease,box-shadow .2s ease,background .2s ease; }
+.zyx_portal-field:focus,.zyx_portal-select:focus,.zyx_portal-textarea:focus { border-color:#fe2c55; box-shadow:0 0 0 3px #fe2c5525; background:#1a1d2a; }
 .zyx_portal-select option { color:#fff; background:#151722; }
 .zyx_portal-textarea { min-height:110px; resize:vertical; }
 .zyx_portal-search { flex:1 1 240px; max-width:480px; }
@@ -53,38 +63,301 @@
 .zyx_portal-form-card .zyx_portal-field { margin:6px 0 12px; }
 .zyx_portal-form-row { margin:12px 0; }
 .zyx_portal-form-row label { display:block; margin-bottom:5px; color:#c6c8d2; font-size:13px; }
+
+/* 封面/视频上传器 */
+.zyx_cover_picker { display:flex; align-items:center; gap:12px; padding:10px; border:1px dashed #ffffff26; border-radius:12px; background:#ffffff08; }
+.zyx_cover_preview { flex:none; width:104px; height:68px; border-radius:9px; object-fit:cover; background:#000; }
+.zyx_video_preview { flex:none; width:104px; height:68px; border-radius:9px; object-fit:cover; background:#000; }
+.zyx_video_preview:not([src]) { border:1px dashed #ffffff26; }
+.zyx_img_list { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.zyx_img_item { position:relative; width:72px; height:72px; margin:0; border-radius:9px; overflow:hidden; background:#000; }
+.zyx_img_item img { width:100%; height:100%; object-fit:cover; }
+.zyx_img_del { position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; color:#fff; font-size:13px; line-height:18px; background:#000000a6; cursor:pointer; }
+.zyx_img_del:hover { background:#fe2c55; }
+.zyx_cover_info { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
+.zyx_cover_btns { display:flex; gap:8px; }
+.zyx_portal-form-row .zyx_cover_remove { color:#ffb3c1; border-color:#fe2c5544; }
+.zyx_portal-form-row .zyx_cover_remove:hover { color:#fff; border-color:#fe2c55; background:#fe2c55; }
+.zyx_portal-form-row .zyx_cover_choose { display:inline-flex; align-items:center; min-height:34px; margin:0; padding:0 14px; border:1px solid #ffffff26; border-radius:9px; color:#fff; font-size:13px; background:#ffffff12; cursor:pointer; transition:background .2s ease,border-color .2s ease; }
+.zyx_portal-form-row .zyx_cover_choose:hover { border-color:#fe2c5580; background:#fe2c5530; }
+.zyx_cover_choose input[type="file"] { display:none; }
+.zyx_cover_path { display:block; max-width:100%; overflow:hidden; color:#8f92a1; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
 .zyx_portal-form-status { min-height:24px; margin:10px 0; color:#8be6d9; }
 .zyx_portal-form-status.zyx_is-error { color:#ff9eaf; }
 .zyx_portal-form-card .zyx_portal-button { width:100%; min-height:48px; margin-top:8px; }
 .zyx_portal-note { padding:12px; border-radius:12px; color:#c9cbd5; background:#ffffff09; font-size:12px; }
-.zyx_admin-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:18px; }
-.zyx_admin-side,.zyx_admin-main-card { border:1px solid #ffffff14; border-radius:18px; background:#191b26; }
-.zyx_admin-side { align-self:start; padding:12px; }
-.zyx_admin-tab { display:flex; width:100%; margin:3px 0; padding:12px; border-radius:11px; color:#d5d6de; text-align:left; cursor:pointer; transition:background .2s ease,color .2s ease; }
-.zyx_admin-tab:hover,.zyx_admin-tab.zyx_is-active { color:#fff; background:#fe2c5530; }
-.zyx_admin-main-card { min-width:0; padding:20px; }
-.zyx_admin-view[hidden] { display:none; }
-.zyx_admin-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
-.zyx_admin-stat { padding:16px; border:1px solid #ffffff12; border-radius:15px; background:#ffffff08; }
-.zyx_admin-stat strong { display:block; margin-top:6px; font-size:24px; }
-.zyx_admin-chart { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
-.zyx_admin-chart-card { padding:14px; border:1px solid #ffffff12; border-radius:15px; background:#ffffff06; }
-.zyx_admin-chart-card canvas { display:block; width:100%; height:220px; }
-.zyx_admin-table-wrap { overflow:auto; border:1px solid #ffffff12; border-radius:12px; }
-.zyx_admin-table { width:100%; min-width:680px; border-collapse:collapse; }
-.zyx_admin-table th,.zyx_admin-table td { padding:11px 10px; border-bottom:1px solid #ffffff10; text-align:left; vertical-align:middle; }
-.zyx_admin-table th { color:#bfc1cc; font-size:12px; font-weight:600; background:#ffffff05; }
-.zyx_admin-table td { font-size:13px; }
-.zyx_admin-row-actions { display:flex; gap:7px; }
-.zyx_admin-small-button { padding:6px 9px; border:1px solid #ffffff20; border-radius:8px; color:#fff; cursor:pointer; }
-.zyx_admin-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:14px 0; }
-.zyx_admin-toolbar .zyx_portal-search { max-width:340px; }
-.zyx_portal-dialog { width:min(560px,calc(100% - 28px)); max-height:90vh; margin:auto; padding:0; border:1px solid #ffffff22; border-radius:18px; color:#fff; background:#1b1d29; box-shadow:0 22px 80px #0009; }
-.zyx_portal-dialog::backdrop { background:#05060bc9; backdrop-filter:blur(4px); }
-.zyx_portal-dialog-content { padding:20px; }
-.zyx_portal-dialog-content h2 { margin:0 0 12px; }
+
+/* ---------- 后台：深色侧边栏 ---------- */
+.zyx_admin-sidebar {
+  position: sticky; top: 0; align-self: start;
+  height: 100vh; padding: 20px 12px;
+  background: linear-gradient(180deg, #151726 0%, #0e1017 100%);
+  border-right: 1px solid #ffffff0c;
+  display: flex; flex-direction: column; gap: 16px;
+  transition: width .25s ease, padding .25s ease;
+  overflow: hidden;
+}
+.zyx_admin-body.zyx_admin-collapsed .zyx_admin-sidebar { width: 64px; padding: 20px 8px; }
+.zyx_admin-body.zyx_admin-collapsed .zyx_admin-sidebar-brand span:not(.zyx_admin-sidebar-mark),
+.zyx_admin-body.zyx_admin-collapsed .zyx_admin-nav-item span:not(.zyx_admin-nav-icon) { display: none; }
+.zyx_admin-sidebar-brand {
+  display: flex; align-items: center; gap: 10px; padding: 6px 10px;
+  color: #fff; font-weight: 800; font-size: 15px; text-decoration: none;
+}
+.zyx_admin-sidebar-mark {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, #FE2C55, #ff6a3d);
+  box-shadow: 0 6px 20px #fe2c5540; flex: none;
+}
+.zyx_admin-sidebar-nav { display: flex; flex-direction: column; gap: 3px; }
+.zyx_admin-nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 14px; border: 0; border-radius: 10px;
+  background: transparent; color: #a4a7b7; cursor: pointer;
+  text-align: left; font-size: 13px; font-weight: 500;
+  transition: all .2s ease;
+}
+.zyx_admin-nav-item:hover { color: #fff; background: #ffffff0d; }
+.zyx_admin-nav-item.zyx_is-active {
+  color: #fff;
+  background: linear-gradient(110deg, #fe2c5540, #ff6a4520);
+  box-shadow: inset 3px 0 0 #fe2c55;
+}
+.zyx_admin-nav-icon { font-size: 16px; flex: none; width: 20px; text-align: center; }
+.zyx_admin-sidebar-footer { margin-top: auto; }
+
+/* ---------- 主区域 ---------- */
+.zyx_admin-main { padding: 24px 28px 40px; min-width: 0; }
+
+/* ---------- 毛玻璃顶栏 ---------- */
+.zyx_admin-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; margin-bottom: 22px;
+  border: 1px solid #ffffff10; border-radius: 16px;
+  background: #ffffff08; backdrop-filter: blur(14px);
+  position: sticky; top: 0; z-index: 20;
+}
+.zyx_admin-topbar-left { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.zyx_admin-topbar-left h1 { margin: 0; font-size: 18px; font-weight: 700; }
+.zyx_admin-topbar-sep { color: #ffffff30; }
+.zyx_admin-topbar-sub { color: #9ca0b1; font-size: 12px; }
+.zyx_admin-topbar-right { display: flex; align-items: center; gap: 10px; }
+.zyx_admin-user-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 5px; border: 1px solid #ffffff18; border-radius: 999px;
+  background: #ffffff0a;
+}
+.zyx_admin-user-avatar {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, #fe2c55, #ff6a45); font-weight: 700; font-size: 13px;
+}
+.zyx_admin-user-name { font-size: 12px; color: #fff; }
+.zyx_admin-user-role {
+  font-size: 10px; padding: 2px 6px; border-radius: 999px;
+  background: #fe2c5530; color: #ff8fa6; font-weight: 600;
+}
+.zyx_admin-top-link {
+  padding: 7px 14px; border-radius: 10px; border: 1px solid #ffffff18;
+  background: #ffffff0a; color: #c6c8d2; font-size: 12px; text-decoration: none; cursor: pointer;
+  transition: all .2s ease;
+}
+.zyx_admin-top-link:hover { background: #ffffff1a; color: #fff; border-color: #fe2c5560; }
+
+/* ---------- 看板：大数字卡 ---------- */
+.zyx_admin-stats-row {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px; margin-bottom: 20px;
+}
+.zyx_admin-stat-hero {
+  position: relative; overflow: hidden;
+  padding: 20px 22px; border-radius: 18px;
+  border: 1px solid #ffffff10;
+  display: flex; flex-direction: column; gap: 4px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.zyx_admin-stat-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 80% 20%, currentColor 0%, transparent 50%);
+  opacity: .12; pointer-events: none;
+}
+.zyx_admin-stat-hero:hover { transform: translateY(-3px); box-shadow: 0 14px 38px #0004; }
+.zyx_admin-stat-hero--purple { color: #a78bfa; background: linear-gradient(135deg, #2a1f3d, #1a1c27); }
+.zyx_admin-stat-hero--pink   { color: #fe2c55; background: linear-gradient(135deg, #2a1922, #1a1c27); }
+.zyx_admin-stat-hero--teal   { color: #2dd4bf; background: linear-gradient(135deg, #15272a, #1a1c27); }
+.zyx_admin-stat-hero--amber  { color: #fbbf24; background: linear-gradient(135deg, #2a2519, #1a1c27); }
+.zyx_admin-stat-label { font-size: 12px; color: #9ca0b1; letter-spacing: .02em; }
+.zyx_admin-stat-value { font-size: clamp(26px, 3.2vw, 36px); font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.zyx_admin-stat-sub { font-size: 11px; color: #7b8094; margin-top: 2px; }
+
+/* ---------- 看板：图表网格 ---------- */
+.zyx_admin-dashboard-grid {
+  display: grid; grid-template-columns: 1fr 1fr minmax(240px, .7fr);
+  gap: 16px;
+}
+.zyx_admin-card {
+  padding: 18px; border-radius: 16px;
+  border: 1px solid #ffffff10; background: #ffffff06;
+}
+.zyx_admin-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.zyx_admin-card-head h3 { margin: 0; font-size: 14px; font-weight: 600; color: #e4e6ef; }
+.zyx_admin-card-badge {
+  font-size: 10px; padding: 2px 8px; border-radius: 999px;
+  background: #2dd4bf20; color: #2dd4bf; font-weight: 600;
+}
+.zyx_admin-card-badge--line { background: #a78bfa20; color: #a78bfa; }
+.zyx_admin-card canvas { display: block; width: 100%; height: 240px; }
+.zyx_admin-card--list { display: flex; flex-direction: column; }
+.zyx_admin-activity { list-style: none; margin: 0; padding: 0; flex: 1; overflow: auto; }
+.zyx_admin-activity li {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 0; border-bottom: 1px solid #ffffff0c; font-size: 12px;
+}
+.zyx_admin-activity li:last-child { border-bottom: 0; }
+.zyx_admin-activity-dot {
+  flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 5px;
+  background: #fe2c55; box-shadow: 0 0 0 3px #fe2c5520;
+}
+.zyx_admin-activity-text { color: #c6c8d2; flex: 1; min-width: 0; }
+.zyx_admin-activity-text strong { color: #fff; font-weight: 600; }
+.zyx_admin-activity-time { color: #6b7187; font-size: 11px; flex: none; }
+
+/* ---------- 工具栏 ---------- */
+.zyx_admin-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 16px 0;
+}
+.zyx_admin-toolbar-left, .zyx_admin-toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.zyx_admin-toolbar .zyx_portal-search { max-width: 300px; }
+.zyx_admin-bulk-toggle { display: inline-flex; align-items: center; gap: 5px; color: #9ca0b1; font-size: 12px; cursor: pointer; }
+.zyx_admin-bulk-btn {
+  padding: 8px 14px; border-radius: 10px; border: 1px solid #fe2c5560;
+  background: #fe2c5520; color: #ffb4c1; font-size: 12px; cursor: pointer;
+}
+.zyx_admin-bulk-btn:hover { background: #fe2c5540; color: #fff; }
+
+/* ---------- 表格 ---------- */
+.zyx_admin-table-wrap { overflow: auto; border: 1px solid #ffffff10; border-radius: 14px; background: #14161f; }
+.zyx_admin-table { width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 0; }
+.zyx_admin-table th, .zyx_admin-table td {
+  padding: 13px 12px; font-size: 13px; text-align: left; vertical-align: middle;
+  border-bottom: 1px solid #ffffff08;
+}
+.zyx_admin-table thead th {
+  position: sticky; top: 0; z-index: 2;
+  background: #1a1d29; color: #8f92a1; font-size: 11px; font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.zyx_admin-table tbody tr { transition: background .15s ease; }
+.zyx_admin-table tbody tr:hover { background: #ffffff05; }
+.zyx_admin-table tbody tr.zyx_is-selected { background: #fe2c5514; }
+.zyx_th-check { width: 36px; }
+
+/* 封面缩略图行 */
+.zyx_admin-video-cell { display: flex; gap: 10px; align-items: center; min-width: 220px; }
+.zyx_admin-video-thumb {
+  flex: none; width: 56px; height: 42px; border-radius: 8px; overflow: hidden; background: #000;
+  position: relative;
+}
+.zyx_admin-video-thumb img, .zyx_admin-video-thumb video { width: 100%; height: 100%; object-fit: cover; }
+.zyx_admin-video-thumb::after {
+  content: ''; position: absolute; inset: 0; border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #ffffff14; pointer-events: none;
+}
+.zyx_admin-video-meta { min-width: 0; }
+.zyx_admin-video-meta strong { display: block; color: #fff; font-size: 13px; font-weight: 600; margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.zyx_admin-video-meta span { color: #6b7187; font-size: 11px; }
+
+/* 徽章 */
+.zyx_admin-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+}
+.zyx_admin-badge--published { background: #2dd4bf20; color: #2dd4bf; }
+.zyx_admin-badge--draft     { background: #fbbf2420; color: #fbbf24; }
+.zyx_admin-badge--image    { background: #a78bfa20; color: #a78bfa; }
+.zyx_admin-badge--video    { background: #60a5fa20; color: #60a5fa; }
+.zyx_admin-badge--admin    { background: #fe2c5520; color: #ff8fa6; }
+.zyx_admin-badge--user     { background: #ffffff14; color: #9ca0b1; }
+.zyx_admin-badge--active   { background: #2dd4bf20; color: #2dd4bf; }
+.zyx_admin-badge--disabled { background: #ffffff14; color: #9ca0b1; }
+
+/* 彩色圆点 + 数字 */
+.zyx_admin-stat-pill {
+  display: inline-flex; gap: 4px; align-items: center; color: #c6c8d2;
+  font-size: 12px; font-variant-numeric: tabular-nums;
+}
+
+/* 操作按钮 */
+.zyx_admin-row-actions { display: flex; gap: 6px; }
+.zyx_admin-small-button {
+  padding: 6px 10px; border: 1px solid #ffffff18; border-radius: 8px;
+  background: transparent; color: #c6c8d2; cursor: pointer; font-size: 12px;
+  transition: all .15s ease;
+}
+.zyx_admin-small-button:hover { background: #ffffff10; color: #fff; border-color: #fe2c5560; }
+.zyx_admin-small-button--danger:hover { background: #fe2c5530; color: #ffb4c1; border-color: #fe2c55; }
+
+/* ---------- 弹窗 ---------- */
+.zyx_portal-dialog {
+  width: min(680px, calc(100% - 32px)); max-height: 92vh; margin: auto; padding: 0;
+  border: 1px solid #ffffff22; border-radius: 20px; color: #fff;
+  background: #1b1d29; box-shadow: 0 30px 90px #0009;
+  animation: zyx-dialog-in .2s ease both;
+}
+.zyx_portal-dialog::backdrop { background: #05060bd0; backdrop-filter: blur(8px); }
+@keyframes zyx-dialog-in { from { opacity: 0; transform: scale(.96) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.zyx_portal-dialog-content { padding: 20px 22px; }
+.zyx_admin-dialog-head {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+}
+.zyx_admin-dialog-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.zyx_admin-dialog-close {
+  width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: #ffffff0a; color: #9ca0b1; font-size: 18px; cursor: pointer;
+  transition: all .15s ease;
+}
+.zyx_admin-dialog-close:hover { background: #fe2c5540; color: #fff; }
+
+/* Tab */
+.zyx_admin-dialog-tabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 1px solid #ffffff10; padding-bottom: 0; }
+.zyx_admin-dialog-tab {
+  padding: 10px 14px; border: 0; border-bottom: 2px solid transparent;
+  background: transparent; color: #8f92a1; cursor: pointer; font-size: 13px; font-weight: 500;
+  transition: all .15s ease; margin-bottom: -1px;
+}
+.zyx_admin-dialog-tab:hover { color: #c6c8d2; }
+.zyx_admin-dialog-tab.zyx_is-active { color: #fff; border-bottom-color: #fe2c55; }
+.zyx_admin-dialog-panel { display: none; }
+.zyx_admin-dialog-panel.zyx_is-active { display: block; }
+
 .zyx_portal-dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
-.zyx_admin-status { min-height:22px; color:#93e7dc; }
+.zyx_admin-status { min-height:22px; color:#8be6d9; padding: 0 4px; }
+
+/* ---------- Toast ---------- */
+.zyx_admin-toast {
+  position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+  padding: 12px 22px; border-radius: 12px; z-index: 9999;
+  background: #1b1d29; border: 1px solid #2dd4bf50; color: #2dd4bf;
+  box-shadow: 0 10px 30px #0008; font-size: 13px; font-weight: 500;
+  animation: zyx-toast-in .25s ease both;
+}
+.zyx_admin-toast.zyx_is-error { border-color: #fe2c5560; color: #ffb4c1; }
+@keyframes zyx-toast-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- 骨架屏 ---------- */
+.zyx_admin-skeleton {
+  padding: 8px 0;
+}
+.zyx_admin-skeleton-row {
+  height: 46px; margin-bottom: 10px; border-radius: 10px;
+  background: linear-gradient(90deg, #ffffff06 25%, #ffffff12 50%, #ffffff06 75%);
+  background-size: 200% 100%;
+  animation: zyx-skeleton-loading 1.4s infinite;
+}
+@keyframes zyx-skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
 
 /* ---------- 关于 / 帮助页 ---------- */
 .zyx_about_page { padding-bottom: 28px; }
@@ -105,9 +378,51 @@
 .zyx_about_contact h2 { margin:6px 0; font-size:20px; }
 .zyx_about_contact .zyx_portal-actions { flex-shrink:0; }
 .zyx_about_footer { margin-top:22px; color:#85899a; font-size:12px; text-align:center; }
+
+/* ---------- 动画 ---------- */
 @keyframes zyx-rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
 @keyframes zyx-pulse { 0%,100% { box-shadow:0 0 0 0 #fe2c5500; } 50% { box-shadow:0 0 0 8px #fe2c5518; } }
 .zyx_portal-brand-mark { animation:zyx-pulse 3s ease-in-out infinite; }
-@media (max-width:900px) { .zyx_portal-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (max-width:700px) { .zyx_portal-body { padding:16px; } .zyx_portal-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; } .zyx_admin-layout { grid-template-columns:1fr; } .zyx_admin-side { display:flex; gap:4px; overflow:auto; } .zyx_admin-tab { flex:0 0 auto; width:auto; } .zyx_admin-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .zyx_admin-chart,.zyx_portal-detail { grid-template-columns:1fr; } .zyx_portal-hero { padding:22px; } .zyx_about_info_grid { grid-template-columns:1fr; } .zyx_about_info_card { min-height:auto; } .zyx_about_contact { align-items:flex-start; flex-direction:column; } }
-@media (max-width:420px) { .zyx_portal-body { padding:10px; } .zyx_portal-header { align-items:flex-start; } .zyx_portal-brand { font-size:16px; } .zyx_portal-actions { gap:6px; } .zyx_portal-link,.zyx_portal-button { padding:0 11px; min-height:38px; } .zyx_portal-grid { grid-template-columns:1fr 1fr; } .zyx_portal-card-content { padding:10px; } .zyx_portal-card h2 { font-size:14px; } .zyx_portal-form-card { padding:23px; } }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  .zyx_admin-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zyx_admin-dashboard-grid { grid-template-columns: 1fr 1fr; }
+  .zyx_admin-card--list { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .zyx_portal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .zyx_admin-body { grid-template-columns: 1fr; }
+  .zyx_admin-sidebar { position: static; height: auto; width: auto !important; padding: 14px; flex-direction: row; overflow-x: auto; }
+  .zyx_admin-sidebar-brand { display: none; }
+  .zyx_admin-sidebar-nav { flex-direction: row; gap: 4px; }
+  .zyx_admin-sidebar-footer { display: none; }
+  .zyx_admin-nav-item { flex: 0 0 auto; padding: 8px 14px; }
+  .zyx_admin-main { padding: 18px 16px 30px; }
+  .zyx_admin-body.zyx_admin-collapsed .zyx_admin-sidebar-brand span:not(.zyx_admin-sidebar-mark),
+  .zyx_admin-body.zyx_admin-collapsed .zyx_admin-nav-item span:not(.zyx_admin-nav-icon) { display: inline; }
+}
+@media (max-width: 700px) {
+  .zyx_portal-body { padding: 16px; }
+  .zyx_portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .zyx_admin-stats-row { grid-template-columns: 1fr 1fr; }
+  .zyx_admin-dashboard-grid { grid-template-columns: 1fr; }
+  .zyx_admin-topbar { flex-direction: column; gap: 10px; align-items: flex-start; }
+  .zyx_portal-detail { grid-template-columns: 1fr; }
+  .zyx_portal-hero { padding: 22px; }
+  .zyx_about_info_grid { grid-template-columns: 1fr; }
+  .zyx_about_info_card { min-height: auto; }
+  .zyx_about_contact { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 420px) {
+  .zyx_portal-body { padding: 10px; }
+  .zyx_portal-header { align-items: flex-start; }
+  .zyx_portal-brand { font-size: 16px; }
+  .zyx_portal-actions { gap: 6px; }
+  .zyx_portal-link,.zyx_portal-button { padding: 0 11px; min-height: 38px; }
+  .zyx_portal-grid { grid-template-columns: 1fr 1fr; }
+  .zyx_portal-card-content { padding: 10px; }
+  .zyx_portal-card h2 { font-size: 14px; }
+  .zyx_portal-form-card { padding: 23px; }
+  .zyx_admin-stats-row { grid-template-columns: 1fr; }
+}

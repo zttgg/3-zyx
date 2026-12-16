@@ -7,13 +7,18 @@
  * 作者：24001011029 赵雨欣；时间：2026-12-04
  */
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const store = require('../content-store');
 const { authenticate, requireAdmin, hashPassword } = require('../security');
 const router = express.Router();
 const ok = (data, msg = 'ok') => ({ code: 0, msg, data });
 const fail = (code, msg) => ({ code, msg, data: null });
+const imagesDir = path.resolve(__dirname, '..', '..', 'frontend', 'images');
+const videosDir = path.resolve(__dirname, '..', '..', 'frontend', 'videos');
 const positiveId = (value) => Number.isInteger(Number(value)) && Number(value) > 0;
 const isLocalImage = (value) => typeof value === 'string' && /^images\/[A-Za-z0-9_./-]+\.(png|jpe?g|webp|svg)$/i.test(value) && !value.includes('..');
+const isLocalVideo = (value) => typeof value === 'string' && /^videos\/[A-Za-z0-9_./-]+\.(mp4|webm|mov)$/i.test(value) && !value.includes('..');
 const paging = (query) => ({
   page: Math.max(1, Math.floor(Number(query.page) || 1)),
   pageSize: Math.min(50, Math.max(1, Math.floor(Number(query.pageSize || query.size) || 10))),
@@ -34,6 +39,32 @@ router.get('/stats', async (_req, res) => {
   catch (e) { res.status(500).json(fail(5000, '读取仪表盘数据失败：' + e.message)); }
 });
 
+/* 封面上传：后台直接选择本地图片，服务端写入 frontend/images 并返回相对路径 */
+router.post('/upload', (req, res) => {
+  const dataUrl = String((req.body || {}).dataUrl || '');
+  const imageMatch = dataUrl.match(/^data:image\/(png|jpe?g|webp);base64,(.+)$/i);
+  const videoMatch = dataUrl.match(/^data:video\/(mp4|webm|quicktime);base64,(.+)$/i);
+  const isImage = Boolean(imageMatch);
+  const match = imageMatch || videoMatch;
+  if (!match) return res.status(400).json(fail(4001, '请选择 png / jpg / webp 图片或 mp4 / webm 视频'));
+  const buffer = Buffer.from(match[2], 'base64');
+  if (!buffer.length) return res.status(400).json(fail(4001, '文件内容为空'));
+  const limit = isImage ? 5 * 1024 * 1024 : 60 * 1024 * 1024;
+  if (buffer.length > limit) return res.status(400).json(fail(4001, isImage ? '图片大小须在 5MB 以内' : '视频大小须在 60MB 以内'));
+  const raw = match[1].toLowerCase();
+  const ext = raw === 'jpeg' ? 'jpg' : raw === 'quicktime' ? 'mov' : raw;
+  const folder = isImage ? imagesDir : videosDir;
+  const prefix = isImage ? 'zyx_cover_' : 'zyx_video_';
+  const fileName = `${prefix}${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+  try {
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, fileName), buffer);
+    res.status(201).json(ok({ url: (isImage ? 'images/' : 'videos/') + fileName, size: buffer.length, kind: isImage ? 'image' : 'video' }, isImage ? '封面上传成功' : '视频上传成功'));
+  } catch (e) {
+    res.status(500).json(fail(5000, '文件上传失败：' + e.message));
+  }
+});
+
 router.get('/videos', async (req, res) => {
   try { res.json(ok(await store.listVideos({ ...paging(req.query), status: req.query.status === 'all' ? '' : (req.query.status || '') }))); }
   catch (e) { res.status(500).json(fail(5000, '读取作品失败：' + e.message)); }
@@ -42,6 +73,14 @@ router.post('/videos', async (req, res) => {
   const b = req.body || {};
   if (String(b.title || '').trim().length < 2) return res.status(400).json(fail(4001, '作品标题至少 2 个字符'));
   if (b.cover !== undefined && !isLocalImage(String(b.cover))) return res.status(400).json(fail(4001, '封面必须使用 images/ 目录中的本地图片'));
+  if (b.video_url !== undefined && b.video_url !== '' && !isLocalVideo(String(b.video_url))) return res.status(400).json(fail(4001, '视频必须使用 videos/ 目录中的本地文件'));
+  if (b.post_type !== undefined && !['video', 'image'].includes(b.post_type)) return res.status(400).json(fail(4001, '作品类型只能是 video 或 image'));
+  if (b.images !== undefined) {
+    const images = Array.isArray(b.images) ? b.images : [];
+    if (!images.length) return res.status(400).json(fail(4001, '图文作品至少需要 1 张图片'));
+    if (images.length > 9) return res.status(400).json(fail(4001, '图文作品最多 9 张图片'));
+    if (!images.every((item) => isLocalImage(String(item)))) return res.status(400).json(fail(4001, '图片必须使用 images/ 目录中的本地图片'));
+  }
   if (!['published', 'draft'].includes(b.status || 'published')) return res.status(400).json(fail(4001, '作品状态无效'));
   try {
     if (!positiveId(b.category_id) || !(await store.getCategory(b.category_id))) return res.status(400).json(fail(4001, '请选择有效分类'));
@@ -53,9 +92,16 @@ router.patch('/videos/:id', async (req, res) => {
   if (!positiveId(req.params.id)) return res.status(400).json(fail(4001, '作品 ID 无效'));
   const b = req.body || {};
   if (b.cover !== undefined && !isLocalImage(String(b.cover))) return res.status(400).json(fail(4001, '封面必须使用 images/ 目录中的本地图片'));
+  if (b.video_url !== undefined && b.video_url !== '' && !isLocalVideo(String(b.video_url))) return res.status(400).json(fail(4001, '视频必须使用 videos/ 目录中的本地文件'));
+  if (b.post_type !== undefined && !['video', 'image'].includes(b.post_type)) return res.status(400).json(fail(4001, '作品类型只能是 video 或 image'));
+  if (b.images !== undefined) {
+    const images = Array.isArray(b.images) ? b.images : [];
+    if (!images.length || images.length > 9) return res.status(400).json(fail(4001, '图文作品需 1–9 张图片'));
+    if (!images.every((item) => isLocalImage(String(item)))) return res.status(400).json(fail(4001, '图片必须使用 images/ 目录中的本地图片'));
+  }
   if (b.status && !['published', 'draft'].includes(b.status)) return res.status(400).json(fail(4001, '作品状态无效'));
   const allowed = {};
-  for (const key of ['title', 'description', 'cover', 'author_name', 'category_id', 'views', 'likes', 'status', 'tags']) if (b[key] !== undefined) allowed[key] = b[key];
+  for (const key of ['title', 'description', 'cover', 'video_url', 'location', 'post_type', 'images', 'author_name', 'category_id', 'views', 'likes', 'status', 'tags']) if (b[key] !== undefined) allowed[key] = b[key];
   if (allowed.title !== undefined && String(allowed.title).trim().length < 2) return res.status(400).json(fail(4001, '作品标题至少 2 个字符'));
   if (allowed.tags !== undefined && !Array.isArray(allowed.tags)) allowed.tags = String(allowed.tags).split(/[，,]/).map((x) => x.trim()).filter(Boolean);
   try {

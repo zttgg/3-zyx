@@ -22,7 +22,7 @@
     const body = options.body;
     logRequest(method, url, body ? JSON.parse(body) : undefined);
     const resp = await fetch(BASE + url, Object.assign({ headers: { 'Content-Type': 'application/json' } }, options));
-    const json = await resp.json();
+    const json = await (resp.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }));
     logResponse(url, json);
     if (json.code !== 0) {
       const err = new Error(json.msg || '请求失败');
@@ -55,7 +55,7 @@
 
     const type = resp.headers.get('content-type') || '';
     if (!type.includes('text/event-stream')) {
-      const json = await resp.json();
+      const json = await (resp.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }));
       logResponse(url, json);
       const err = new Error(json.msg || '请求失败');
       err.code = json.code;

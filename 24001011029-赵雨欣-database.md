@@ -127,7 +127,7 @@ mysql -u root -p < backend/sql/init.sql
 
 - 使用 Node 24 内置 `node:sqlite`，无需单独安装数据库。
 - 文件位置：`backend/data/douyin.db`（已加入 `.gitignore`）。
-- 启动顺序：Supabase → MySQL → SQLite → 内存；MySQL 密码未配置时自动落到 SQLite。
+- 启动顺序：MySQL → SQLite → 内存；MySQL 密码未配置时自动落到 SQLite。
 - 首次启动自动建 6 张表并写入种子数据；重启后数据保留，已实测登录用户、会话、分类修改均可持久化。
 
 ## 10. 重建与验收
@@ -541,7 +541,7 @@ INSERT INTO `zyx_lives` (`title`, `anchor`, `cover`, `viewers`, `category`, `tag
 
 ## 11. 抖音功能补全扩展表（25 张）
 
-> 建表与种子数据统一由 `backend/ext-store.js` 在服务启动时自动执行：MySQL 模式下直接在主库建表并写入演示数据；Supabase / 内存模式下回落到 `backend/data/zyx-ext.db`（SQLite）。每张表均写入 ≥8 条演示数据，`zyx_work_metrics` 为 8 个作品 × 7 天 = 56 条。
+> 建表与种子数据统一由 `backend/ext-store.js` 在服务启动时自动执行：MySQL 模式下直接在主库建表并写入演示数据；内存模式下回落到 `backend/data/zyx-ext.db`（SQLite）。每张表均写入 ≥8 条演示数据，`zyx_work_metrics` 为 8 个作品 × 7 天 = 56 条。
 
 ### 11.1 扩展表清单与当前行数
 
@@ -1030,5 +1030,5 @@ WHERE `douyin_id` = '' OR `douyin_id` IS NULL;
 mysql -u root -p < 24001011029-赵雨欣-database.sql
 ```
 
-- 当前运行模式：MySQL（`douyin_llm`）。若本机没有 MySQL，后端会按 `Supabase → MySQL → SQLite → 内存` 自动降级，SQLite 文件为 `backend/data/douyin.db`，启动时自动建表并写入同样的种子数据。
+- 当前运行模式：MySQL（`douyin_llm`）。若本机没有 MySQL，后端会按 `MySQL → SQLite → 内存` 自动降级，SQLite 文件为 `backend/data/douyin.db`，启动时自动建表并写入同样的种子数据。
 - 扩展表种子数据由 `backend/ext-store.js` 在服务启动时写入，每表 ≥8 条；本导出文件已包含运行后的实际数据，因此不依赖启动脚本也能还原演示环境。

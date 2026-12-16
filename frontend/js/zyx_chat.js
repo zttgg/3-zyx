@@ -27,7 +27,7 @@
   function zyxRequest(zyxPath, zyxOptions) {
     return fetch('/api/community' + zyxPath, Object.assign({
       headers: { 'Content-Type': 'application/json', 'x-zyx-user': zyxSelf }
-    }, zyxOptions || {})).then(function (zyxResponse) { return zyxResponse.json(); });
+    }, zyxOptions || {})).then(function (zyxResponse) { return zyxResponse.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); });
   }
 
   function zyxScrollBottom() {

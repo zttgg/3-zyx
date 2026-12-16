@@ -52,7 +52,7 @@
       'douyin-cover-dalian-cafe.png': 'videos/zyx_video07.mp4',
       'douyin-cover-study.png': 'videos/zyx_video08.mp4'
     };
-    return seedMedia[coverName] || video.video_url || 'videos/zyx_video01.mp4';
+    return video.video_url || '';
   }
 
   function zyxBuildNode(v) {
@@ -84,6 +84,55 @@
     return el;
   }
 
+  /* 图文作品：渲染为可左右滑动的图片条；补上 play/pause 空实现，让播放器逻辑无需改动 */
+  function zyxBuildImageNode(v) {
+    var el = document.createElement('div');
+    el.className = 'zyx_feed_post zyx_feed_post--image';
+    el.setAttribute('data-zyx-video', '');
+    el.setAttribute('data-zyx-post-type', 'image');
+    el.setAttribute('data-zyx-video-id', String(v.id));
+    el.setAttribute('data-zyx-author', '@' + (v.author_name || '抖音创作者'));
+    el.setAttribute('data-zyx-caption', v.description || v.title || '');
+    el.setAttribute('data-zyx-topic', zyxTopic(v.tags));
+    el.setAttribute('data-zyx-title', v.title || '');
+    var zyxLikes = Number(v.likes) || 0;
+    el.setAttribute('data-zyx-likes', zyxFmt(zyxLikes));
+    el.setAttribute('data-zyx-comments', zyxFmt(v.comments != null ? v.comments : Math.round(zyxLikes * 0.062)));
+    el.setAttribute('data-zyx-favorites', zyxFmt(v.favorites != null ? v.favorites : Math.round(zyxLikes * 0.093)));
+    el.setAttribute('data-zyx-shares', zyxFmt(v.shares != null ? v.shares : v.views));
+    el.setAttribute('data-zyx-avatar', zyxAvatar(v.id));
+    el.setAttribute('data-zyx-location', v.location || '');
+    el.setAttribute('data-zyx-music', v.music_title || ('原声 - ' + (v.author_name || '视频作者')));
+    el.setAttribute('data-zyx-cover', v.cover || '');
+    el.setAttribute('aria-label', '图文 ' + v.id);
+    var zyxList = (Array.isArray(v.images) && v.images.length) ? v.images : [v.cover || 'images/douyin-cover-sunset.png'];
+    var zyxStrip = document.createElement('div');
+    zyxStrip.className = 'zyx_img_strip';
+    zyxList.forEach(function (src, index) {
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = v.title || '图文作品';
+      if (index) img.loading = 'lazy';
+      zyxStrip.appendChild(img);
+    });
+    el.appendChild(zyxStrip);
+    if (zyxList.length > 1) {
+      var zyxTip = document.createElement('span');
+      zyxTip.className = 'zyx_img_count';
+      zyxTip.textContent = zyxList.length + ' 张';
+      el.appendChild(zyxTip);
+    } else if (!v.video_url) {
+      var zyxTag = document.createElement('span');
+      zyxTag.className = 'zyx_img_count';
+      zyxTag.textContent = '图文';
+      el.appendChild(zyxTag);
+    }
+    el.play = function () { return Promise.resolve(); };
+    el.pause = function () {};
+    el.paused = true;
+    return el;
+  }
+
   function zyxRender(list, emptyTitle) {
     var zyxItems = Array.isArray(list) ? list : [];
     var zyxHasVideos = zyxItems.length > 0;
@@ -97,7 +146,7 @@
       var media = player.querySelector('.zyx_feed_media');
       if (!media) return;
       media.innerHTML = '';
-      zyxItems.forEach(function (v) { media.appendChild(zyxBuildNode(v)); });
+      zyxItems.forEach(function (v) { (v.post_type === 'image' || !v.video_url) ? media.appendChild(zyxBuildImageNode(v)) : media.appendChild(zyxBuildNode(v)); });
     });
     if (zyxEmptyTitle && emptyTitle) zyxEmptyTitle.textContent = emptyTitle;
     if (zyxEmptyState) zyxEmptyState.hidden = zyxHasVideos;
@@ -113,7 +162,7 @@
       return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
     }).join('&');
     return fetch(API + '/videos' + (qs ? ('?' + qs) : ''), { headers: zyxHeaders() })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { return r.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); })
       .then(function (d) { return (d && d.data && d.data.list) || []; })
       .catch(function () { return []; });
   }
@@ -132,7 +181,7 @@
       Promise.all([
         zyxFetchVideos({ pageSize: 50 }),
         fetch(API + '/community/following', { headers: zyxHeaders() })
-          .then(function (r) { return r.json(); })
+          .then(function (r) { return r.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); })
           .then(function (d) { return (d && d.data) || []; })
           .catch(function () { return []; })
       ]).then(function (res) {

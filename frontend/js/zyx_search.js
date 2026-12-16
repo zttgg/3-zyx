@@ -134,7 +134,7 @@
     zyxShowResults(true);
     zyxResults.innerHTML = '<div style="padding:30px;text-align:center;color:#999;font-size:13px;">搜索中...</div>';
     fetch('/api/search?q=' + encodeURIComponent(q) + '&type=' + zyxType + '&pageSize=20')
-      .then(function (r) { return r.json(); })
+      .then(function (r) { return r.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); })
       .then(function (d) {
         if (d && d.code === 0) zyxRender(d.data);
         else zyxResults.innerHTML = '<div style="padding:30px;text-align:center;color:#999;">搜索失败</div>';

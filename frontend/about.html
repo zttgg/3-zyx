@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 姓名：赵雨欣 | 学号：24001011029 |
-时间：2026-12-13 | 大模型：GPT-6 (Codex)
+时间：2026-12-14 | 大模型：GPT-6 (Codex)
 -->
 <html lang="zh-CN">
 <head>
@@ -9,91 +9,171 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="24001011029 赵雨欣">
   <meta name="description" content="抖音项目原型的关于与帮助页面，提供项目说明、常见问题和服务入口。">
-  <title>关于 / 帮助 · 抖音</title>
+  <title>关于与帮助 · 抖音 App 界面复刻 | 24001011029 赵雨欣</title>
   <link rel="stylesheet" href="css/zyx_common.css">
-  <link rel="stylesheet" href="css/zyx_portal.css">
+  <link rel="stylesheet" href="css/zyx_app.css">
+  <link rel="stylesheet" href="css/zyx_ext.css">
+  <style>
+    /* 关于与帮助 —— 手机框内内容样式（仅本页，不污染公共 CSS） */
+    .zyx_about_hero { padding: 6px 2px 2px; }
+    .zyx_about_hero h2 {
+      font-size: 19px; font-weight: 700; letter-spacing: .3px;
+      color: var(--dy-text); margin: 0 0 6px;
+    }
+    .zyx_about_hero p {
+      font-size: 12.5px; line-height: 1.65;
+      color: var(--dy-text-dim); margin: 0;
+    }
+    .zyx_about_card {
+      display: flex; gap: 10px;
+      padding: 13px 14px;
+      border-top: 1px solid var(--dy-border);
+    }
+    .zyx_about_card:first-child { border-top: 0; }
+    .zyx_about_card_ico {
+      flex: none; width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px;
+      background: rgba(254, 44, 85, .12);
+      color: var(--dy-red);
+      font-size: 14px; font-weight: 700;
+    }
+    .zyx_about_card_body { flex: 1; min-width: 0; }
+    .zyx_about_card_body h3 {
+      font-size: 13.5px; font-weight: 600;
+      color: var(--dy-text); margin: 0 0 3px;
+    }
+    .zyx_about_card_body p {
+      font-size: 12px; line-height: 1.55;
+      color: var(--dy-text-dim); margin: 0;
+    }
+    .zyx_about_faq {
+      padding: 12px 14px;
+      border-top: 1px solid var(--dy-border);
+    }
+    .zyx_about_faq h3 {
+      font-size: 13.5px; font-weight: 600;
+      color: var(--dy-text); margin: 0 0 4px;
+    }
+    .zyx_about_faq p {
+      font-size: 12px; line-height: 1.55;
+      color: var(--dy-text-dim); margin: 0;
+    }
+    .zyx_about_actions {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 2px 0 6px;
+    }
+    .zyx_about_btn {
+      display: block; text-align: center;
+      padding: 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 600;
+      text-decoration: none;
+    }
+    .zyx_about_btn--primary { background: var(--dy-red); color: #fff; }
+    .zyx_about_btn--ghost {
+      background: var(--dy-panel); color: var(--dy-text);
+      border: 1px solid var(--dy-border);
+    }
+    .zyx_about_btn:active { opacity: .85; }
+    .zyx_about_foot {
+      padding: 4px 2px 0;
+      font-size: 11px; color: var(--dy-text-dim);
+      text-align: center;
+    }
+  </style>
 </head>
-<body class="zyx_portal-body zyx_app">
-  <main class="zyx_portal-shell zyx_about_page">
-    <header class="zyx_portal-header">
-      <a class="zyx_portal-brand" href="index.html"><span class="zyx_portal-brand-mark" aria-hidden="true">▶</span><span>抖音 · 关于与帮助</span></a>
-      <nav class="zyx_portal-actions" aria-label="主导航">
-        <a class="zyx_portal-link" href="index.html">回到首页</a>
-        <a class="zyx_portal-link" href="list.html">作品列表</a>
-        <a class="zyx_portal-link" href="search.html">搜索</a>
-        <a class="zyx_portal-link" href="profile.html">个人中心</a>
-      </nav>
-    </header>
+<body class="zyx_app zyx_24001011029" data-student="24001011029" data-author="赵雨欣" data-class="计算机24010班">
 
-    <section class="zyx_portal-hero">
-      <span class="zyx_portal-eyebrow">ABOUT · HELP · SERVICE</span>
-      <h1>记录美好生活</h1>
-      <p>这里汇集短视频浏览、作品发现、互动消息与个人主页等页面。本网站是课程项目原型，页面内容和服务仅用于功能演示。</p>
-    </section>
+<div class="zyx_phone">
 
-    <section class="zyx_about_section" aria-labelledby="zyx_about_intro_title">
-      <div class="zyx_about_section_head">
-        <div>
-          <span class="zyx_portal-eyebrow">PROJECT</span>
-          <h2 id="zyx_about_intro_title">项目介绍</h2>
-        </div>
-        <span class="zyx_about_version">课程原型 · 1.0</span>
+  <div class="zyx_status_bar">
+    <span>23:10</span>
+    <span class="zyx_status_right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17v3M7 14v6M12 10v10M17 6v14"/></svg>
+      <span class="zyx_battery">86</span>
+    </span>
+  </div>
+
+  <div class="zyx_app_body">
+    <div class="zyx_x_page">
+
+      <div class="zyx_x_navbar">
+        <a class="zyx_x_back" href="profile.html" aria-label="返回个人中心">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <span>返回</span>
+        </a>
+        <h1 class="zyx_x_title">关于与帮助</h1>
+        <span class="zyx_x_nav_action">v1.0</span>
       </div>
-      <div class="zyx_about_info_grid">
-        <article class="zyx_about_info_card">
-          <span class="zyx_about_icon" aria-hidden="true">▶</span>
-          <h3>发现内容</h3>
-          <p>浏览推荐作品、按栏目筛选内容，并通过搜索快速定位感兴趣的视频。</p>
-        </article>
-        <article class="zyx_about_info_card">
-          <span class="zyx_about_icon" aria-hidden="true">♡</span>
-          <h3>互动交流</h3>
-          <p>体验点赞、评论、收藏、关注和消息等常见互动页面。</p>
-        </article>
-        <article class="zyx_about_info_card">
-          <span class="zyx_about_icon" aria-hidden="true">我</span>
-          <h3>管理个人主页</h3>
-          <p>查看个人资料、作品和收藏，并从个人中心进入账号设置。</p>
-        </article>
-      </div>
-    </section>
 
-    <section class="zyx_about_section" aria-labelledby="zyx_about_faq_title">
-      <div class="zyx_about_section_head">
-        <div>
-          <span class="zyx_portal-eyebrow">FAQ</span>
-          <h2 id="zyx_about_faq_title">常见问题</h2>
+      <div class="zyx_x_wrap">
+        <div class="zyx_about_hero">
+          <h2>记录美好生活</h2>
+          <p>这里汇集短视频浏览、作品发现、互动消息与个人主页等页面。本网站是课程项目原型，页面内容和服务仅用于功能演示。</p>
         </div>
       </div>
-      <div class="zyx_about_faq_list">
-        <article class="zyx_about_faq_item">
-          <h3>搜索不到作品怎么办？</h3>
-          <p>试试缩短关键词，或在作品列表页切换分类。搜索结果来自项目配置的服务接口。</p>
-        </article>
-        <article class="zyx_about_faq_item">
-          <h3>为什么部分内容暂时无法显示？</h3>
-          <p>部分页面需要后端服务提供数据。请确认项目服务已经启动，再重新加载页面。</p>
-        </article>
-        <article class="zyx_about_faq_item">
-          <h3>如何管理账号和页面偏好？</h3>
-          <p>登录后可进入个人中心；设置页面提供账号和应用偏好的演示入口。</p>
-        </article>
-      </div>
-    </section>
 
-    <section class="zyx_about_contact" aria-label="帮助入口">
-      <div>
-        <span class="zyx_portal-eyebrow">NEED MORE HELP?</span>
-        <h2>需要进一步帮助？</h2>
-        <p class="zyx_portal-muted">可查看服务说明或调整页面设置。</p>
+      <div class="zyx_x_wrap">
+        <section class="zyx_x_group">
+          <p class="zyx_x_group_head">项目介绍</p>
+          <article class="zyx_about_card">
+            <span class="zyx_about_card_ico" aria-hidden="true">▶</span>
+            <div class="zyx_about_card_body">
+              <h3>发现内容</h3>
+              <p>浏览推荐作品、按栏目筛选内容，并通过搜索快速定位感兴趣的视频。</p>
+            </div>
+          </article>
+          <article class="zyx_about_card">
+            <span class="zyx_about_card_ico" aria-hidden="true">♡</span>
+            <div class="zyx_about_card_body">
+              <h3>互动交流</h3>
+              <p>体验点赞、评论、收藏、关注和消息等常见互动页面。</p>
+            </div>
+          </article>
+          <article class="zyx_about_card">
+            <span class="zyx_about_card_ico" aria-hidden="true">我</span>
+            <div class="zyx_about_card_body">
+              <h3>管理个人主页</h3>
+              <p>查看个人资料、作品和收藏，并从个人中心进入账号设置。</p>
+            </div>
+          </article>
+        </section>
       </div>
-      <div class="zyx_portal-actions">
-        <a class="zyx_portal-button zyx_portal-button--primary" href="zyx_customer-service.html">客服与反馈</a>
-        <a class="zyx_portal-button" href="zyx_settings.html">设置</a>
-      </div>
-    </section>
 
-    <footer class="zyx_about_footer">© 2026 赵雨欣 · 课程项目原型</footer>
-  </main>
+      <div class="zyx_x_wrap">
+        <section class="zyx_x_group">
+          <p class="zyx_x_group_head">常见问题</p>
+          <article class="zyx_about_faq">
+            <h3>搜索不到作品怎么办？</h3>
+            <p>试试缩短关键词，或在作品列表页切换分类。搜索结果来自项目配置的服务接口。</p>
+          </article>
+          <article class="zyx_about_faq">
+            <h3>为什么部分内容暂时无法显示？</h3>
+            <p>部分页面需要后端服务提供数据。请确认项目服务已经启动，再重新加载页面。</p>
+          </article>
+          <article class="zyx_about_faq">
+            <h3>如何管理账号和页面偏好？</h3>
+            <p>登录后可进入个人中心；设置页面提供账号和应用偏好的演示入口。</p>
+          </article>
+        </section>
+      </div>
+
+      <div class="zyx_x_wrap">
+        <div class="zyx_about_actions">
+          <a class="zyx_about_btn zyx_about_btn--primary" href="zyx_customer-service.html">客服与反馈</a>
+          <a class="zyx_about_btn zyx_about_btn--ghost" href="zyx_settings.html">设置</a>
+        </div>
+        <p class="zyx_about_foot">© 2026 赵雨欣 · 课程项目原型</p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer class="zyx_site_footer">
+  <p>24001011029 赵雨欣 · 计算机24010班</p>
+</footer>
+
 </body>
 </html>

@@ -144,11 +144,17 @@ button {
   position: absolute;
   top: var(--statusbar-h);
   right: 0;
-  bottom: var(--tabbar-h);
+  /* 与 .zyx_tabbar_real 的实际高度 64px 对齐：用 83px 会露出 19px 黑色空隙 */
+  bottom: 64px;
   left: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+}
+
+/* 无底部导航的二级页面（如我的订单、购物车）：内容区延伸至手机底部，避免底部留出黑色空带 */
+body:not(:has(.zyx_tabbar_real)) .zyx_app_body {
+  bottom: 0;
 }
 
 .zyx_app_body::-webkit-scrollbar {

@@ -55,7 +55,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-zyx-user': localStorage.getItem('zyx_user_id') || 'zyx_guest' },
           body: JSON.stringify({ target: zyxPerson.name, following: zyxFollowing })
-        }).then(function (zyxResponse) { return zyxResponse.json(); }).then(function () {
+        }).then(function (zyxResponse) { return zyxResponse.json().catch(function () { return { code: -1, msg: '服务器返回了无效 JSON', data: null }; }); }).then(function () {
           zyxBtn.textContent = zyxFollowing ? '已关注' : '关注';
           console.log('[粉丝关注页]', zyxPerson.name, zyxFollowing ? '关注' : '取消关注');
         });
